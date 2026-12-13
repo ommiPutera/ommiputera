@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ommi Putera — pembuat BunyiBos & YangBiasa</title>
+<meta name="description" content="Ommi Putera membuat BunyiBos dan YangBiasa. Siapa saya, janji saya soal data Anda, dan cara menghubungi saya langsung.">
+<style>
+  :root { --ink:#1c1b19; --muted:#6b675f; --line:#e6e1d8; --bg:#faf8f4; --card:#fff; --accent:#1f6f4a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font:17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; color:var(--ink); background:var(--bg); }
+  main { max-width:720px; margin:0 auto; padding:48px 20px 80px; }
+  h1 { font-size:2rem; line-height:1.2; margin:0 0 12px; }
+  h2 { font-size:1.15rem; margin:56px 0 16px; }
+  p { margin:0 0 12px; }
+  .muted { color:var(--muted); }
+  a { color:var(--accent); }
+  .hero { display:flex; gap:20px; align-items:center; }
+  .photo { width:112px; height:112px; flex:none; border-radius:50%; object-fit:cover; object-position:50% 30%; }
+  .btn { display:inline-block; padding:10px 18px; border-radius:999px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; }
+  .btn.ghost { background:none; color:var(--accent); border:1px solid var(--accent); }
+  .cards { display:grid; gap:16px; grid-template-columns:repeat(auto-fit, minmax(260px, 1fr)); }
+  .card { background:var(--card); border:1px solid var(--line); border-radius:14px; padding:20px; }
+  .card h3 { margin:0 0 4px; }
+  .tag { display:inline-block; font-size:.75rem; padding:2px 8px; border-radius:999px; background:#eaf3ee; color:var(--accent); margin-bottom:8px; }
+  ul.promises { list-style:none; padding:0; margin:0; display:grid; gap:12px; }
+  ul.promises li { background:var(--card); border:1px solid var(--line); border-radius:12px; padding:14px 16px; }
+  ul.promises b { display:block; }
+  .todo { background:#fff6d6; border:1px dashed #d9b84a; border-radius:6px; padding:0 4px; font-size:.85em; }
+  table { width:100%; border-collapse:collapse; font-size:.95rem; }
+  td { padding:8px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { color:var(--muted); width:40%; }
+  footer { margin-top:64px; font-size:.85rem; color:var(--muted); }
+</style>
+</head>
+<body>
+<main>
+
+  <section class="hero">
+    <img class="photo" src="ommi-putera.jpg" alt="Foto Ommi Putera" width="112" height="112">
+    <div>
+      <h1>Halo, saya Ommi Putera.</h1>
+      <p class="muted">Saya yang membuat <b>BunyiBos</b> dan <b>YangBiasa</b>. Kalau Anda memakai salah satunya, di halaman ini Anda bisa tahu siapa yang ada di baliknya dan bagaimana data Anda dijaga.</p>
+    </div>
+  </section>
+  <p style="margin-top:20px">
+    <a class="btn" href="https://wa.me/62XXXXXXXXXX">Chat saya di WhatsApp</a>
+    <a class="btn ghost" href="#janji">Janji saya soal data</a>
+  </p>
+
+  <h2>Produk saya</h2>
+  <div class="cards">
+    <div class="card">
+      <span class="tag">Sudah dipakai</span>
+      <h3>BunyiBos</h3>
+      <p>Untuk pemilik beberapa usaha. Tim mencatat uang masuk, Bos melihat omzet semua usahanya secara live di satu layar.</p>
+      <p><a href="https://bunyibos.id">bunyibos.id →</a></p>
+    </div>
+    <div class="card">
+      <span class="tag">Uji coba</span>
+      <h3>YangBiasa</h3>
+      <p>Untuk kedai kopi. Kartu stamp tanpa install, kasir ingat "yang biasa" tiap pelanggan, dan setiap malam ada 3 pelanggan yang disarankan untuk disapa.</p>
+      <p><a href="https://yangbiasa.id">yangbiasa.id →</a></p>
+    </div>
+  </div>
+
+  <h2 id="janji">Janji saya soal data Anda</h2>
+  <ul class="promises">
+    <li><b>Data disimpan di Indonesia.</b> <span class="muted">Server database ada di region Indonesia.</span></li>
+    <li><b>Angka dan data pelanggan Anda tidak dijual dan tidak dipakai untuk iklan.</b> <span class="muted">Tidak ada pelacak pihak ketiga di aplikasi.</span></li>
+    <li><b>Tidak ada catatan yang dihapus diam-diam.</b> <span class="muted">Setiap koreksi tercatat, dan database dicadangkan setiap hari.</span></li>
+    <li><b>YangBiasa tidak pernah mengirim WhatsApp ke pelanggan Anda.</b> <span class="muted">YangBiasa hanya menyiapkan pesan. Anda sendiri yang memutuskan untuk mengirimnya.</span></li>
+    <li><b>Harga jelas, tanpa perpanjangan otomatis.</b> <span class="muted">Tidak ada tagihan yang muncul diam-diam.</span></li>
+    <li><b>Kalau Anda berhenti, data Anda bisa dibawa atau dihapus.</b> <span class="todo">cek: sudah ada fitur ekspor?</span></li>
+  </ul>
+
+  <h2>Kalau ada masalah</h2>
+  <p>Chat saya langsung di WhatsApp <span class="todo">nomor</span>. Biasanya saya balas dalam <span class="todo">x jam</span> di jam kerja.</p>
+
+  <h2>Tentang saya</h2>
+  <p><span class="todo">2–3 kalimat: latar belakang, kenapa membuat produk untuk usaha kecil, tinggal di kota mana.</span></p>
+  <p>BunyiBos dan YangBiasa saya jalankan sendiri sebagai perorangan, belum di bawah PT. Yang bertanggung jawab atas kedua produk ini adalah saya langsung.</p>
+  <table>
+    <tr><td>Kota</td><td><span class="todo">kota</span></td></tr>
+    <tr><td>Kontak</td><td><span class="todo">WA · email</span></td></tr>
+  </table>
+
+  <footer>© 2026 Ommi Putera · <a href="#">Privasi</a> · <a href="#">Ketentuan</a></footer>
+</main>
+</body>
+</html>
