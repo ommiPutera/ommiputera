@@ -34,8 +34,8 @@ function Card(handle: Handle<{ status: Status }>) {
         </div>
         {stats && (
           <dl>
-            <div><dt>Pendaftar</dt><dd>{num(stats.signups)}<small>+{num(stats.new7)} dalam 7 hari</small></dd></div>
-            <div><dt>Pembayar</dt><dd>{num(stats.paying)}</dd></div>
+            <div><dt>Pendaftar</dt><dd>{num(stats.signups)}<small>total · +{num(stats.new7)} dalam 7×24 jam terakhir</small></dd></div>
+            <div><dt>Pembayar</dt><dd>{num(stats.paying)}<small>yang aktif sekarang</small></dd></div>
             <div><dt>Konversi</dt><dd>{c === null ? '—' : pct(c)}<small>{c === null ? 'belum ada pendaftar 30 hari' : 'pendaftar ≥30 hari, cek 30 Jun ≥5%'}</small></dd></div>
             {stats.closed ? <div><dt>Tutup akun</dt><dd>{num(stats.closed)}</dd></div> : null}
           </dl>
