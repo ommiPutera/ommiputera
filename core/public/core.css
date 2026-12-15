@@ -1,0 +1,39 @@
+:root {
+  --bg: #f6f6f4;
+  --card: #fff;
+  --ink: #18181b;
+  --soft: #71717a;
+  --line: #e4e4e7;
+  --ok: #16a34a;
+  --bad: #dc2626;
+  color-scheme: light;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 'DM Sans', system-ui, sans-serif; font-variant-numeric: tabular-nums; }
+main { max-width: 560px; margin: 0 auto; padding: max(16px, env(safe-area-inset-top)) 16px calc(24px + env(safe-area-inset-bottom)); display: grid; gap: 12px; }
+header { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; }
+header b { font-size: 17px; }
+time, footer, small, .note, .ver, dt { color: var(--soft); }
+time, footer, .note, .ver { font-size: 13px; }
+.lead { margin: 4px 0; font-size: 20px; font-weight: 600; line-height: 1.35; }
+.lead .bad { color: var(--bad); }
+.local { margin: 0; font-size: 13px; background: #fef3c7; border-radius: 8px; padding: 6px 10px; }
+.card { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
+.head { display: flex; align-items: baseline; gap: 8px; min-width: 0; }
+.head h2 { margin: 0; font-size: 16px; font-weight: 600; }
+.dot { margin-left: auto; display: inline-flex; align-items: center; gap: 6px; font-size: 13px; color: var(--soft); white-space: nowrap; }
+.dot::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--line); }
+.dot.ok::before { background: var(--ok); }
+.dot.down { color: var(--bad); font-weight: 600; }
+.dot.down::before { background: var(--bad); }
+dl { margin: 10px 0 0; }
+dl > div { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; padding: 8px 0; border-top: 1px solid var(--line); }
+dd { margin: 0; font-weight: 600; text-align: right; }
+dd small { display: block; font-size: 12px; font-weight: 400; }
+.plans { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 2px; padding-top: 10px; border-top: 1px solid var(--line); }
+.plans div { display: flex; flex-direction: column; gap: 2px; padding: 8px; border-radius: 10px; background: var(--bg); }
+.plans b { font-size: 17px; }
+.plans span { font-size: 12px; line-height: 1.3; color: var(--soft); }
+.note { margin: 10px 0 0; }
+footer { padding: 4px 0; }
