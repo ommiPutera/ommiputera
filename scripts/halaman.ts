@@ -44,6 +44,10 @@ function build(board: string, hp: boolean) {
   let b = body
   for (let [id, file] of Object.entries(BLOBS)) b = b.replaceAll(`/_blob/${id}`, `/img/${file}`)
   b = swap(b, 'data-theme="{{theme}}"', 'data-theme="light"', board)
+  // shortcut: the desktop boards were drawn without a theme button, so the HP one is added here; move it into the boards if they are redrawn.
+  if (!hp) {
+    b = swap(b, />Kontak<\/a><\/nav>/, '>Kontak</a><button type="button" onClick="{{cycleTheme}}" aria-label="{{themeAria}}" style="min-height:48px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:transparent;color:var(--fg);font:inherit;font-weight:600;cursor:pointer">{{themeLabel}}</button></nav>', board)
+  }
   if (b.includes('{{cycleTheme}}')) {
     b = swap(b, 'onClick="{{cycleTheme}}" aria-label="{{themeAria}}"', 'data-act="cycle-theme" aria-label="Tampilan: Terang. Ketuk untuk ganti."', board)
     b = swap(b, '{{themeLabel}}', '<span data-out="theme-label">Terang</span>', board)
