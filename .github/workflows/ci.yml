@@ -43,6 +43,7 @@ jobs:
           if [ -n "$CF_ACCESS_CLIENT_ID" ]; then
             sudo curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
             sudo chmod +x /usr/local/bin/cloudflared
-            via=(-o "ProxyCommand=cloudflared access ssh --hostname ssh.ommiputera.com --id $CF_ACCESS_CLIENT_ID --secret $CF_ACCESS_CLIENT_SECRET" -o HostKeyAlias=43.173.11.170)
+            export TUNNEL_SERVICE_TOKEN_ID="$CF_ACCESS_CLIENT_ID" TUNNEL_SERVICE_TOKEN_SECRET="$CF_ACCESS_CLIENT_SECRET"
+            via=(-o "ProxyCommand=cloudflared access ssh --hostname ssh.ommiputera.com" -o HostKeyAlias=43.173.11.170)
           fi
           git archive HEAD | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes "${via[@]}" ubuntu@43.173.11.170
