@@ -425,11 +425,10 @@ span.scribble{background:linear-gradient(#10b981,#10b981) 0 100%/100% .14em no-r
 span.scribble::after{content:none}
 .scribble:focus-visible,.foot-card :is(a,button):focus-visible,.sheet button:focus-visible{outline:3px solid var(--fg);outline-offset:4px;border-radius:8px}
 /* HP: panel pindah ke bawah, penuh lebar. */
-/* Bahasa dan tampilan tidak muat sebaris di layar sempit: turun jadi dua baris, isi digeser ke bawah. */
-@media (max-width:900px){.hero-copy{padding-top:124px}}
+/* Layar sempit: bahasa dan tampilan cukup di menu burger; radio tetap ada (tersembunyi) karena tema membacanya. */
+@media (max-width:900px){.corner{display:none}.hero-copy{padding-top:96px}}
 @media (max-width:800px){
 .jump{top:20px;right:20px}
-.corner{max-width:calc(100% - 104px)}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
 .sheet::backdrop{background:rgb(0 0 0 / .45)}
 .hero{display:flex;flex-direction:column}
