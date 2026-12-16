@@ -89,6 +89,7 @@ describe('core', () => {
     assert.equal(res.status, 200)
     assert.equal(res.headers.get('Cache-Control'), 'no-store')
     assert.match(res.headers.get('Content-Security-Policy') ?? '', /default-src 'none'/)
+    assert.match(res.headers.get('Content-Security-Policy') ?? '', /connect-src 'self'/)
     let html = await res.text()
     // only the failing part is red
     assert.match(html, /<p><span class="bad">ommiputera.com mati.<\/span> 3\u00a0pembayar dari 22\u00a0pendaftar. \d+\u00a0hal menunggu Anda.<\/p>/)
