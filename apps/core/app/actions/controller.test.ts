@@ -229,7 +229,7 @@ describe('core', () => {
       }))
     let access = { 'Cf-Access-Jwt-Assertion': jwt(claims(team)) }
 
-    assert.match(await (await open('/masuk')).text(), /Belum ada passkey/)
+    assert.match(await (await open('/masuk')).text(), /tambahkan passkey di menu Passkey/)
     let added = await post('/passkey', hp.create(await challenge('/passkey', access['Cf-Access-Jwt-Assertion']), origin), access)
     assert.equal(added.status, 303)
     assert.match(await (await open('/passkey', access['Cf-Access-Jwt-Assertion'])).text(), /Passkey 1/)
@@ -260,7 +260,7 @@ describe('core', () => {
     let post = (path: string, fields: Record<string, string>) =>
       router.fetch(new Request(`http://localhost${path}`, { method: 'POST', body: new URLSearchParams(fields), headers: { 'Sec-Fetch-Site': 'same-origin' } }))
     let page = await (await open('/masuk')).text()
-    assert.match(page, /Kirim kode ke email/)
+    assert.match(page, /Kirim kode masuk ke email/)
     assert.doesNotMatch(page, /contoh\.id|p\*\*\*/) // the address is never shown
     let sent = await post('/masuk/kode', { email: 'penyerang@lain.id' }) // an address in the form is ignored
     assert.equal(sent.status, 303)
