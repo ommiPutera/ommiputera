@@ -158,10 +158,10 @@ function storyChat(signal: AbortSignal) {
       let res = await fetch('/ide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: asked || input.value.trim(), name, contact, website: $<HTMLInputElement>('cerita-web')!.value, ms: Math.round(performance.now() - answeredAt), lang: lang() }), signal })
       let body = await res.json().catch(() => ({})) as { error?: string }
       if (!res.ok) throw new Error(body.error ?? t('Belum terkirim. Coba lagi sebentar lagi.', 'Not sent yet. Please try again shortly.'))
-      step(3, 'done', contact ? t(`Tersimpan, dengan ${name ? 'nama dan ' : ''}nomor WhatsApp Anda`, `Saved, with your ${name ? 'name and ' : ''}WhatsApp number`) : name ? t('Tersimpan, dengan nama Anda', 'Saved, with your name') : t('Tersimpan, tanpa nama dan nomor', 'Saved, without a name or number'))
+      step(3, 'done', contact ? t(`Tersimpan, dengan ${name ? 'nama dan ' : ''}nomor Anda`, `Saved, with your ${name ? 'name and ' : ''}number`) : name ? t('Tersimpan, dengan nama Anda', 'Saved, with your name') : t('Tersimpan, tanpa nama dan nomor', 'Saved, without a name or number'))
       // The form stays (hidden) so a second story can be sent the same way.
       form.hidden = true; list.replaceChildren(); openIdea.hidden = true; phone.value = ''; nameInput.value = ''
-      text.textContent = t(`Terima kasih${name ? `, ${name}` : ''}, idenya sudah sampai ke saya.${contact ? ' Kalau saya kerjakan, saya kabari lewat WhatsApp.' : ''}`, `Thank you${name ? `, ${name}` : ''}, your idea has reached me.${contact ? ' If I build it, I will let you know on WhatsApp.' : ''}`)
+      text.textContent = t(`Terima kasih${name ? `, ${name}` : ''}, idenya sudah sampai ke saya.${contact ? ' Kalau saya kerjakan, saya kabari ke nomor Anda.' : ''}`, `Thank you${name ? `, ${name}` : ''}, your idea has reached me.${contact ? ' If I build it, I will let you know at your number.' : ''}`)
       button.disabled = false; button.removeAttribute('aria-busy')
     } catch (error) {
       if (signal.aborted) return
