@@ -48,13 +48,22 @@ function Row(handle: Handle<{ talk: Talk; canMark: boolean }>) {
   }
 }
 
-function talks(entries: Entry[], replies: Reply[]): Talk[] {
+// One conversation per person: chat messages with the same number are one history even when they came from another phone
+// (another thread); otherwise per thread. Newest entry first, so the reply goes to the thread they wrote from last.
+export function talkKey(e: Entry) {
+  return e.kind === 'pesan' && e.contact ? `nomor:${e.contact}` : e.thread ? `utas:${e.thread}` : null
+}
+
+export function talks(entries: Entry[], replies: Reply[]): Talk[] {
   let seen = new Set<string>()
   return entries.flatMap((entry) => {
-    if (!entry.thread) return [{ entry, earlier: [], said: [] }]
-    if (seen.has(entry.thread)) return []
-    seen.add(entry.thread)
-    return [{ entry, earlier: entries.filter((x) => x.thread === entry.thread && x !== entry), said: replies.filter((r) => r.thread === entry.thread) }]
+    let key = talkKey(entry)
+    if (!key) return [{ entry, earlier: [], said: [] }]
+    if (seen.has(key)) return []
+    seen.add(key)
+    let group = entries.filter((x) => talkKey(x) === key)
+    let threads = new Set(group.map((x) => x.thread))
+    return [{ entry, earlier: group.filter((x) => x !== entry), said: replies.filter((r) => threads.has(r.thread)) }]
   })
 }
 

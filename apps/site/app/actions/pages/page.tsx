@@ -85,8 +85,13 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .chat-more input:not(.trap){box-sizing:border-box;width:100%;padding:11px 16px;border:1px solid var(--border);border-radius:3rem;background:var(--surface);color:var(--fg);font:inherit;font-size:16px}
 .chat-more input:focus-visible{outline:3px solid var(--primary-ink);outline-offset:2px}
 .chat-note{margin:0;font-size:12px;color:var(--muted-fg)}
+.chat-link{display:block;margin:2px auto 8px;padding:6px 12px;border:1px dashed var(--border);border-radius:3rem;background:none;color:var(--muted-fg);font:inherit;font-size:12px;cursor:pointer}
+.chat-link[hidden]{display:none}
+.chat-link:hover{color:var(--fg);border-color:var(--fg)}
+.chat-link:focus-visible{outline:2px solid var(--primary-ink);outline-offset:2px}
 .chat-status{margin:8px 12px 2px;font-size:13px;color:oklch(.55 .17 25)}
 .chat-status:empty{display:none}
+.chat-status.ok{color:var(--muted-fg);overflow-wrap:anywhere}
 /* Pesan yang sudah terkirim, balon kanan seperti di aplikasi chat. */
 .chat-log:empty{display:none}
 .chat-log{display:grid;align-content:start;gap:4px;margin:0 12px 12px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
@@ -639,6 +644,8 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <p class="msg">{c.hello}</p>
             <p class="msg-meta">{c.helloMeta}</p>
             <div class="chat-log" id="chat-log" aria-live="polite" aria-label={c.chatLog}></div>
+            {/* The private link carries the thread token in the #fragment, so it never reaches a server log; shown once a chat exists. */}
+            <button type="button" class="chat-link" id="chat-link" hidden data-copied={c.linkCopied} data-manual={c.linkManual}>{c.linkCopy}</button>
             {/* Kiriman masuk ke kotak pesan di core; Ommi membalas lewat WhatsApp ke nomor yang diisi. */}
             <form class="chat-form" id="chat-form" noValidate>
               <label class="sr-only" for="chat-isi">{c.chatLabel}</label>

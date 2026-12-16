@@ -200,12 +200,29 @@ function heroChat(signal: AbortSignal) {
   let text = $<HTMLTextAreaElement>('chat-isi'), more = $('chat-more'), name = $<HTMLInputElement>('chat-nama')
   let phone = $<HTMLInputElement>('chat-nomor'), status = $('chat-status'), log = $('chat-log'), send = form.querySelector<HTMLButtonElement>('.send')!
   let startedAt = 0
-  let fail = (el: HTMLElement, message: string) => { status.textContent = message; el.setAttribute('aria-invalid', 'true'); el.focus() }
+  let fail = (el: HTMLElement, message: string) => { status.classList.remove('ok'); status.textContent = message; el.setAttribute('aria-invalid', 'true'); el.focus() }
 
   // The conversation lives in this browser only: the thread token (the key to Ommi's replies) plus name and number to reuse.
   type Saved = { thread: string; name: string; contact: string }
   let saved = (() => { try { return JSON.parse(localStorage.getItem('utas') ?? 'null') as Saved | null } catch { return null } })()
+  // A private link from another phone (#utas=<token>) opens that conversation here; the fragment is dropped from the address at once.
+  let fromLink = /^#utas=([A-Za-z0-9_-]{22})$/.exec(location.hash)?.[1]
+  if (fromLink) {
+    history.replaceState(null, '', location.pathname + location.search)
+    if (saved?.thread !== fromLink) saved = { thread: fromLink, name: '', contact: '' }
+    try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
+    document.getElementById('chat')?.scrollIntoView({ block: 'center' })
+  }
   if (saved) { name.value = saved.name; phone.value = saved.contact }
+  let link = $<HTMLButtonElement>('chat-link')
+  link.hidden = !saved
+  link.addEventListener('click', async () => {
+    if (!saved) return
+    let url = `${location.origin}${location.pathname}#utas=${saved.thread}`
+    let ok = await navigator.clipboard?.writeText(url).then(() => true, () => false)
+    status.classList.add('ok')
+    status.textContent = ok ? link.dataset.copied! : `${link.dataset.manual} ${url}`
+  }, { signal })
   let shown = ''
   let bubble = (who: 'me' | 'ommi', body: string) => Object.assign(document.createElement('p'), { className: `msg ${who}`, textContent: body })
   let meta = (cls: string, body: string) => Object.assign(document.createElement('span'), { className: cls, textContent: body })
@@ -238,7 +255,7 @@ function heroChat(signal: AbortSignal) {
     text.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid')
     if (!startedAt) startedAt = performance.now()
     if (!saved) more.hidden = false
-    status.textContent = ''
+    status.textContent = ''; status.classList.remove('ok')
   }, { signal })
   // Enter sends, Shift+Enter makes a new line, as in chat apps.
   text.addEventListener('keydown', (e) => {
@@ -253,7 +270,7 @@ function heroChat(signal: AbortSignal) {
     more.hidden = false
     if (!phone.value.trim()) return fail(phone, t('Isi nomor WhatsApp supaya saya bisa membalas.', 'Add your WhatsApp number so I can reply.'))
     send.disabled = true
-    status.textContent = ''
+    status.textContent = ''; status.classList.remove('ok')
     try {
       let res = await fetch('/pesan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
@@ -264,6 +281,7 @@ function heroChat(signal: AbortSignal) {
       if (reply.thread) {
         saved = { thread: reply.thread, name: name.value.trim(), contact: phone.value.trim() }
         try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
+        link.hidden = false
       }
       // Show it at once; the next refresh replaces this with the conversation as core has it.
       let past = shown ? JSON.parse(shown) : []

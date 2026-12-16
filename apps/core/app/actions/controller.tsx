@@ -18,7 +18,7 @@ import { quota } from '../data/quota.ts'
 import { isOnline } from '../data/presence.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
 import { checkCode, codeSent, masked, sendCode } from '../data/otp.ts'
-import { InboxPage } from './inbox/page.tsx'
+import { InboxPage, talkKey } from './inbox/page.tsx'
 import { ProductsPage } from './products/page.tsx'
 import { ServerPage } from './server/page.tsx'
 
@@ -131,10 +131,12 @@ export default createController(routes, {
     // A reply on the site: shown to the visitor in the chat box, and the thread counts as handled.
     async inboxReply(context) {
       let thread = field(context, 'thread'), text = field(context, 'text').trim()
-      let open = (await inbox()).filter((e) => e.thread === thread)
+      let all = await inbox(), open = all.filter((e) => e.thread === thread)
       if (canRecord() && THREAD.test(thread) && open.length && text && text.length <= 2000) {
         await addReply(thread, text)
-        for (let e of open) if (!e.done) await markDone(e.id)
+        // The reply answers the whole conversation, including messages sent with the same number from another phone.
+        let keys = new Set(open.map(talkKey))
+        for (let e of all) if (!e.done && keys.has(talkKey(e))) await markDone(e.id)
       }
       return redirect(routes.inbox.href(), 303)
     },
