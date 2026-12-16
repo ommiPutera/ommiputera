@@ -577,11 +577,13 @@ const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" widt
 
 // The launch prices end at midnight WIB after 28 February 2027.
 
-export function LandingPage(handle: Handle<{ lang?: Lang }>) {
+export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dark' | 'system'; device?: 'HP' | 'tablet' | 'laptop' | null; online?: boolean }>) {
   return () => {
   let lang = handle.props.lang ?? 'id'
   let c = COPY[lang]
   let path = lang === 'en' ? '/en' : '/'
+  let { theme = 'light', device, online } = handle.props
+  let follow = device ? (lang === 'en' ? `Match ${device === 'HP' ? 'phone' : device}` : `Ikuti ${device}`) : c.device
   return (
     <Document title={c.title} description={c.description} font="general-sans" jsonLd={landingLd(c, lang)} lang={lang} path={path}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
@@ -603,7 +605,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang }>) {
               <div class="mode" role="group" aria-label={c.mode}>
                 <label for="mode-light">{c.light}</label>
                 <label for="mode-dark">{c.dark}</label>
-                <label for="mode-system" data-out="device">{c.device}</label>
+                <label for="mode-system" data-out="device">{follow}</label>
               </div>
             </div>
           </div>
@@ -616,9 +618,9 @@ export function LandingPage(handle: Handle<{ lang?: Lang }>) {
           </nav>
           <fieldset class="mode">
             <legend>{c.mode}</legend>
-            <label><input type="radio" name="mode" id="mode-light" value="light" checked />{c.light}</label>
-            <label><input type="radio" name="mode" id="mode-dark" value="dark" />{c.dark}</label>
-            <label><input type="radio" name="mode" id="mode-system" value="system" /><span data-out="device">{c.device}</span></label>
+            <label><input type="radio" name="mode" id="mode-light" value="light" checked={theme === 'light'} />{c.light}</label>
+            <label><input type="radio" name="mode" id="mode-dark" value="dark" checked={theme === 'dark'} />{c.dark}</label>
+            <label><input type="radio" name="mode" id="mode-system" value="system" checked={theme === 'system'} /><span data-out="device">{follow}</span></label>
           </fieldset>
         </div>
         <HeroBehavior />
@@ -629,9 +631,9 @@ export function LandingPage(handle: Handle<{ lang?: Lang }>) {
             <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a>
           </nav>
           <div class="chatbox" id="chat">
-            <header class="chatbox-head chat-top">
+            <header class={online ? 'chatbox-head chat-top on' : 'chatbox-head chat-top'}>
               <span class="face"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i class="presence" aria-hidden="true" /></span>
-              <div><b>Ommi Putera <small class="presence-text" id="presence" data-on={c.online} data-off={c.offline}>{c.offline}</small></b><span>{c.tagline}</span></div>
+              <div><b>Ommi Putera <small class="presence-text" id="presence" data-on={c.online} data-off={c.offline}>{online ? c.online : c.offline}</small></b><span>{c.tagline}</span></div>
             </header>
             <p class="msg">{c.hello}</p>
             <p class="msg-meta">{c.helloMeta}</p>

@@ -15,23 +15,27 @@ export function deviceName(ua: string, touchPoints: number, mobileHint: boolean 
   return null
 }
 
+const keepTheme = (value: string) => { document.cookie = `tema=${value}; Max-Age=31536000; Path=/; SameSite=Lax` }
+
 // Homepage hero behaviour: remembers the Terang/Gelap/Ikuti perangkat choice (colours switch in CSS via :has(), so it works before this loads),
 // names the device in "Ikuti ...", and fades the "Gulir ke bawah" hint once the visitor scrolls, opens the sheets, and runs the "Ceritakan masalah" chat.
-// Same localStorage key as the theme button on /tentang, so one choice holds for both pages.
+// The choice is kept in the "tema" cookie, which the server reads to render the right radio before paint.
 export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(handle: Handle) {
   return () => (
     <span
       hidden
       mix={ref(() => {
-        let saved = document.getElementById(`mode-${localStorage.getItem('tema')}`)
-        if (saved instanceof HTMLInputElement) saved.checked = true
+        // The theme now lives in a cookie the server reads; an older localStorage choice moves over once.
+        let old = localStorage.getItem('tema'), saved = old && document.getElementById(`mode-${old}`)
+        if (saved instanceof HTMLInputElement) { saved.checked = true; keepTheme(old!) }
+        localStorage.removeItem('tema')
         let device = deviceName(navigator.userAgent, navigator.maxTouchPoints, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile, matchMedia('(pointer: fine)').matches)
         if (device) document.querySelectorAll('[data-out="device"]').forEach((label) => { label.textContent = t(`Ikuti ${device}`, `Match ${device === 'HP' ? 'phone' : device}`) })
         // A language link also remembers the choice for a year, so "/" stops guessing from the country.
         document.querySelectorAll<HTMLAnchorElement>('[data-bahasa]').forEach((a) =>
           a.addEventListener('click', () => { document.cookie = `bahasa=${a.dataset.bahasa}; Max-Age=31536000; Path=/; SameSite=Lax` }, { signal: handle.signal }))
         document.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach((radio) =>
-          radio.addEventListener('change', () => localStorage.setItem('tema', radio.value), { signal: handle.signal }))
+          radio.addEventListener('change', () => keepTheme(radio.value), { signal: handle.signal }))
         let hint = document.querySelector('.more')
         let sync = () => hint?.classList.toggle('gone', scrollY > 40)
         addEventListener('scroll', sync, { passive: true, signal: handle.signal })

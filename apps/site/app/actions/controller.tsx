@@ -7,11 +7,21 @@ import { readThread } from '../data/thread.ts'
 import { readOnline } from '../data/online.ts'
 import { aiMatch } from '../data/match-ai.ts'
 import { notify } from '../data/notify.ts'
-import { homeLanguage } from '../data/language.ts'
+import { homeLanguage, savedTheme } from '../data/language.ts'
 import type { AppContext } from '../router.ts'
 import { routes } from '../routes.ts'
 import { isMessage, isStory, keywordMatch, NOT_A_MESSAGE, NOT_A_MESSAGE_EN, NOT_A_STORY, NOT_A_STORY_EN } from './pages/public/shared.ts'
 import { LandingPage } from './pages/page.tsx'
+import { deviceName } from './pages/public/mode.tsx'
+
+// What the browser would otherwise fix after it paints (theme, "Ikuti laptop/HP", the online dot), decided here so a reload does not blink.
+async function prefs(h: Headers) {
+  return {
+    theme: savedTheme(h.get('Cookie')),
+    device: deviceName(h.get('User-Agent') ?? '', 0, h.get('Sec-CH-UA-Mobile') === '?1' || undefined, true),
+    online: await readOnline(),
+  }
+}
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
@@ -66,9 +76,9 @@ export default createController(routes, {
       if (homeLanguage(h.get('CF-IPCountry'), h.get('Cookie'), h.get('User-Agent')) === 'en') {
         return new Response(null, { status: 302, headers: { Location: '/en', Vary: 'Cookie, CF-IPCountry', 'Cache-Control': 'no-cache, private' } })
       }
-      return context.render(<LandingPage />)
+      return context.render(<LandingPage {...await prefs(h)} />)
     },
-    homeEn: async (context) => context.render(<LandingPage lang="en" />),
+    homeEn: async (context) => context.render(<LandingPage {...await prefs(context.request.headers)} lang="en" />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
       let body = await context.request.json().catch(() => null) as { story?: unknown } | null

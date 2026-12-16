@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { homeLanguage } from './language.ts'
+import { homeLanguage, savedTheme } from './language.ts'
 
 const CHROME = 'Mozilla/5.0 (Macintosh) Chrome/130'
 
@@ -17,5 +17,14 @@ describe('homeLanguage', () => {
   })
   it('never redirects crawlers', () => {
     for (let ua of ['Mozilla/5.0 (compatible; Googlebot/2.1)', 'ClaudeBot/1.0', 'WhatsApp/2.23', 'facebookexternalhit/1.1']) assert.equal(homeLanguage('US', null, ua), null, ua)
+  })
+})
+
+describe('savedTheme', () => {
+  it('reads the theme cookie and falls back to light', () => {
+    assert.equal(savedTheme('bahasa=id; tema=dark'), 'dark')
+    assert.equal(savedTheme('tema=system'), 'system')
+    assert.equal(savedTheme('tema=neon'), 'light')
+    assert.equal(savedTheme(null), 'light')
   })
 })
