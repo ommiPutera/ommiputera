@@ -612,7 +612,7 @@ function Wall() {
 
 export function LandingPage() {
   return () => (
-    <Document title="Ommi Putera · pembuat BunyiBos dan YangBiasa" description="Aplikasi kecil untuk usaha Anda, dibuat dan dirawat sendiri oleh Ommi Putera dari Kota Bengkulu. BunyiBos untuk omzet banyak usaha, YangBiasa untuk kartu stamp kedai kopi." font="general-sans" jsonLd={LANDING_LD}>
+    <Document title="Ommi Putera · pembuat BunyiBos dan YangBiasa" description="Aplikasi kecil untuk usaha Anda, dibuat dan dirawat sendiri oleh Ommi Putera. BunyiBos untuk omzet banyak usaha, YangBiasa untuk kartu stamp kedai kopi." font="general-sans" jsonLd={LANDING_LD}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
       <main class="hero">
         <a class="skip" href="#perkenalan">Lewati ke isi</a>
