@@ -74,7 +74,7 @@ export function Document(
               {children}
             </main>
           </div>
-          <script src={staticUrl('/hadir.js')} defer />
+          <script src={staticUrl('/presence.js')} defer />
         </body>
       </html>
     )

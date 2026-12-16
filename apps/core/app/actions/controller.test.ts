@@ -53,21 +53,21 @@ describe('core', () => {
     assert.equal(await res.text(), 'ok')
   })
 
-  it('/api/kuota menjawab tanpa masuk, hanya angka kuota', async () => {
-    let res = await open('/api/kuota')
+  it('/api/quota menjawab tanpa masuk, hanya angka kuota', async () => {
+    let res = await open('/api/quota')
     assert.equal(res.status, 200)
     let body = await res.json()
     assert.deepEqual(Object.keys(body), ['bunyibos', 'yangbiasa'])
     assert.equal(typeof body.bunyibos.max, 'number')
   })
 
-  it('tanpa JWT, atau JWT untuk email lain: halaman dialihkan ke /masuk, kiriman form 404', async () => {
+  it('tanpa JWT, atau JWT untuk email lain: halaman dialihkan ke /login, kiriman form 404', async () => {
     for (let res of [await open('/'), await open('/server'), await open('/', jwt(claims(team, { email: 'orang@lain.id' })))]) {
       assert.equal(res.status, 303)
-      assert.equal(res.headers.get('Location'), '/masuk')
+      assert.equal(res.headers.get('Location'), '/login')
     }
     assert.equal((await router.fetch(new Request('http://localhost/passkey', { method: 'POST' }))).status, 404)
-    let login = await open('/masuk')
+    let login = await open('/login')
     assert.equal(login.status, 200)
     assert.doesNotMatch(await login.text(), /pendaftar|pembayar|\d+%/) // no numbers before login
     assert.equal((await open('/core.css')).status, 200)
@@ -97,12 +97,12 @@ describe('core', () => {
     assert.match(html, /<b title="ommiputera.com mati" class="bad">/)
     assert.match(html, /1 kedai minta cara bayar/)
     assert.match(html, /<a href="\/" aria-current="page">/)
-    assert.doesNotMatch(html.replace(/<script src="\/hadir\.js[^>]*><\/script>/, ""), /<script|<form/) // only the online heartbeat
+    assert.doesNotMatch(html.replace(/<script src="\/presence\.js[^>]*><\/script>/, ""), /<script|<form/) // only the online heartbeat
   })
 
   it('Produk: angka tiap produk, konversi, dan paket YangBiasa', async () => {
-    let html = await (await open('/produk', jwt(claims(team)))).text()
-    assert.match(html, /<a href="\/produk" aria-current="page">/)
+    let html = await (await open('/products', jwt(claims(team)))).text()
+    assert.match(html, /<a href="\/products" aria-current="page">/)
     assert.match(html, /id="bunyibos"/)
     assert.match(html, /v0.27.4/)
     assert.match(html, /12,5%/) // BunyiBos: 1 of 8 signups older than 30 days paid
@@ -122,7 +122,7 @@ describe('core', () => {
       '{"at":"potong',
     ].join('\n'))
     try {
-      let html = await (await open('/pesan', jwt(claims(team)))).text()
+      let html = await (await open('/inbox', jwt(claims(team)))).text()
       assert.match(html, /2 dari situs/)
       assert.ok(html.indexOf('berapa harga') < html.indexOf('Ide lama'))
       assert.match(html, /&lt;b&gt;bukan html/)
@@ -130,12 +130,12 @@ describe('core', () => {
       assert.match(html, /Bu Rina · \+6281234567890/)
       assert.match(await (await open('/', jwt(claims(team)))).text(), /1 pesan menunggu dibalas/)
 
-      let done = await router.fetch(new Request('http://localhost/pesan/selesai', {
+      let done = await router.fetch(new Request('http://localhost/inbox/done', {
         method: 'POST', body: new URLSearchParams({ id: 'p-1' }),
         headers: { 'Cf-Access-Jwt-Assertion': jwt(claims(team)), 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'http://localhost', 'Sec-Fetch-Site': 'same-origin' },
       }))
       assert.equal(done.status, 303)
-      html = await (await open('/pesan', jwt(claims(team)))).text()
+      html = await (await open('/inbox', jwt(claims(team)))).text()
       assert.match(html, /1 dari situs/)
       assert.match(html, /Selesai<span>1 terakhir/)
       assert.doesNotMatch(await (await open('/', jwt(claims(team)))).text(), /pesan menunggu dibalas/)
@@ -143,16 +143,16 @@ describe('core', () => {
       // A message with a thread token: Ommi replies on the site, the visitor reads it with the token, without logging in.
       let T = 'AbCdEfGhIjKlMnOpQrStUv'
       await writeFile(process.env.CORE_INBOX_FILE, '\n' + JSON.stringify({ id: 'p-2', at, kind: 'pesan', text: 'Mau ajak kerja sama', name: 'Dina', contact: '6281111111111', thread: T }) + '\n', { flag: 'a' })
-      assert.equal((await router.fetch(new Request(`http://localhost/api/utas/${T}`))).status, 200)
-      let reply = await router.fetch(new Request('http://localhost/pesan/balas', {
+      assert.equal((await router.fetch(new Request(`http://localhost/api/thread/${T}`))).status, 200)
+      let reply = await router.fetch(new Request('http://localhost/inbox/reply', {
         method: 'POST', body: new URLSearchParams({ thread: T, text: 'Boleh, kabari detailnya.' }),
         headers: { 'Cf-Access-Jwt-Assertion': jwt(claims(team)), 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'http://localhost', 'Sec-Fetch-Site': 'same-origin' },
       }))
       assert.equal(reply.status, 303)
-      let { lines } = await (await router.fetch(new Request(`http://localhost/api/utas/${T}`))).json() as { lines: { from: string; text: string }[] }
+      let { lines } = await (await router.fetch(new Request(`http://localhost/api/thread/${T}`))).json() as { lines: { from: string; text: string }[] }
       assert.deepEqual(lines.map((l) => [l.from, l.text]), [['tamu', 'Mau ajak kerja sama'], ['ommi', 'Boleh, kabari detailnya.']])
       assert.doesNotMatch(JSON.stringify(lines), /Dina|6281111111111/)
-      assert.equal((await router.fetch(new Request('http://localhost/api/utas/zzzzzzzzzzzzzzzzzzzzzz'))).status, 404)
+      assert.equal((await router.fetch(new Request('http://localhost/api/thread/zzzzzzzzzzzzzzzzzzzzzz'))).status, 404)
       // Ommi just opened /pesan, so the public status says online; nothing else is in it.
       assert.deepEqual(await (await router.fetch(new Request('http://localhost/api/online'))).json(), { online: true })
     } finally {
@@ -179,7 +179,7 @@ describe('core', () => {
       let html = await (await open('/', jwt(claims(team)))).text()
       assert.match(html, /<p><span>2 produk sehat, 1 belum disambungkan.<\/span> 2\u00a0pembayar dari 12\u00a0pendaftar./)
       assert.match(html, /Angka YangBiasa tidak terbaca/)
-      html = await (await open('/produk', jwt(claims(team)))).text()
+      html = await (await open('/products', jwt(claims(team)))).text()
       assert.match(html, /Angka tidak terbaca: token ditolak/)
       assert.match(html, /Alamatnya belum diisi/)
     } finally {
@@ -189,7 +189,7 @@ describe('core', () => {
 
   it('Kredit email: top up dicatat, sisa = top up dikurangi email sejak dicatat, salah isi dijawab 400', async () => {
     let post = (body: string, headers: Record<string, string> = {}) =>
-      router.fetch(new Request('http://localhost/produk/kredit-email', {
+      router.fetch(new Request('http://localhost/products/email-credit', {
         method: 'POST',
         body: new URLSearchParams({ emails: body }),
         headers: { 'Cf-Access-Jwt-Assertion': jwt(claims(team)), 'Sec-Fetch-Site': 'same-origin', ...headers },
@@ -203,11 +203,11 @@ describe('core', () => {
 
     let ok = await post('1.000')
     assert.equal(ok.status, 303)
-    assert.equal(ok.headers.get('Location'), '/produk#kredit-email')
+    assert.equal(ok.headers.get('Location'), '/products#email-credit')
 
     YANGBIASA.email.sent = 900 // 860 sent since the top-up: 140 left, below the 200 warning line
     try {
-      let html = await (await open('/produk', jwt(claims(team)))).text()
+      let html = await (await open('/products', jwt(claims(team)))).text()
       assert.match(html, /<dd class="bad">140<small>/)
       html = await (await open('/', jwt(claims(team)))).text()
       assert.match(html, /Kredit email tinggal 140/)
@@ -229,16 +229,16 @@ describe('core', () => {
       }))
     let access = { 'Cf-Access-Jwt-Assertion': jwt(claims(team)) }
 
-    assert.match(await (await open('/masuk')).text(), /tambahkan passkey di menu Passkey/)
-    let added = await post('/passkey', hp.create(await challenge('/passkey', access['Cf-Access-Jwt-Assertion']), origin), access)
+    assert.match(await (await open('/login')).text(), /tambahkan passkey di menu Passkey/)
+    let added = await post('/passkeys', hp.create(await challenge('/passkeys', access['Cf-Access-Jwt-Assertion']), origin), access)
     assert.equal(added.status, 303)
-    assert.match(await (await open('/passkey', access['Cf-Access-Jwt-Assertion'])).text(), /Passkey 1/)
+    assert.match(await (await open('/passkeys', access['Cf-Access-Jwt-Assertion'])).text(), /Passkey 1/)
 
-    let wrong = await post('/masuk', authenticator().get(await challenge('/masuk'), origin))
+    let wrong = await post('/login', authenticator().get(await challenge('/login'), origin))
     assert.equal(wrong.status, 400)
     assert.match(await wrong.text(), /Passkey tidak cocok/)
 
-    let ok = await post('/masuk', hp.get(await challenge('/masuk'), origin))
+    let ok = await post('/login', hp.get(await challenge('/login'), origin))
     assert.equal(ok.status, 303)
     let cookie = ok.headers.get('Set-Cookie') ?? ''
     assert.match(cookie, /^core_sesi=\d+\.[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=43200$/)
@@ -246,11 +246,11 @@ describe('core', () => {
     assert.equal(home.status, 200)
     assert.match(await home.text(), /pendaftar/)
 
-    let out = await post('/keluar', {}, { Cookie: cookie.split(';')[0] })
+    let out = await post('/logout', {}, { Cookie: cookie.split(';')[0] })
     assert.equal(out.status, 303)
-    assert.equal(out.headers.get('Location'), '/masuk')
+    assert.equal(out.headers.get('Location'), '/login')
     assert.match(out.headers.get('Set-Cookie') ?? '', /^core_sesi=; .*Max-Age=0$/)
-    assert.equal((await post('/keluar', {})).status, 404) // not logged in
+    assert.equal((await post('/logout', {})).status, 404) // not logged in
   })
 
   it('kode email: dikirim ke CORE_EMAIL, lalu masuk tanpa passkey', async () => {
@@ -259,17 +259,17 @@ describe('core', () => {
     resetOtp()
     let post = (path: string, fields: Record<string, string>) =>
       router.fetch(new Request(`http://localhost${path}`, { method: 'POST', body: new URLSearchParams(fields), headers: { 'Sec-Fetch-Site': 'same-origin' } }))
-    let page = await (await open('/masuk')).text()
+    let page = await (await open('/login')).text()
     assert.match(page, /Kirim kode masuk ke email/)
     assert.doesNotMatch(page, /contoh\.id|p\*\*\*/) // the address is never shown
-    let sent = await post('/masuk/kode', { email: 'penyerang@lain.id' }) // an address in the form is ignored
+    let sent = await post('/login/code', { email: 'penyerang@lain.id' }) // an address in the form is ignored
     assert.equal(sent.status, 303)
     assert.equal(mails.length, 1)
-    assert.match(await (await open('/masuk')).text(), /name="kode"/)
-    let wrong = await post('/masuk/otp', { kode: '00000000' })
+    assert.match(await (await open('/login')).text(), /name="kode"/)
+    let wrong = await post('/login/verify', { kode: '00000000' })
     assert.equal(wrong.status, 400)
     assert.match(await wrong.text(), /Kode salah/)
-    let ok = await post('/masuk/otp', { kode: /(\d{8})$/.exec(mails[0])![1] })
+    let ok = await post('/login/verify', { kode: /(\d{8})$/.exec(mails[0])![1] })
     assert.equal(ok.status, 303)
     assert.match(ok.headers.get('Set-Cookie') ?? '', /^core_sesi=\d+\./)
   })

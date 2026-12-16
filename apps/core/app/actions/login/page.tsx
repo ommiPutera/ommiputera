@@ -38,7 +38,7 @@ function Wall() {
         return (
           <div key={c} class="col">
             <div class="track">
-              {[...shots, ...shots].map(([f, h], i) => <img key={i} src={staticUrl(`/dinding/${f}.webp`)} width={320} height={h} alt="" />)}
+              {[...shots, ...shots].map(([f, h], i) => <img key={i} src={staticUrl(`/wall/${f}.webp`)} width={320} height={h} alt="" />)}
             </div>
           </div>
         )

@@ -90,7 +90,7 @@ export default createController(routes, {
       let email = emailOf(await Promise.all(products().filter((p) => p.name === 'YangBiasa').map(check)))
       if (!email) return productsPage(context, { error: 'Angka YangBiasa tidak terbaca, jadi top up belum dicatat. Coba lagi.', value: String(emails) })
       await addTopup(emails, email.sent)
-      return redirect(`${routes.products.href()}#kredit-email`, 303)
+      return redirect(`${routes.products.href()}#email-credit`, 303)
     },
     server: (context) => page(context, 'server', 'Server', async () => <ServerPage server={await server()} />),
     login: (context) => loginPage(context),

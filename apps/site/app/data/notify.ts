@@ -3,7 +3,7 @@ import type { Kind } from './inbox.ts'
 // Pings Ommi on Telegram when something lands in the inbox, so the "2–3 jam" promise does not depend on opening core.
 // Only the kind goes out, never the visitor's text, name or number: those stay on the VPS and are read in core.
 export function notifyText(kind: Kind) {
-  return `${kind === 'pesan' ? 'Pesan baru' : 'Ide produk baru'} dari ommiputera.com.\nBuka: https://core.ommiputera.com/pesan`
+  return `${kind === 'pesan' ? 'Pesan baru' : 'Ide produk baru'} dari ommiputera.com.\nBuka: https://core.ommiputera.com/inbox`
 }
 
 export async function notify(kind: Kind, env = process.env, send: typeof fetch = fetch) {
