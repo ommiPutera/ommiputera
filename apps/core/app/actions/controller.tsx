@@ -15,6 +15,7 @@ import type { AppContext } from '../router.ts'
 import { DashboardPage } from './dashboard/page.tsx'
 import { LoginPage } from './login/page.tsx'
 import { quota } from '../data/quota.ts'
+import { isOnline } from '../data/presence.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
 import { InboxPage } from './inbox/page.tsx'
 import { ProductsPage } from './products/page.tsx'
@@ -129,6 +130,9 @@ export default createController(routes, {
       return Response.json({ lines }, { status: lines.length ? 200 : 404, headers: { 'Cache-Control': 'no-store' } })
     },
     health: () => new Response('ok', { headers: { 'Content-Type': 'text/plain' } }),
+    // Public: only whether Ommi has core open right now. The login itself already marked him as seen.
+    online: () => Response.json({ online: isOnline() }, { headers: { 'Cache-Control': 'no-store' } }),
+    here: () => new Response(null, { status: 204 }),
     quota: async () => Response.json(await quota(), { headers: { 'Cache-Control': 'public, max-age=300' } }),
   },
 })

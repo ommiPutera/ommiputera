@@ -15,4 +15,6 @@ export const routes = route({
   thread: get('/api/utas/:thread'),
   health: get('/health'),
   quota: get('/api/kuota'),
+  online: get('/api/online'),
+  here: post('/hadir'),
 })

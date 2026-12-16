@@ -4,6 +4,7 @@ import { assets } from '../assets.ts'
 import { allow, clientAddress } from '../data/rate-limit.ts'
 import { canSave, newThread, parseEntry, save, seenBefore, spamCheck, THREAD, threadOf, type Kind } from '../data/inbox.ts'
 import { readThread } from '../data/thread.ts'
+import { readOnline } from '../data/online.ts'
 import { aiMatch } from '../data/match-ai.ts'
 import { notify } from '../data/notify.ts'
 import { homeLanguage } from '../data/language.ts'
@@ -66,9 +67,9 @@ export default createController(routes, {
       if (homeLanguage(h.get('CF-IPCountry'), h.get('Cookie'), h.get('User-Agent')) === 'en') {
         return new Response(null, { status: 302, headers: { Location: '/en', Vary: 'Cookie, CF-IPCountry', 'Cache-Control': 'no-cache, private' } })
       }
-      return context.render(<LandingPage quota={await readQuota()} />)
+      return context.render(<LandingPage quota={await readQuota()} promo={process.env.PROMO_CODE} />)
     },
-    homeEn: async (context) => context.render(<LandingPage quota={await readQuota()} lang="en" />),
+    homeEn: async (context) => context.render(<LandingPage quota={await readQuota()} promo={process.env.PROMO_CODE} lang="en" />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
       let body = await context.request.json().catch(() => null) as { story?: unknown } | null
@@ -94,6 +95,7 @@ export default createController(routes, {
       let lines = await readThread(token)
       return lines ? json({ lines }) : json({ error: 'core' }, 502)
     },
+    online: async () => json({ online: await readOnline() }),
     health() {
       return new Response('ok', { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } })
     },

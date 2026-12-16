@@ -5,6 +5,7 @@ import type { Middleware } from 'remix/router'
 import { hasSession, sessionOf } from '../data/passkeys.ts'
 import { routes } from '../routes.ts'
 import { notFoundPage } from './errors.ts'
+import { markSeen } from '../data/presence.ts'
 
 export type Jwk = JsonWebKeyInput['key'] & { kid?: string }
 export type AccessConfig = { team: string; aud: string; email: string; keys: (refresh: boolean) => Promise<Jwk[]> }
@@ -60,17 +61,17 @@ export const localBypass = (request: Request, env = process.env.NODE_ENV) =>
 
 // Open without login: health, the login page itself, and what it needs to draw and run (no numbers in any of them).
 // /api/kuota is public on purpose: ommiputera.com shows it, and it holds only seat counts, nothing about a customer.
-const OPEN = /^\/(health|masuk|core\.css|passkey\.js|api\/kuota|api\/utas\/[A-Za-z0-9_-]{22})$|^\/fonts\//
+const OPEN = /^\/(health|masuk|core\.css|passkey\.js|api\/kuota|api\/online|api\/utas\/[A-Za-z0-9_-]{22})$|^\/fonts\//
 
 // In: a passkey session, or a valid Cloudflare Access JWT (how the first passkey gets added). Otherwise GET goes to
 // the login page and anything else is a 404.
 export const access: Middleware = async (context, next) => {
   if (OPEN.test(context.url.pathname)) return next()
-  if (localBypass(context.request) || hasSession(sessionOf(context.request))) return next()
+  if (localBypass(context.request) || hasSession(sessionOf(context.request))) return markSeen(), next()
   let team = process.env.CF_ACCESS_TEAM?.replace(/\/+$/, '')
   let { CF_ACCESS_AUD: aud, CORE_EMAIL: email } = process.env
   // Access not configured = only passkeys get in
   let ok = !!team && !!aud && !!email && (await verifyAccess(context.request.headers.get('Cf-Access-Jwt-Assertion'), { team, aud, email, keys: (r) => teamKeys(team, r) }))
-  if (ok) return next()
+  if (ok) return markSeen(), next()
   return context.request.method === 'GET' ? redirect(routes.login.href(), 303) : notFoundPage()
 }

@@ -94,7 +94,7 @@ describe('core', () => {
     assert.match(html, /<b title="ommiputera.com mati" class="bad">/)
     assert.match(html, /1 kedai minta cara bayar/)
     assert.match(html, /<a href="\/" aria-current="page">/)
-    assert.doesNotMatch(html, /<script|<form/)
+    assert.doesNotMatch(html.replace(/<script src="\/hadir\.js[^>]*><\/script>/, ""), /<script|<form/) // only the online heartbeat
   })
 
   it('Produk: angka tiap produk, konversi, dan paket YangBiasa', async () => {
@@ -150,6 +150,8 @@ describe('core', () => {
       assert.deepEqual(lines.map((l) => [l.from, l.text]), [['tamu', 'Mau ajak kerja sama'], ['ommi', 'Boleh, kabari detailnya.']])
       assert.doesNotMatch(JSON.stringify(lines), /Dina|6281111111111/)
       assert.equal((await router.fetch(new Request('http://localhost/api/utas/zzzzzzzzzzzzzzzzzzzzzz'))).status, 404)
+      // Ommi just opened /pesan, so the public status says online; nothing else is in it.
+      assert.deepEqual(await (await router.fetch(new Request('http://localhost/api/online'))).json(), { online: true })
     } finally {
       delete process.env.CORE_INBOX_FILE
       process.env.CORE_DATA_DIR = dataDir

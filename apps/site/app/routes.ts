@@ -8,5 +8,6 @@ export const routes = route({
   idea: post('/ide'),
   message: post('/pesan'),
   thread: get('/pesan/:thread'),
+  online: get('/online'),
   health: get('/sehat'),
 })

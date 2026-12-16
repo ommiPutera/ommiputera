@@ -60,6 +60,13 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .chatbox-head img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover}
 .chatbox-head b{display:block;font-size:16px;font-weight:600}
 .chatbox-head span{font-size:13px;color:var(--muted-fg)}
+/* Kepala kotak chat seperti aplikasi chat: foto dengan titik status, garis pemisah di bawah. */
+.chat-top{margin:-8px -8px 10px;padding:14px 20px;border-bottom:1px solid var(--border);border-radius:28px 28px 0 0;background:var(--surface)}
+.face{position:relative;flex:none;display:block}
+.presence{position:absolute;right:0;bottom:0;width:12px;height:12px;border-radius:50%;background:var(--muted-fg);box-shadow:0 0 0 2.5px var(--surface)}
+.presence-text{margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--border);color:var(--muted-fg);font-size:11px;font-weight:600;vertical-align:2px}
+.chat-top.on .presence{background:#22c55e}
+.chat-top.on .presence-text{background:color-mix(in oklch,#22c55e 22%,transparent);color:var(--fg)}
 .msg{margin:8px 12px 14px;width:fit-content;max-width:88%;background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 22px 6px;padding:12px 16px;font-size:16px;line-height:1.45}
 .msg-meta{margin:-6px 14px 12px;font-size:12px;color:var(--muted-fg)}
 .msg-meta::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#22c55e;vertical-align:1px}
@@ -270,7 +277,11 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 /* Bar promo lengket di bawah kolom kiri; muncul setelah hero, bisa ditutup. */
 .promo{position:fixed;z-index:14;bottom:16px;left:calc((var(--left) - min(var(--col), var(--left) - 32px)) / 2);width:min(var(--col), calc(var(--left) - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 16px 36px -16px rgb(0 0 0/.5);animation:promo-in .25s ease-out}
 .promo[hidden]{display:none}
-.promo span{flex:1;min-width:0}
+.promo-when{flex:1;min-width:0}
+.promo-time{font-variant-numeric:tabular-nums;white-space:nowrap}
+.promo-copy{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:0;border-radius:99px;background:var(--primary);color:#05202a;font:inherit;font-weight:600;cursor:pointer}
+.promo-copy span{white-space:nowrap}
+.promo-copy code{padding:3px 10px;border-radius:99px;background:rgb(255 255 255/.7);font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.04em}
 .promo a{flex:none;padding:9px 14px;border-radius:99px;background:var(--primary);color:#05202a;font-weight:600;text-decoration:none}
 .promo-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
 @keyframes promo-in{from{opacity:0;transform:translateY(12px)}}
@@ -429,8 +440,10 @@ span.scribble::after{content:none}
 @media (max-width:900px){.hero-copy{padding-top:124px}}
 @media (max-width:800px){
 .promo{left:12px;right:12px;width:auto;bottom:12px;font-size:13px;padding-left:14px}
-.promo span{display:none}
-.promo a{flex:1;text-align:center}
+.promo-when{flex:none;font-size:12px;line-height:1.2}
+.promo-when .promo-time{display:block}
+.promo-when{max-width:7.5em}
+.promo a,.promo-copy{flex:1;justify-content:center;text-align:center}
 .jump{top:20px;right:20px}
 .corner{max-width:calc(100% - 104px)}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
@@ -592,7 +605,10 @@ function Wall() {
 const BB_LOGO = <><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" /></>
 const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></>
 
-export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }>) {
+// The launch prices end at midnight WIB after 28 February 2027.
+export const PROMO_END = '2027-03-01T00:00:00+07:00'
+
+export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; promo?: string }>) {
   return () => {
   let q = handle.props.quota
   let lang = handle.props.lang ?? 'id'
@@ -602,9 +618,11 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
     <Document title={c.title} description={c.description} font="general-sans" jsonLd={landingLd(c, lang)} lang={lang} path={path}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
       <main class="hero">
-        <aside class="promo" id="promo" hidden aria-label={c.promoBar}>
-          <span>{c.promoBar}</span>
-          <a href="#chat" data-chat={c.promoAsk}>{c.promoCta} →</a>
+        <aside class="promo" id="promo" hidden aria-label={c.promoNote} data-until={PROMO_END}>
+          <span class="promo-when">{c.promoBar} <b class="promo-time" data-days={c.days}></b></span>
+          {handle.props.promo
+            ? <button type="button" class="promo-copy" data-code={handle.props.promo} data-copied={c.promoCopied} data-manual={c.promoManual}><code>{handle.props.promo}</code><span>{c.promoCopy}</span></button>
+            : <a href="#chat" data-chat={c.promoAsk}>{c.promoCta} →</a>}
           <button type="button" class="promo-x" aria-label={c.promoClose}>×</button>
         </aside>
         <a class="skip" href="#perkenalan">{c.skip}</a>
@@ -636,10 +654,10 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
             <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a>
           </nav>
           <div class="chatbox" id="chat">
-            <div class="chatbox-head">
-              <img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />
-              <div><b>Ommi Putera</b><span>{c.tagline}</span></div>
-            </div>
+            <header class="chatbox-head chat-top">
+              <span class="face"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i class="presence" aria-hidden="true" /></span>
+              <div><b>Ommi Putera <small class="presence-text" id="presence" data-on={c.online} data-off={c.offline}>{c.offline}</small></b><span>{c.tagline}</span></div>
+            </header>
             <p class="msg">{c.hello}</p>
             <p class="msg-meta">{c.helloMeta}</p>
             <div class="chat-log" id="chat-log" aria-live="polite" aria-label={c.chatLog}></div>

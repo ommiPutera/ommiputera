@@ -47,6 +47,7 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         openChat(handle.signal)
         pauseWall(handle.signal)
         promoBar(handle.signal)
+        presence(handle.signal)
         jumpMenu(handle.signal)
         // A click outside the sheet closes it. On desktop the page beside the sheet stays visible, so the click
         // also reaches what was under the pointer: another "Baca selengkapnya" opens its sheet in one click.
@@ -327,8 +328,45 @@ function promoBar(signal: AbortSignal) {
   let sync = () => { bar.hidden = scrollY < innerHeight * 0.8 || near(chat) || near(foot) }
   addEventListener('scroll', sync, { passive: true, signal })
   sync()
+  // Countdown to the end of the launch prices; the bar goes away once they have ended.
+  let until = Date.parse(bar.dataset.until ?? ''), time = bar.querySelector<HTMLElement>('.promo-time')!
+  let tick = () => {
+    let left = until - Date.now()
+    if (!(left > 0)) { bar.remove(); clearInterval(clock); return }
+    let s = Math.floor(left / 1000), pad = (n: number) => String(n).padStart(2, '0')
+    time.textContent = `${Math.floor(s / 86400)} ${time.dataset.days} ${pad(Math.floor(s / 3600) % 24)}:${pad(Math.floor(s / 60) % 60)}:${pad(s % 60)}`
+  }
+  let clock = setInterval(tick, 1000)
+  signal.addEventListener('abort', () => clearInterval(clock))
+  tick()
+  // "Salin kode": the code goes to the clipboard, the button says so for a moment.
+  let copy = bar.querySelector<HTMLButtonElement>('.promo-copy')
+  copy?.addEventListener('click', async () => {
+    let label = copy.querySelector('span')!, before = label.textContent
+    let code = copy.dataset.code!
+    let ok = await navigator.clipboard?.writeText(code).then(() => true, () => false)
+    label.textContent = ok ? copy.dataset.copied! : `${copy.dataset.manual} ${code}`
+    setTimeout(() => { label.textContent = before }, 2500)
+  }, { signal })
   bar.querySelector('.promo-x')!.addEventListener('click', () => {
     sessionStorage.setItem('promo-tutup', '1'); bar.hidden = true
     removeEventListener('scroll', sync)
   }, { signal })
+}
+
+// The green dot next to Ommi's name: on while he has core open (checked once a minute while this tab is visible).
+function presence(signal: AbortSignal) {
+  let text = document.getElementById('presence'), head = text?.closest('.chat-top')
+  if (!text || !head) return
+  let check = async () => {
+    if (document.hidden) return
+    let res = await fetch('/online', { signal }).catch(() => null)
+    let on = res?.ok ? (await res.json().catch(() => ({})) as { online?: boolean }).online === true : false
+    head.classList.toggle('on', on)
+    text.textContent = on ? text.dataset.on! : text.dataset.off!
+  }
+  void check()
+  let timer = setInterval(check, 60_000)
+  signal.addEventListener('abort', () => clearInterval(timer))
+  document.addEventListener('visibilitychange', () => void check(), { signal })
 }

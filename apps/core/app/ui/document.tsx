@@ -21,7 +21,7 @@ export const when = (d: Date) =>
   `${d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} WIB`
 
 // The app shell (rail, top bar, context sidebar, content card), the same layout on every page. Server HTML; only
-// the passkey page loads a script.
+// the passkey page loads a script, and every page loads hadir.js (the online heartbeat).
 export function Document(
   handle: Handle<{ title: string; page: Page; now: Date; local: boolean; statuses: Status[]; alert?: Page; children?: RemixNode }>,
 ) {
@@ -74,6 +74,7 @@ export function Document(
               {children}
             </main>
           </div>
+          <script src={staticUrl('/hadir.js')} defer />
         </body>
       </html>
     )
