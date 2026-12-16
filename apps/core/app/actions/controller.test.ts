@@ -238,7 +238,7 @@ describe('core', () => {
     let ok = await post('/masuk', hp.get(await challenge('/masuk'), origin))
     assert.equal(ok.status, 303)
     let cookie = ok.headers.get('Set-Cookie') ?? ''
-    assert.match(cookie, /^core_sesi=[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=43200$/)
+    assert.match(cookie, /^core_sesi=\d+\.[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=43200$/)
     let home = await router.fetch(new Request('http://localhost/', { headers: { Cookie: cookie.split(';')[0] } }))
     assert.equal(home.status, 200)
     assert.match(await home.text(), /pendaftar/)
