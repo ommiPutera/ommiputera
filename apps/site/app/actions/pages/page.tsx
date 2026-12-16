@@ -263,6 +263,17 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .quota-bar{height:8px;margin:10px 0;border-radius:8px;background:var(--border);overflow:hidden}
 .quota-bar i{display:block;height:100%;border-radius:8px;background:var(--primary)}
 .quota p{margin:0;font-size:13px;line-height:1.5;color:var(--muted-fg)}
+.was{margin-right:6px;color:var(--muted-fg);font-weight:400;text-decoration-thickness:1.5px}
+@media (max-width:480px){dd .was{display:block;margin:0 0 2px;font-size:12px}}
+.price-note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted-fg)}
+/* Bar promo lengket di bawah kolom kiri; muncul setelah hero, bisa ditutup. */
+.promo{position:fixed;z-index:14;bottom:16px;left:calc((var(--left) - min(var(--col), var(--left) - 32px)) / 2);width:min(var(--col), calc(var(--left) - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 16px 36px -16px rgb(0 0 0/.5);animation:promo-in .25s ease-out}
+.promo[hidden]{display:none}
+.promo span{flex:1;min-width:0}
+.promo a{flex:none;padding:9px 14px;border-radius:99px;background:var(--primary);color:#05202a;font-weight:600;text-decoration:none}
+.promo-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+@keyframes promo-in{from{opacity:0;transform:translateY(12px)}}
+@media (prefers-reduced-motion:reduce){.promo{animation-duration:.5s}}
 .card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:16px}
 .card-actions button{padding:10px 18px;border:0;border-radius:3rem;background:var(--fg);color:var(--bg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .card-actions button:hover{opacity:.9}
@@ -416,6 +427,9 @@ span.scribble::after{content:none}
 /* Bahasa dan tampilan tidak muat sebaris di layar sempit: turun jadi dua baris, isi digeser ke bawah. */
 @media (max-width:900px){.hero-copy{padding-top:124px}}
 @media (max-width:800px){
+.promo{left:12px;right:12px;width:auto;bottom:12px;font-size:13px;padding-left:14px}
+.promo span{display:none}
+.promo a{flex:1;text-align:center}
 .jump{top:20px;right:20px}
 .corner{max-width:calc(100% - 104px)}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
@@ -460,14 +474,14 @@ function landingLd(c: Copy, lang: Lang) {
         author: { '@id': `${SITE}/#ommi` },
         offers: [
           { '@type': 'Offer', name: c.ld.bbFree, price: 0, priceCurrency: 'IDR' },
-          { '@type': 'Offer', name: c.ld.bbPaid, price: 149000, priceCurrency: 'IDR', description: c.ld.perMonth },
+          { '@type': 'Offer', name: c.ld.bbPaid, price: 149000, priceCurrency: 'IDR', priceValidUntil: '2027-02-28', description: c.ld.perMonth },
         ],
       },
       {
         '@type': 'SoftwareApplication', name: 'YangBiasa', url: 'https://yangbiasa.id', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'id',
         description: c.ld.yb,
         author: { '@id': `${SITE}/#ommi` },
-        offers: { '@type': 'Offer', name: c.yb.rows[0][0], price: 99000, priceCurrency: 'IDR', description: c.ld.ybOffer },
+        offers: { '@type': 'Offer', name: c.yb.rows[0][0], price: 99000, priceCurrency: 'IDR', priceValidUntil: '2027-02-28', description: c.ld.ybOffer },
       },
       { '@type': 'FAQPage', inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
@@ -476,7 +490,7 @@ function landingLd(c: Copy, lang: Lang) {
 
 // Kartu produk dan pil Peta situs disorot selama sheet-nya terbuka; murni CSS lewat :has().
 // Coretan tangan di teks: ==sorot==, ((lingkar pink)), [[lingkar cyan]], __garis bawah__.
-const INK = /==(.+?)==|\(\((.+?)\)\)|\[\[(.+?)\]\]|__(.+?)__/g
+const INK = /==(.+?)==|\(\((.+?)\)\)|\[\[(.+?)\]\]|__(.+?)__|~~(.+?)~~/g
 function ink(text: string) {
   let out: (string | ReturnType<typeof Mark>)[] = []
   let last = 0
@@ -492,6 +506,7 @@ function Mark(m: RegExpMatchArray) {
   if (m[1]) return <mark>{m[1]}</mark>
   if (m[2]) return <span class="ring ring-pink">{m[2]}</span>
   if (m[3]) return <span class="ring ring-cyan">{m[3]}</span>
+  if (m[5]) return <s class="was">{m[5]}</s>
   return <span class="scribble">{m[4]}</span>
 }
 
@@ -586,6 +601,11 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
     <Document title={c.title} description={c.description} font="general-sans" jsonLd={landingLd(c, lang)} lang={lang} path={path}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
       <main class="hero">
+        <aside class="promo" id="promo" hidden aria-label={c.promoBar}>
+          <span>{c.promoBar}</span>
+          <a href="#chat" data-chat={c.promoAsk}>{c.promoCta} →</a>
+          <button type="button" class="promo-x" aria-label={c.promoClose}>×</button>
+        </aside>
         <a class="skip" href="#perkenalan">{c.skip}</a>
         <Wall />
         <details class="jump" id="jump">
@@ -665,6 +685,8 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
             <p>{c.bb.desc}</p>
             <ul aria-label={c.fits}>{c.bb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
+            <p class="price-note">{c.freeNote}</p>
+            <p class="price-note">{c.promoNote}</p>
             {q && Seats(q.bunyibos, c.bb.unit, c)}
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt={c.bb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt={c.bb.shots[1]} loading="lazy" /></span></div>
@@ -674,6 +696,7 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
             <p>{c.yb.desc}</p>
             <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
+            <p class="price-note">{c.promoNote}</p>
             {q && Seats(q.yangbiasa, c.yb.unit, c)}
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt={c.yb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt={c.yb.shots[1]} loading="lazy" /></span></div>

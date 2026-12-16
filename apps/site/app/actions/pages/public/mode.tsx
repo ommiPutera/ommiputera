@@ -46,6 +46,7 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         heroChat(handle.signal)
         openChat(handle.signal)
         pauseWall(handle.signal)
+        promoBar(handle.signal)
         jumpMenu(handle.signal)
         // A click outside the sheet closes it. On desktop the page beside the sheet stays visible, so the click
         // also reaches what was under the pointer: another "Baca selengkapnya" opens its sheet in one click.
@@ -283,5 +284,20 @@ function jumpMenu(signal: AbortSignal) {
   document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) close() }, { signal })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.open) { close(); menu.querySelector('summary')!.focus() }
+  }, { signal })
+}
+
+// The promo bar shows once the hero is passed, hides near the chat box and the footer, and stays closed for the visit once dismissed.
+function promoBar(signal: AbortSignal) {
+  let bar = document.getElementById('promo')
+  if (!bar || sessionStorage.getItem('promo-tutup')) return
+  let chat = document.getElementById('chat'), foot = document.getElementById('kontak')
+  let near = (el: HTMLElement | null) => { if (!el) return false; let r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 }
+  let sync = () => { bar.hidden = scrollY < innerHeight * 0.8 || near(chat) || near(foot) }
+  addEventListener('scroll', sync, { passive: true, signal })
+  sync()
+  bar.querySelector('.promo-x')!.addEventListener('click', () => {
+    sessionStorage.setItem('promo-tutup', '1'); bar.hidden = true
+    removeEventListener('scroll', sync)
   }, { signal })
 }
