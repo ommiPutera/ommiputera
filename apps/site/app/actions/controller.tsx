@@ -4,6 +4,7 @@ import { assets } from '../assets.ts'
 import { allow, clientAddress } from '../data/rate-limit.ts'
 import { canSave, parseEntry, save, seenBefore, spamCheck, type Kind } from '../data/inbox.ts'
 import { aiMatch } from '../data/match-ai.ts'
+import { notify } from '../data/notify.ts'
 import type { AppContext } from '../router.ts'
 import { routes } from '../routes.ts'
 import { isMessage, isStory, keywordMatch, NOT_A_MESSAGE, NOT_A_STORY } from './pages/public/shared.ts'
@@ -26,6 +27,7 @@ async function receive(context: AppContext, kind: Kind) {
   if (!allow('kirim:semua', 100, 24 * 60 * 60_000)) return json({ error: 'Kotak masuk sedang penuh hari ini. Coba lagi besok.' }, 429)
   if (seenBefore(parsed.text)) return json({ ok: true })
   await save(kind, parsed)
+  void notify(kind)
   return json({ ok: true })
 }
 

@@ -627,8 +627,8 @@ export function LandingPage() {
         <section class="hero-copy">
           <h1 class="sr-only">Aplikasi usaha yang pembuatnya bisa Anda chat</h1>
           <nav class="products" aria-label="Aplikasi saya">
-            <a href="https://bunyibos.id" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a>
-            <a href="https://yangbiasa.id" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a>
+            <a href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a>
+            <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a>
           </nav>
           <div class="chatbox" id="chat">
             <div class="chatbox-head">
@@ -688,7 +688,7 @@ export function LandingPage() {
               <div><dt>Bayar tahunan</dt><dd>Rp1,49 jt / tahun</dd></div>
               <div><dt>Lebih dari 5 usaha</dt><dd>+Rp25 rb per usaha</dd></div>
             </dl>
-            <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://bunyibos.id">Buka bunyibos.id →</a></div>
+            <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://bunyibos.id/?dari=ommiputera">Buka bunyibos.id →</a></div>
             <div class="peek"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></div>
           </article>
           <article class="app-card">
@@ -701,7 +701,7 @@ export function LandingPage() {
               <div><dt>Cara bayar</dt><dd>QRIS atau transfer</dd></div>
               <div><dt>Perpanjangan</dt><dd>Tidak otomatis</dd></div>
             </dl>
-            <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://yangbiasa.id">Buka yangbiasa.id →</a></div>
+            <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://yangbiasa.id/?dari=ommiputera">Buka yangbiasa.id →</a></div>
             <div class="peek"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></div>
           </article>
           <figure class="combo">
@@ -800,8 +800,8 @@ export function LandingPage() {
             </ul>
             <h2 id="f-aplikasi">Aplikasi</h2>
             <ul aria-labelledby="f-aplikasi">
-              <li><a class="foot-logo" href="https://bunyibos.id" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a></li>
-              <li><a class="foot-logo" href="https://yangbiasa.id" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a></li>
             </ul>
             </div>
           </div>
@@ -828,7 +828,7 @@ export function LandingPage() {
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 <div class="sheet-cta">
-                  {d.href && <a class="sheet-link" href={d.href}>Buka {d.href.replace('https://', '')} →</a>}
+                  {d.href && <a class="sheet-link" href={`${d.href}/?dari=ommiputera`}>Buka {d.href.replace('https://', '')} →</a>}
                   <a class="sheet-chat" href="#chat" data-chat={d.ask}>{d.href ? `Tanya soal ${d.label}` : 'Tanya saya langsung'}</a>
                 </div>
               </div>

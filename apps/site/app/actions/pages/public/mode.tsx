@@ -139,7 +139,7 @@ function storyChat(signal: AbortSignal) {
     try {
       let res = await fetch('/ide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: asked || input.value.trim(), name, contact, website: $<HTMLInputElement>('cerita-web')!.value, ms: Math.round(performance.now() - answeredAt) }), signal })
       let body = await res.json().catch(() => ({})) as { error?: string }
-      if (!res.ok) throw new Error(body.error ?? 'Belum terkirim. Coba lagi, atau ceritakan lewat WhatsApp.')
+      if (!res.ok) throw new Error(body.error ?? 'Belum terkirim. Coba lagi sebentar lagi.')
       step(3, 'done', contact ? `Tersimpan, dengan ${name ? 'nama dan ' : ''}nomor WhatsApp Anda` : name ? 'Tersimpan, dengan nama Anda' : 'Tersimpan, tanpa nama dan nomor')
       // The form stays (hidden) so a second story can be sent the same way.
       form.hidden = true; list.replaceChildren(); openIdea.hidden = true; phone.value = ''; nameInput.value = ''
@@ -148,7 +148,7 @@ function storyChat(signal: AbortSignal) {
     } catch (error) {
       if (signal.aborted) return
       step(3, 'fail', 'Belum tersimpan')
-      msg.textContent = error instanceof TypeError ? 'Belum terkirim. Coba lagi, atau ceritakan lewat WhatsApp.' : String((error as Error).message)
+      msg.textContent = error instanceof TypeError ? 'Belum terkirim. Coba lagi sebentar lagi.' : String((error as Error).message)
       button.disabled = false; button.removeAttribute('aria-busy')
     }
   }, { signal })
@@ -219,6 +219,7 @@ function heroChat(signal: AbortSignal) {
       grow()
       startedAt = 0
       more.hidden = true
+      status.textContent = 'Pesan sudah masuk ke saya. Belum ada balasan dalam 1 hari? Kirim lagi di sini.'
     } catch (error) {
       if (signal.aborted) return
       status.textContent = error instanceof TypeError ? 'Belum terkirim. Periksa koneksi, lalu coba lagi.' : (error as Error).message
