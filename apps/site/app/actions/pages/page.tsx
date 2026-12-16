@@ -625,7 +625,7 @@ export function LandingPage() {
         </fieldset>
         <HeroBehavior />
         <section class="hero-copy">
-          <h1 class="sr-only">Aplikasi yang pembuatnya bisa Anda chat</h1>
+          <h1 class="sr-only">Aplikasi usaha yang pembuatnya bisa Anda chat</h1>
           <nav class="products" aria-label="Aplikasi saya">
             <a href="https://bunyibos.id" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a>
             <a href="https://yangbiasa.id" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a>

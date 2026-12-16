@@ -23,7 +23,7 @@ describe('halaman', () => {
     let res = await router.fetch(new URL('/', B))
     assert.equal(res.status, 200)
     let html = await res.text()
-    assert.match(html, /<h1[^>]*>Aplikasi yang pembuatnya bisa Anda chat<\/h1>/)
+    assert.match(html, /<h1[^>]*>Aplikasi usaha yang pembuatnya bisa Anda chat<\/h1>/)
     assert.doesNotMatch(html, /wa\.me\//) // semua kontak lewat jendela chat ke core
     assert.match(html, /id="chat"/)
     assert.doesNotMatch(html, new RegExp('omies' + 'labs', 'i')) // old brand must never ship
