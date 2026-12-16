@@ -1,6 +1,7 @@
 import { unsafeHTML, type Handle } from 'remix/component'
 
 import { Document, SITE } from '../document.tsx'
+import { seatText, type Quota } from '../../data/quota.ts'
 import { HeroBehavior } from './public/mode.tsx'
 
 // Board "Tentang saya · desktop/HP": both copies ship, CSS shows one by width.
@@ -506,7 +507,7 @@ const SHEETS: Sheet[] = [
     lead: 'Yang bisa Anda tagih dari saya, dan sedikit yang saya minta dari Anda.',
     stats: [['2–3 jam', 'balasan di luar jam kantor'], ['1 hari', 'untuk keluhan'], ['90 hari', 'pemberitahuan sebelum pamit']],
     items: [
-      ['Dibalas orang, bukan mesin', 'Pesan pelanggan saya baca dan balas sendiri lewat WhatsApp.'],
+      ['Dibalas orang, bukan mesin', 'Pelanggan berbayar bisa chat WhatsApp saya langsung; pesannya saya baca dan balas sendiri.'],
       ['Tidak menjanjikan yang belum ada', 'Fitur yang belum jadi saya tulis "sedang dibuat", bukan dijual duluan.'],
       ['Jujur soal angka', 'Tidak ada testimoni karangan, angka pembeli palsu, atau notifikasi "baru saja membeli" yang dibuat-buat.'],
       ['Mengaku kalau salah', 'Kalau ada yang rusak karena saya, saya beri tahu, saya perbaiki, dan saya jelaskan apa yang terjadi.'],
@@ -526,7 +527,7 @@ const APP_SHEETS: Sheet[] = [
       ['Cocok untuk', 'Toke sawit, rumah makan, apotek, laundry, dan kos.'],
       ['Data Anda', 'Catatan uang milik usaha Anda dan tidak dijual. Telat bayar tidak menghapus data.'],
     ],
-    price: [['1 usaha', '==Gratis selamanya=='], ['2–5 usaha', 'Rp149 rb / bulan'], ['Bayar tahunan', 'Rp1,49 jt / tahun'], ['Lebih dari 5 usaha', '+Rp25 rb per usaha']],
+    price: [['1 usaha', '==Gratis selamanya=='], ['2–5 usaha', 'Rp149 rb / bulan'], ['Bayar tahunan', 'Rp1,49 jt / tahun'], ['Lebih dari 5 usaha', '+Rp25 rb per usaha'], ['Chat WhatsApp saya', 'Khusus pelanggan berbayar']],
     priceNote: 'Paling mahal Rp399 rb / bulan sampai 20 usaha. Tahunan bisa lewat transfer bank dan dihitung harga 10 bulan.' },
   { id: 'yangbiasa', label: 'YangBiasa', title: 'YangBiasa', logo: 'yangbiasa-logo', href: 'https://yangbiasa.id', kind: 'numbered', ask: 'Halo Ommi, saya mau tanya soal YangBiasa.',
     lead: 'Kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan ((tidak perlu install)) apa pun.',
@@ -539,7 +540,7 @@ const APP_SHEETS: Sheet[] = [
       ['Kalau paket habis', 'Kasir tetap bisa memberi stamp. Rekap dan laporan terkunci sampai diperpanjang.'],
       ['Data pelanggan', 'Milik kedai itu; kedai lain tidak bisa melihatnya. Pelanggan bisa menghapus datanya sendiri dari kartu. Promo hanya untuk yang setuju, paling banyak 1 per bulan.'],
     ],
-    price: [['Per outlet', 'Rp99.000 / tahun'], ['Masa coba', '==30 hari, tanpa bayar di muka=='], ['Cara bayar', 'QRIS atau transfer'], ['Pakai BunyiBos juga', 'Rp79.000 / outlet']],
+    price: [['Per outlet', 'Rp99.000 / tahun'], ['Masa coba', '==30 hari, tanpa bayar di muka=='], ['Cara bayar', 'QRIS atau transfer'], ['Pakai BunyiBos juga', 'Rp79.000 / outlet'], ['Chat WhatsApp saya', 'Khusus pelanggan berbayar']],
     priceNote: 'Harga Rp79.000 berlaku untuk tahun pertama. Tidak diperpanjang otomatis.' },
 ]
 // Kartu produk dan pil Peta situs disorot selama sheet-nya terbuka; murni CSS lewat :has().
@@ -629,8 +630,10 @@ function Wall() {
   )
 }
 
-export function LandingPage() {
-  return () => (
+export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
+  return () => {
+  let q = handle.props.quota
+  return (
     <Document title="Ommi Putera · pembuat BunyiBos dan YangBiasa" description="Aplikasi kecil untuk usaha Anda, dibuat dan dirawat sendiri oleh Ommi Putera. BunyiBos untuk omzet banyak usaha, YangBiasa untuk kartu stamp kedai kopi." font="general-sans" jsonLd={LANDING_LD}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
       <main class="hero">
@@ -718,6 +721,8 @@ export function LandingPage() {
               <div><dt>2–5 usaha</dt><dd>Rp149 rb / bulan</dd></div>
               <div><dt>Bayar tahunan</dt><dd>Rp1,49 jt / tahun</dd></div>
               <div><dt>Lebih dari 5 usaha</dt><dd>+Rp25 rb per usaha</dd></div>
+              {q && <div class="seat"><dt>Kuota berbayar</dt><dd>{seatText(q.bunyibos, 'akun')}</dd></div>}
+              <div><dt>Chat WhatsApp saya</dt><dd>Khusus pelanggan berbayar</dd></div>
             </dl>
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://bunyibos.id/?dari=ommiputera">Buka bunyibos.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></span></div>
@@ -731,6 +736,8 @@ export function LandingPage() {
               <div><dt>Masa coba</dt><dd>30 hari, tanpa bayar di muka</dd></div>
               <div><dt>Cara bayar</dt><dd>QRIS atau transfer</dd></div>
               <div><dt>Perpanjangan</dt><dd>Tidak otomatis</dd></div>
+              {q && <div class="seat"><dt>Kuota berbayar</dt><dd>{seatText(q.yangbiasa, 'outlet')}</dd></div>}
+              <div><dt>Chat WhatsApp saya</dt><dd>Khusus pelanggan berbayar</dd></div>
             </dl>
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://yangbiasa.id/?dari=ommiputera">Buka yangbiasa.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></span></div>
@@ -751,7 +758,7 @@ export function LandingPage() {
               <figure class="pv pv-trial" aria-hidden="true"><strong>Rp0</strong><span class="pv-bar"><i></i></span><small>30 hari coba</small></figure></li>
             <li><b>3</b><div><h3>Data Anda tidak dijual</h3><p>Tanpa iklan di aplikasi, tanpa pelacak pihak lain, dan bisa Anda hapus sendiri.</p></div>
               <figure class="pv pv-data" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z" fill="currentColor" opacity=".18" /><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><span><s>iklan</s><s>pelacak</s></span></figure></li>
-            <li><b>4</b><div><h3>Dibalas orang, bukan mesin</h3><p>Di luar jam kantor, pesan biasanya saya balas dalam 2–3 jam; keluhan secepatnya dalam 1 hari.</p></div>
+            <li><b>4</b><div><h3>Dibalas orang, bukan mesin</h3><p>Pelanggan berbayar bisa chat WhatsApp saya langsung. Di luar jam kantor biasanya saya balas dalam 2–3 jam; keluhan secepatnya dalam 1 hari.</p></div>
               <figure class="pv pv-chat" aria-hidden="true"><span class="pv-in"></span><span class="pv-out"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i></i></span><small>Ommi · 2–3 jam</small></figure></li>
           </ol>
           <figure class="split" aria-label="Pembagian kerja saya dan AI">
@@ -855,7 +862,8 @@ export function LandingPage() {
                 <ol class={`sheet-list ${d.kind}`}>{d.items.map(([h, t]) => <li><h3>{h}</h3><p>{ink(t)}</p></li>)}</ol>
                 {d.note && <p class="sheet-note">{ink(d.note)}</p>}
                 {d.price && <section class="sheet-price" aria-label={`Harga ${d.title}`}>
-                  <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
+                  <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}
+                    {q && (d.id === 'bunyibos' || d.id === 'yangbiasa') && <div><dt>Kuota berbayar</dt><dd>{seatText(q[d.id], d.id === 'bunyibos' ? 'akun' : 'outlet')}</dd></div>}</dl>
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 <div class="sheet-cta">
@@ -870,5 +878,6 @@ export function LandingPage() {
       </main>
     </Document>
   )
+  }
 }
 

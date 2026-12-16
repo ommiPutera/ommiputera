@@ -12,4 +12,5 @@ export const routes = route({
   inbox: get('/pesan'),
   inboxDone: post('/pesan/selesai'),
   health: get('/health'),
+  quota: get('/api/kuota'),
 })

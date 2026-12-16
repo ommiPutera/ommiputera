@@ -52,6 +52,14 @@ describe('core', () => {
     assert.equal(await res.text(), 'ok')
   })
 
+  it('/api/kuota menjawab tanpa masuk, hanya angka kuota', async () => {
+    let res = await open('/api/kuota')
+    assert.equal(res.status, 200)
+    let body = await res.json()
+    assert.deepEqual(Object.keys(body), ['bunyibos', 'yangbiasa'])
+    assert.equal(typeof body.bunyibos.max, 'number')
+  })
+
   it('tanpa JWT, atau JWT untuk email lain: halaman dialihkan ke /masuk, kiriman form 404', async () => {
     for (let res of [await open('/'), await open('/server'), await open('/', jwt(claims(team, { email: 'orang@lain.id' })))]) {
       assert.equal(res.status, 303)

@@ -14,6 +14,7 @@ import { Document, type Page } from '../ui/document.tsx'
 import type { AppContext } from '../router.ts'
 import { DashboardPage } from './dashboard/page.tsx'
 import { LoginPage } from './login/page.tsx'
+import { quota } from '../data/quota.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
 import { InboxPage } from './inbox/page.tsx'
 import { ProductsPage } from './products/page.tsx'
@@ -112,5 +113,6 @@ export default createController(routes, {
       return redirect(routes.inbox.href(), 303)
     },
     health: () => new Response('ok', { headers: { 'Content-Type': 'text/plain' } }),
+    quota: async () => Response.json(await quota(), { headers: { 'Cache-Control': 'public, max-age=300' } }),
   },
 })

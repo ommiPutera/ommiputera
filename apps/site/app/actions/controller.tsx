@@ -5,6 +5,7 @@ import { allow, clientAddress } from '../data/rate-limit.ts'
 import { canSave, parseEntry, save, seenBefore, spamCheck, type Kind } from '../data/inbox.ts'
 import { aiMatch } from '../data/match-ai.ts'
 import { notify } from '../data/notify.ts'
+import { readQuota } from '../data/quota.ts'
 import type { AppContext } from '../router.ts'
 import { routes } from '../routes.ts'
 import { isMessage, isStory, keywordMatch, NOT_A_MESSAGE, NOT_A_STORY } from './pages/public/shared.ts'
@@ -36,7 +37,7 @@ export default createController(routes, {
     async assets(context) {
       return (await assets.fetch(context.request)) ?? new Response('Not Found', { status: 404 })
     },
-    home: (context) => context.render(<LandingPage />),
+    home: async (context) => context.render(<LandingPage quota={await readQuota()} />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
       let body = await context.request.json().catch(() => null) as { story?: unknown } | null

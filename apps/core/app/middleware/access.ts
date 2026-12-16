@@ -59,7 +59,8 @@ export const localBypass = (request: Request, env = process.env.NODE_ENV) =>
   env === 'development' && LOCAL.test(peers.get(request) ?? '') && !request.headers.has('cf-ray')
 
 // Open without login: health, the login page itself, and what it needs to draw and run (no numbers in any of them).
-const OPEN = /^\/(health|masuk|core\.css|passkey\.js)$|^\/fonts\//
+// /api/kuota is public on purpose: ommiputera.com shows it, and it holds only seat counts, nothing about a customer.
+const OPEN = /^\/(health|masuk|core\.css|passkey\.js|api\/kuota)$|^\/fonts\//
 
 // In: a passkey session, or a valid Cloudflare Access JWT (how the first passkey gets added). Otherwise GET goes to
 // the login page and anything else is a 404.
