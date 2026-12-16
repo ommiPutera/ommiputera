@@ -9,7 +9,7 @@ const base: ServerInfo = { units: [], load: 0, memUsed: 1, memTotal: 4, diskUsed
 
 describe('antrean Menunggu', () => {
   it('kotak pesan: yang belum selesai masuk antrean, pesan di atas ide', () => {
-    let e = (kind: 'pesan' | 'ide', done = false) => ({ id: kind + done, at: NOW, kind, text: 'Stok gudang sering tidak cocok', name: null, contact: null, done })
+    let e = (kind: 'pesan' | 'ide', done = false) => ({ id: kind + done, at: NOW, kind, text: 'Stok gudang sering tidak cocok', name: null, contact: null, done, thread: null })
     let items = queue([{ name: 'BunyiBos', health: 'ok' }], base, NOW, undefined, {}, [e('ide'), e('pesan'), e('pesan', true)])
     assert.deepEqual(items.map((i) => i.title), ['1 pesan menunggu dibalas', '1 ide produk baru'])
   })

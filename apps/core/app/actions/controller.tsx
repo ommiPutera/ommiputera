@@ -4,7 +4,7 @@ import { createController } from 'remix/router'
 
 import { addPasskey, canRecord as canKeep, newChallenge, newSession, passkeys, SESSION_S, verifyLogin, verifyRegistration } from '../data/passkeys.ts'
 import { addTopup, canRecord, credit, MAX_TOPUP, parseEmails, topups } from '../data/email-credit.ts'
-import { inbox, inboxConfigured, markDone } from '../data/inbox.ts'
+import { addReply, conversation, inbox, inboxConfigured, markDone, replies, THREAD } from '../data/inbox.ts'
 import { check, products, type Status } from '../data/products.ts'
 import { queue } from '../data/queue.ts'
 import { server } from '../data/server.ts'
@@ -105,12 +105,28 @@ export default createController(routes, {
       await addPasskey(p)
       return redirect(routes.passkeys.href(), 303)
     },
-    inbox: (context) => page(context, 'inbox', 'Pesan', async () => <InboxPage entries={await inbox()} configured={inboxConfigured()} canMark={canRecord()} />),
+    inbox: (context) => page(context, 'inbox', 'Pesan', async () => <InboxPage entries={await inbox()} replies={await replies()} configured={inboxConfigured()} canMark={canRecord()} />),
     async inboxDone(context) {
       let id = String(context.get(FormData).get('id') ?? '')
       // Only ids that are really in the inbox are recorded, so the done file cannot be filled with junk.
       if (canRecord() && (await inbox()).some((e) => e.id === id && !e.done)) await markDone(id)
       return redirect(routes.inbox.href(), 303)
+    },
+    // A reply on the site: shown to the visitor in the chat box, and the thread counts as handled.
+    async inboxReply(context) {
+      let thread = field(context, 'thread'), text = field(context, 'text').trim()
+      let open = (await inbox()).filter((e) => e.thread === thread)
+      if (canRecord() && THREAD.test(thread) && open.length && text && text.length <= 2000) {
+        await addReply(thread, text)
+        for (let e of open) if (!e.done) await markDone(e.id)
+      }
+      return redirect(routes.inbox.href(), 303)
+    },
+    // Public, but only for whoever holds the random thread token (the visitor's browser). No names or numbers.
+    async thread(context) {
+      let token = context.params.thread
+      let lines = THREAD.test(token) ? conversation(token, await inbox(), await replies()) : []
+      return Response.json({ lines }, { status: lines.length ? 200 : 404, headers: { 'Cache-Control': 'no-store' } })
     },
     health: () => new Response('ok', { headers: { 'Content-Type': 'text/plain' } }),
     quota: async () => Response.json(await quota(), { headers: { 'Cache-Control': 'public, max-age=300' } }),

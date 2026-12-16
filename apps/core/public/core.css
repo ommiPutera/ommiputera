@@ -133,4 +133,9 @@ dd small { display: block; font-size: 12px; font-weight: 400; }
 .kind.ide { background: var(--line); color: var(--soft); }
 .inbox-actions { display: flex; gap: 6px; flex: none; }
 .inbox-actions form { margin: 0; }
+.said { display: block; white-space: pre-wrap; overflow-wrap: anywhere; }
+.said.ommi { color: var(--fg); padding-left: 10px; border-left: 2px solid currentColor; }
+.reply { display: grid; gap: 6px; margin-top: 10px; }
+.reply textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid var(--border, #ddd); border-radius: 8px; background: transparent; color: inherit; font: inherit; font-size: 14px; resize: vertical; }
+.reply .btn { justify-self: start; border: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; }
 .inbox-actions .btn { border: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }

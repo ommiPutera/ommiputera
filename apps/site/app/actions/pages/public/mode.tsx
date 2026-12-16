@@ -199,13 +199,42 @@ function heroChat(signal: AbortSignal) {
   let startedAt = 0
   let fail = (el: HTMLElement, message: string) => { status.textContent = message; el.setAttribute('aria-invalid', 'true'); el.focus() }
 
+  // The conversation lives in this browser only: the thread token (the key to Ommi's replies) plus name and number to reuse.
+  type Saved = { thread: string; name: string; contact: string }
+  let saved = (() => { try { return JSON.parse(localStorage.getItem('utas') ?? 'null') as Saved | null } catch { return null } })()
+  if (saved) { name.value = saved.name; phone.value = saved.contact }
+  let shown = ''
+  let bubble = (who: 'me' | 'ommi', body: string) => Object.assign(document.createElement('p'), { className: `msg ${who}`, textContent: body })
+  let meta = (cls: string, body: string) => Object.assign(document.createElement('span'), { className: cls, textContent: body })
+  let draw = (lines: { from: 'tamu' | 'ommi'; at: string; text: string }[]) => {
+    let key = JSON.stringify(lines)
+    if (key === shown) return
+    shown = key
+    log.replaceChildren(...lines.flatMap((l) => l.from === 'ommi'
+      ? [bubble('ommi', l.text), meta('ommi-meta', `Ommi · ${new Date(l.at).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`)]
+      : [bubble('me', l.text)]))
+    if (lines.at(-1)?.from === 'tamu') log.append(meta('me-meta', t('Terkirim ✓ · balasan saya muncul di sini', 'Sent ✓ · my reply will show up here')))
+    log.scrollTop = log.scrollHeight
+  }
+  let refresh = async (force = false) => {
+    if (!saved || (!force && document.hidden)) return
+    let res = await fetch(`/pesan/${saved.thread}`, { signal }).catch(() => null)
+    let got = res?.ok ? await res.json().catch(() => null) as { lines?: [] } | null : null
+    if (got?.lines?.length) draw(got.lines)
+  }
+  void refresh(true)
+  // shortcut: polls every 20 s while the tab is visible; switch to server-sent events if many visitors keep the page open.
+  let timer = setInterval(() => refresh(), 20_000)
+  signal.addEventListener('abort', () => clearInterval(timer))
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) void refresh() }, { signal })
+
   // Safari and Firefox lack field-sizing: grow the box with its text here instead.
   let grow = CSS.supports('field-sizing', 'content') ? () => {} : () => { text.style.height = 'auto'; text.style.height = `${Math.min(text.scrollHeight, 160)}px` }
   text.addEventListener('input', () => {
     grow()
     text.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid')
     if (!startedAt) startedAt = performance.now()
-    more.hidden = false
+    if (!saved) more.hidden = false
     status.textContent = ''
   }, { signal })
   // Enter sends, Shift+Enter makes a new line, as in chat apps.
@@ -225,19 +254,21 @@ function heroChat(signal: AbortSignal) {
     try {
       let res = await fetch('/pesan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-        body: JSON.stringify({ text: body, name: name.value, contact: phone.value, website: $<HTMLInputElement>('chat-web').value, ms: Math.round(performance.now() - startedAt), lang: lang() }),
+        body: JSON.stringify({ text: body, name: name.value, contact: phone.value, thread: saved?.thread, website: $<HTMLInputElement>('chat-web').value, ms: Math.round(performance.now() - startedAt), lang: lang() }),
       })
-      let reply = await res.json().catch(() => ({})) as { error?: string }
+      let reply = await res.json().catch(() => ({})) as { error?: string; thread?: string }
       if (!res.ok) throw new Error(reply.error ?? t('Belum terkirim. Coba lagi sebentar lagi.', 'Not sent yet. Please try again shortly.'))
-      log.append(
-        Object.assign(document.createElement('p'), { className: 'msg me', textContent: body }),
-        Object.assign(document.createElement('span'), { className: 'me-meta', textContent: t(`Terkirim ✓ · saya balas lewat WhatsApp ke ${phone.value.trim()}`, `Sent ✓ · I will reply on WhatsApp to ${phone.value.trim()}`) }),
-      )
+      if (reply.thread) {
+        saved = { thread: reply.thread, name: name.value.trim(), contact: phone.value.trim() }
+        try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
+      }
+      // Show it at once; the next refresh replaces this with the conversation as core has it.
+      let past = shown ? JSON.parse(shown) : []
+      draw([...past, { from: 'tamu', at: new Date().toISOString(), text: body }])
       text.value = ''
       grow()
       startedAt = 0
       more.hidden = true
-      status.textContent = t('Pesan sudah masuk ke saya. Belum ada balasan dalam 1 hari? Kirim lagi di sini.', 'Your message has reached me. No reply within 1 day? Send it again here.')
     } catch (error) {
       if (signal.aborted) return
       status.textContent = error instanceof TypeError ? t('Belum terkirim. Periksa koneksi, lalu coba lagi.', 'Not sent yet. Check your connection, then try again.') : (error as Error).message

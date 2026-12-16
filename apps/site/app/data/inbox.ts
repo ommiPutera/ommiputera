@@ -1,11 +1,16 @@
 // The inbox: messages from the hero chat box and product ideas from "Ceritakan masalah", one JSON line each,
 // appended to INBOX_FILE. Core reads the same file (CORE_INBOX_FILE) on the same VPS and shows it as a CRM queue.
-import { randomUUID } from 'node:crypto'
+import { randomBytes, randomUUID } from 'node:crypto'
 import { appendFile, mkdir } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 export type Kind = 'pesan' | 'ide'
-export type Entry = { id: string; at: string; kind: Kind; text: string; name: string | null; contact: string | null }
+export type Entry = { id: string; at: string; kind: Kind; text: string; name: string | null; contact: string | null; thread?: string }
+
+// A conversation's key, kept only in the visitor's browser: whoever holds it can read the replies, so it is random and long.
+export const THREAD = /^[A-Za-z0-9_-]{22}$/
+export const newThread = () => randomBytes(16).toString('base64url')
+export const threadOf = (body: unknown) => { let t = (body as { thread?: unknown } | null)?.thread; return typeof t === 'string' && THREAD.test(t) ? t : null }
 type Fields = Pick<Entry, 'text' | 'name' | 'contact'>
 
 export const canSave = (env = process.env) => Boolean(env.INBOX_FILE)
@@ -50,10 +55,10 @@ export function seenBefore(text: string, now = Date.now()): boolean {
   return false
 }
 
-export async function save(kind: Kind, fields: Fields, now = new Date(), env = process.env) {
+export async function save(kind: Kind, fields: Fields, thread?: string, now = new Date(), env = process.env) {
   let path = env.INBOX_FILE
   if (!path) throw new Error('INBOX_FILE belum diisi')
   await mkdir(dirname(path), { recursive: true })
-  let entry: Entry = { id: randomUUID(), at: now.toISOString(), kind, ...fields }
+  let entry: Entry = { id: randomUUID(), at: now.toISOString(), kind, ...fields, ...(thread && { thread }) }
   await appendFile(path, JSON.stringify(entry) + '\n', { mode: 0o640 })
 }

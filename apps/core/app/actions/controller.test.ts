@@ -136,6 +136,20 @@ describe('core', () => {
       assert.match(html, /1 dari situs/)
       assert.match(html, /Selesai<span>1 terakhir/)
       assert.doesNotMatch(await (await open('/', jwt(claims(team)))).text(), /pesan menunggu dibalas/)
+
+      // A message with a thread token: Ommi replies on the site, the visitor reads it with the token, without logging in.
+      let T = 'AbCdEfGhIjKlMnOpQrStUv'
+      await writeFile(process.env.CORE_INBOX_FILE, '\n' + JSON.stringify({ id: 'p-2', at, kind: 'pesan', text: 'Mau ajak kerja sama', name: 'Dina', contact: '6281111111111', thread: T }) + '\n', { flag: 'a' })
+      assert.equal((await router.fetch(new Request(`http://localhost/api/utas/${T}`))).status, 200)
+      let reply = await router.fetch(new Request('http://localhost/pesan/balas', {
+        method: 'POST', body: new URLSearchParams({ thread: T, text: 'Boleh, kabari detailnya.' }),
+        headers: { 'Cf-Access-Jwt-Assertion': jwt(claims(team)), 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'http://localhost', 'Sec-Fetch-Site': 'same-origin' },
+      }))
+      assert.equal(reply.status, 303)
+      let { lines } = await (await router.fetch(new Request(`http://localhost/api/utas/${T}`))).json() as { lines: { from: string; text: string }[] }
+      assert.deepEqual(lines.map((l) => [l.from, l.text]), [['tamu', 'Mau ajak kerja sama'], ['ommi', 'Boleh, kabari detailnya.']])
+      assert.doesNotMatch(JSON.stringify(lines), /Dina|6281111111111/)
+      assert.equal((await router.fetch(new Request('http://localhost/api/utas/zzzzzzzzzzzzzzzzzzzzzz'))).status, 404)
     } finally {
       delete process.env.CORE_INBOX_FILE
       process.env.CORE_DATA_DIR = dataDir

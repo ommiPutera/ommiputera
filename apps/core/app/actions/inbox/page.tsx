@@ -1,6 +1,6 @@
 import type { Handle } from 'remix/component'
 
-import type { Entry } from '../../data/inbox.ts'
+import type { Entry, Reply } from '../../data/inbox.ts'
 import { routes } from '../../routes.ts'
 import { when } from '../../ui/document.tsx'
 
@@ -11,17 +11,31 @@ const waReply = (e: Entry) => {
   return `https://wa.me/${e.contact}?text=${encodeURIComponent(`${hello} ${line}`)}`
 }
 
-function Row(handle: Handle<{ entry: Entry }>) {
+// One row per conversation: the newest entry carries the name and number, earlier messages and replies show above the reply box.
+type Talk = { entry: Entry; earlier: Entry[]; said: Reply[] }
+
+function Row(handle: Handle<{ talk: Talk; canMark: boolean }>) {
   return () => {
-    let e = handle.props.entry
+    let { talk, canMark } = handle.props
+    let e = talk.entry
+    let lines = [...talk.earlier.map((x) => ({ at: x.at, text: x.text, ommi: false })), ...talk.said.map((r) => ({ at: r.at, text: r.text, ommi: true }))]
+      .sort((a, b) => a.at.getTime() - b.at.getTime())
     return (
       <div class={`row inbox${e.done ? ' done' : ''}`}>
         <span class="what">
+          {lines.map((l) => <small class={l.ommi ? 'said ommi' : 'said'}>{l.ommi ? 'Anda: ' : ''}{l.text} · {when(l.at)}</small>)}
           <span class="inbox-text"><span class={`kind ${e.kind}`}>{e.kind === 'pesan' ? 'Pesan' : 'Ide'}</span>{e.text}</span>
           <small>{[e.name ?? 'Tanpa nama', e.contact ? `+${e.contact}` : 'tanpa nomor', when(e.at)].join(' · ')}</small>
+          {e.thread && canMark && (
+            <form method="post" action={routes.inboxReply.href()} class="reply">
+              <input type="hidden" name="thread" value={e.thread} />
+              <textarea name="text" rows={2} maxLength={2000} required placeholder="Balas di situs (muncul di kotak chat pengunjung)" aria-label="Balasan" />
+              <button type="submit" class="btn">Kirim balasan</button>
+            </form>
+          )}
         </span>
         <span class="inbox-actions">
-          {e.contact && <a class="btn" href={waReply(e)}>Balas</a>}
+          {e.contact && <a class="btn" href={waReply(e)}>WhatsApp</a>}
           {!e.done && (
             <form method="post" action={routes.inboxDone.href()}>
               <input type="hidden" name="id" value={e.id} />
@@ -34,26 +48,37 @@ function Row(handle: Handle<{ entry: Entry }>) {
   }
 }
 
+function talks(entries: Entry[], replies: Reply[]): Talk[] {
+  let seen = new Set<string>()
+  return entries.flatMap((entry) => {
+    if (!entry.thread) return [{ entry, earlier: [], said: [] }]
+    if (seen.has(entry.thread)) return []
+    seen.add(entry.thread)
+    return [{ entry, earlier: entries.filter((x) => x.thread === entry.thread && x !== entry), said: replies.filter((r) => r.thread === entry.thread) }]
+  })
+}
+
 // The inbox: what still needs Ommi on top, handled entries below. Entries come only from the site; core never edits them.
-export function InboxPage(handle: Handle<{ entries: Entry[]; configured: boolean; canMark: boolean }>) {
+export function InboxPage(handle: Handle<{ entries: Entry[]; replies: Reply[]; configured: boolean; canMark: boolean }>) {
   return () => {
-    let { entries, configured, canMark } = handle.props
-    let open = entries.filter((e) => !e.done)
-    let done = entries.filter((e) => e.done).slice(0, 30)
+    let { entries, replies, configured, canMark } = handle.props
+    let all = talks(entries, replies)
+    let open = all.filter((t) => !t.entry.done)
+    let done = all.filter((t) => t.entry.done).slice(0, 30)
     return (
       <>
         <h1>Pesan</h1>
         <section class="box">
           <h2>Menunggu<span>{open.length} dari situs</span></h2>
           {!configured && <p class="empty">Isi CORE_INBOX_FILE di .env, sama dengan INBOX_FILE situs.</p>}
-          {configured && !canMark && <p class="empty">Isi CORE_DATA_DIR supaya pesan bisa ditandai selesai.</p>}
+          {configured && !canMark && <p class="empty">Isi CORE_DATA_DIR supaya pesan bisa ditandai selesai dan dibalas.</p>}
           {configured && open.length === 0 && <p class="empty">Semua sudah ditangani.</p>}
-          {open.map((e) => <Row key={e.id} entry={e} />)}
+          {open.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} />)}
         </section>
         {done.length > 0 && (
           <section class="box">
             <h2>Selesai<span>{done.length} terakhir</span></h2>
-            {done.map((e) => <Row key={e.id} entry={e} />)}
+            {done.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} />)}
           </section>
         )}
       </>

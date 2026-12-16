@@ -54,7 +54,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 /* Tulisan logo gelap hilang di mode gelap, jadi ada versi krem yang ditukar lewat variabel tema. */
 .on-light{display:var(--on-light)}
 .on-dark{display:var(--on-dark)}
-.chatbox{background:var(--card);border:1px solid var(--border);border-radius:28px;padding:8px}
+.chatbox{display:flex;flex-direction:column;min-height:min(560px,62vh);background:var(--card);border:1px solid var(--border);border-radius:28px;padding:8px}
+.chat-form{margin-top:auto}
 .chatbox-head{display:flex;align-items:center;gap:12px;padding:10px 12px 6px}
 .chatbox-head img{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover}
 .chatbox-head b{display:block;font-size:16px;font-weight:600}
@@ -82,12 +83,13 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .chat-status:empty{display:none}
 /* Pesan yang sudah terkirim, balon kanan seperti di aplikasi chat. */
 .chat-log:empty{display:none}
-.chat-log{display:grid;gap:4px;margin:0 12px 12px}
+.chat-log{display:grid;align-content:start;gap:4px;margin:0 12px 12px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+.msg.ommi{margin:4px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
+.ommi-meta{font-size:12px;color:var(--muted-fg);margin-bottom:6px}
 .msg.me{justify-self:end;margin:0;max-width:88%;background:var(--fg);color:var(--bg);border-color:var(--fg);border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
 .me-meta{justify-self:end;font-size:12px;color:var(--muted-fg)}
-.compose:focus-visible,.hero-more:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.compose:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .send{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#000}
-.hero-more{align-self:flex-start;margin:20px 0 0 20px;padding:0 0 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--fg);font:inherit;font-weight:500;cursor:pointer}
 .jump{position:fixed;z-index:15;top:20px;right:calc(var(--wall) + 20px)}
 .jump summary{display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--fg);list-style:none;cursor:pointer}
 .jump summary::-webkit-details-marker{display:none}
@@ -103,7 +105,6 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 #chat,main section[id],#kontak{scroll-margin-top:84px}
 .skip{position:absolute;left:12px;top:-60px;z-index:20;padding:10px 16px;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:600;text-decoration:none}
 .skip:focus{top:12px}
-.hero-more:hover{border-color:var(--primary-ink)}
 /* Petunjuk scroll di dasar layar pertama; tautan ke perkenalan, panahnya memantul pelan. */
 html{scroll-behavior:smooth}
 .more{position:absolute;left:50%;bottom:28px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:6px;font-size:13px;color:var(--muted-fg);text-decoration:none;transition:opacity .3s,visibility .3s}
@@ -641,7 +642,7 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
             </div>
             <p class="msg">{c.hello}</p>
             <p class="msg-meta">{c.helloMeta}</p>
-            <div class="chat-log" id="chat-log" aria-live="polite"></div>
+            <div class="chat-log" id="chat-log" aria-live="polite" aria-label={c.chatLog}></div>
             {/* Kiriman masuk ke kotak pesan di core; Ommi membalas lewat WhatsApp ke nomor yang diisi. */}
             <form class="chat-form" id="chat-form" noValidate>
               <label class="sr-only" for="chat-isi">{c.chatLabel}</label>
@@ -660,7 +661,6 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }
               <p class="chat-status" id="chat-status" role="status"></p>
             </form>
           </div>
-          <button type="button" class="hero-more" data-open="d-tentang" aria-haspopup="dialog">{c.about}</button>
           <a class="more" href="#perkenalan">{c.scroll}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         </section>
         <section class="intro" id="perkenalan" aria-label={c.introLabel}>

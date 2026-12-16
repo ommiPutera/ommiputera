@@ -7,5 +7,6 @@ export const routes = route({
   match: post('/cocokkan'),
   idea: post('/ide'),
   message: post('/pesan'),
+  thread: get('/pesan/:thread'),
   health: get('/sehat'),
 })

@@ -152,9 +152,17 @@ describe('pesan', () => {
     process.env.INBOX_FILE = `${dir}/inbox.jsonl`
     try {
       assert.equal((await message({ text: 'Halo, berapa harga paket BunyiBos?', ms: 5000 })).status, 400)
-      assert.equal((await message({ text: 'Halo, berapa harga paket BunyiBos?', name: 'Pak Ali', contact: '0812 1111 2222', ms: 5000 })).status, 200)
+      let res = await message({ text: 'Halo, berapa harga paket BunyiBos?', name: 'Pak Ali', contact: '0812 1111 2222', ms: 5000 })
+      assert.equal(res.status, 200)
+      let { thread } = await res.json() as { thread: string }
+      assert.match(thread, /^[A-Za-z0-9_-]{22}$/)
       let saved = JSON.parse((await readFile(process.env.INBOX_FILE, 'utf8')).trim())
       assert.equal(saved.kind, 'pesan')
+      assert.equal(saved.thread, thread)
+      // A follow-up in the same conversation keeps the visitor's token.
+      let next = await (await message({ text: 'Satu lagi, apakah bisa bayar tahunan?', contact: '0812 1111 2222', thread, ms: 5000 })).json() as { thread: string }
+      assert.equal(next.thread, thread)
+      assert.equal((await router.fetch(new URL('/pesan/bukan-token', B))).status, 404)
       assert.equal(saved.contact, '6281211112222')
       assert.match(saved.id, /^[0-9a-f-]{36}$/)
     } finally {

@@ -11,6 +11,8 @@ export const routes = route({
   passkeyAdd: post('/passkey'),
   inbox: get('/pesan'),
   inboxDone: post('/pesan/selesai'),
+  inboxReply: post('/pesan/balas'),
+  thread: get('/api/utas/:thread'),
   health: get('/health'),
   quota: get('/api/kuota'),
 })

@@ -2,7 +2,8 @@ import { createController } from 'remix/router'
 
 import { assets } from '../assets.ts'
 import { allow, clientAddress } from '../data/rate-limit.ts'
-import { canSave, parseEntry, save, seenBefore, spamCheck, type Kind } from '../data/inbox.ts'
+import { canSave, newThread, parseEntry, save, seenBefore, spamCheck, THREAD, threadOf, type Kind } from '../data/inbox.ts'
+import { readThread } from '../data/thread.ts'
 import { aiMatch } from '../data/match-ai.ts'
 import { notify } from '../data/notify.ts'
 import { homeLanguage } from '../data/language.ts'
@@ -43,12 +44,15 @@ async function receive(context: AppContext, kind: Kind) {
   if (spam === 'bot') return json({ ok: true })
   if (spam === 'link') return fail(body, 'Tulis tanpa tautan atau alamat email, ya.', 400)
   if (!canSave()) return fail(body, 'Kirim sedang tidak bisa. Coba lagi sebentar lagi.', 503)
-  if (!allow(`kirim:${clientAddress(context.request)}`, 5, 60 * 60_000)) return fail(body, 'Sudah banyak kiriman dari Anda dalam sejam ini. Coba lagi nanti.', 429)
+  // A reply in an open conversation gets more room than a first message.
+  let thread = kind === 'pesan' ? threadOf(body) : null
+  if (!allow(`${thread ? 'balas' : 'kirim'}:${clientAddress(context.request)}`, thread ? 30 : 5, 60 * 60_000)) return fail(body, 'Sudah banyak kiriman dari Anda dalam sejam ini. Coba lagi nanti.', 429)
   if (!allow('kirim:semua', 100, 24 * 60 * 60_000)) return fail(body, 'Kotak masuk sedang penuh hari ini. Coba lagi besok.', 429)
-  if (seenBefore(parsed.text)) return json({ ok: true })
-  await save(kind, parsed)
+  if (kind === 'pesan') thread ??= newThread()
+  if (seenBefore(parsed.text)) return json({ ok: true, thread })
+  await save(kind, parsed, thread ?? undefined)
   void notify(kind)
-  return json({ ok: true })
+  return json({ ok: true, thread })
 }
 
 export default createController(routes, {
@@ -82,6 +86,14 @@ export default createController(routes, {
     // A product idea (no product fit the story) or a message from the hero chat box. Both land in core's inbox.
     idea: (context) => receive(context, 'ide'),
     message: (context) => receive(context, 'pesan'),
+    // The chat box asks for its conversation now and then; the token is the only key.
+    async thread(context) {
+      let token = context.params.thread
+      if (!THREAD.test(token)) return json({ error: 'not found' }, 404)
+      if (!allow(`utas:${clientAddress(context.request)}`, 120, 10 * 60_000)) return json({ error: 'slow down' }, 429)
+      let lines = await readThread(token)
+      return lines ? json({ lines }) : json({ error: 'core' }, 502)
+    },
     health() {
       return new Response('ok', { headers: { 'Content-Type': 'text/plain', 'Cache-Control': 'no-store' } })
     },
