@@ -508,7 +508,7 @@ function landingLd(c: Copy, lang: Lang) {
         '@type': 'SoftwareApplication', name: 'YangBiasa', url: 'https://yangbiasa.id', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'id',
         description: c.ld.yb,
         author: { '@id': `${SITE}/#ommi` },
-        offers: { '@type': 'Offer', name: c.yb.rows[0][0], price: 99000, priceCurrency: 'IDR', priceValidUntil: '2027-02-28', description: c.ld.ybOffer },
+        offers: { '@type': 'Offer', name: c.yb.rows[0][0], price: 299000, priceCurrency: 'IDR', description: c.ld.ybOffer },
       },
       { '@type': 'FAQPage', inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
     ],
@@ -733,14 +733,13 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; 
             <p>{c.yb.desc}</p>
             <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-            <p class="price-note">{c.promoNote}</p>
             {q && Seats(q.yangbiasa, c.yb.unit, c)}
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt={c.yb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt={c.yb.shots[1]} loading="lazy" /></span></div>
           </article>
           <figure class="combo">
             <span class="combo-logos">{BB_LOGO}<b aria-hidden="true">+</b>{YB_LOGO}</span>
-            <span class="combo-price"><s>{lang === 'en' ? 'Rp99,000' : 'Rp99.000'}</s><strong>{lang === 'en' ? 'Rp79,000' : 'Rp79.000'}</strong><small>{c.comboSmall}</small></span>
+            <span class="combo-price"><s>{lang === 'en' ? 'Rp299,000' : 'Rp299.000'}</s><strong>{lang === 'en' ? 'Rp199,000' : 'Rp199.000'}</strong><small>{c.comboSmall}</small></span>
             <figcaption>{c.comboCaption}</figcaption>
           </figure>
         </section>
