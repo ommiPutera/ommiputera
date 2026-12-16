@@ -14,7 +14,8 @@ const HEADERS: Record<string, string> = {
 
 function cacheFor(url: URL) {
   if (url.pathname.endsWith('.css') && url.searchParams.has('v')) return 'public, max-age=31536000, immutable'
-  if (url.pathname.startsWith('/fonts/')) return 'public, max-age=604800'
+  // Fonts, logos and the login wall's screenshots hold no business data; no-store made the wall re-download and flicker.
+  if (/^\/(fonts|logos|wall)\//.test(url.pathname)) return 'public, max-age=604800'
   return 'no-store' // never kept by a browser or by Cloudflare
 }
 

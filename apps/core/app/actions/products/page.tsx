@@ -48,7 +48,7 @@ function EmailCredit(handle: Handle<{ credit: Credit; canRecord: boolean; error?
     let { credit, canRecord, error, value } = handle.props
     let left = credit.remaining
     return (
-      <section class="box card" id="kredit-email">
+      <section class="box card" id="email-credit">
         <div class="head">
           <h2>Kredit email SumoPod</h2>
           <span class="ver">dipakai YangBiasa</span>
@@ -73,7 +73,7 @@ function EmailCredit(handle: Handle<{ credit: Credit; canRecord: boolean; error?
           )}
         </dl>
         {canRecord ? (
-          <form method="post" action={`${routes.emailTopup.href()}#kredit-email`} class="topup">
+          <form method="post" action={`${routes.emailTopup.href()}#email-credit`} class="topup">
             <label for="emails">Catat top up (jumlah email)</label>
             <div>
               <input id="emails" name="emails" type="number" inputMode="numeric" min="1" max={String(MAX_TOPUP)} step="1" required value={value}

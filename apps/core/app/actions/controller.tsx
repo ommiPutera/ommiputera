@@ -17,7 +17,7 @@ import { LoginPage } from './login/page.tsx'
 import { quota } from '../data/quota.ts'
 import { isOnline } from '../data/presence.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
-import { checkCode, codeSent, masked, sendCode } from '../data/otp.ts'
+import { checkCode, codeSent, sendCode } from '../data/otp.ts'
 import { InboxPage, talkKey } from './inbox/page.tsx'
 import { profile } from '../data/customer.ts'
 import { ProductsPage } from './products/page.tsx'
@@ -30,9 +30,8 @@ const field = (context: AppContext, name: string) => String(context.get(FormData
 async function loginPage(context: AppContext, error?: string, codeError?: string) {
   let ids = (await passkeys()).map((p) => p.id)
   let rp = new URL(originOf(context)).hostname
-  let email = process.env.CORE_EMAIL ? masked(process.env.CORE_EMAIL) : undefined
   return context.render(
-    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} email={email} codeSent={codeSent()} codeError={codeError} now={new Date()} />,
+    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} byEmail={!!process.env.CORE_EMAIL} codeSent={codeSent()} codeError={codeError} now={new Date()} />,
     { status: error || codeError ? 400 : 200 },
   )
 }
@@ -92,7 +91,7 @@ export default createController(routes, {
       let email = emailOf(await Promise.all(products().filter((p) => p.name === 'YangBiasa').map(check)))
       if (!email) return productsPage(context, { error: 'Angka YangBiasa tidak terbaca, jadi top up belum dicatat. Coba lagi.', value: String(emails) })
       await addTopup(emails, email.sent)
-      return redirect(`${routes.products.href()}#kredit-email`, 303)
+      return redirect(`${routes.products.href()}#email-credit`, 303)
     },
     server: (context) => page(context, 'server', 'Server', async () => <ServerPage server={await server()} />),
     login: (context) => loginPage(context),

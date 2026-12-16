@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { beforeEach, describe, it } from 'remix/test'
 
-import { checkCode, codeSent, masked, resetOtp, sendCode, useSender } from './otp.ts'
+import { checkCode, codeSent, resetOtp, sendCode, useSender } from './otp.ts'
 
 const ENV = { CORE_EMAIL: 'pemilik@contoh.id' }
 let mails: { to: string; subject: string }[] = []
@@ -51,9 +51,5 @@ describe('kode email', () => {
     let t = Date.now()
     assert.match((await sendCode(t, ENV)) ?? '', /gagal/)
     assert.equal(codeSent(t), false)
-  })
-
-  it('alamat disamarkan di halaman', () => {
-    assert.equal(masked('ommi@contoh.id'), 'o***@contoh.id')
   })
 })
