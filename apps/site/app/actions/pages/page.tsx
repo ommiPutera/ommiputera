@@ -1,7 +1,7 @@
 import { unsafeHTML, type Handle } from 'remix/component'
 
 import { Document, SITE } from '../document.tsx'
-import { seatText, type Quota } from '../../data/quota.ts'
+import { seats, type Seat, type Quota } from '../../data/quota.ts'
 import { HeroBehavior } from './public/mode.tsx'
 
 // Board "Tentang saya · desktop/HP": both copies ship, CSS shows one by width.
@@ -251,6 +251,12 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .app-card dt{color:var(--muted-fg)}
 .app-card dd{margin:0;font-weight:600;text-align:right}
 .app-card{transition:border-color .2s,box-shadow .2s}
+.quota{margin:14px 0 0;padding:14px 16px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
+.quota-top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted-fg)}
+.quota-top b{color:var(--fg);white-space:nowrap}
+.quota-bar{height:8px;margin:10px 0;border-radius:8px;background:var(--border);overflow:hidden}
+.quota-bar i{display:block;height:100%;border-radius:8px;background:var(--primary)}
+.quota p{margin:0;font-size:13px;line-height:1.5;color:var(--muted-fg)}
 .card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:16px}
 .card-actions button{padding:10px 18px;border:0;border-radius:3rem;background:var(--fg);color:var(--bg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .card-actions button:hover{opacity:.9}
@@ -616,6 +622,18 @@ const OPEN_CSS = [...SHEETS, ...APP_SHEETS].map(d => `body:has(#d-${d.id}[open])
 // Ukuran asli gambar, supaya browser menyisakan tempat sebelum gambar dimuat (tanpa geseran tata letak).
 const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], 'logo/saweria.png': [32, 32]}
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
+// Kuota pelanggan berbayar: bilah dari 0 sampai batas, dengan alasannya.
+function Seats(seat: Seat, unit: string) {
+  let s = seats(seat)
+  return (
+    <div class="quota">
+      <div class="quota-top"><span>Kuota pelanggan berbayar</span><b>{s.taken} / {s.max} {unit}</b></div>
+      <div class="quota-bar" role="progressbar" aria-label={`Kuota terisi ${s.taken} dari ${s.max} ${unit}`} aria-valuemin={0} aria-valuemax={s.max} aria-valuenow={s.taken}><i style={`width:${Math.max(s.pct, 2)}%`} /></div>
+      <p>{s.left > 0 ? `Sisa ${s.left} ${unit}. ` : 'Sudah penuh, tanya antrean lewat chat. '}Saya batasi supaya setiap pelanggan berbayar tetap saya balas sendiri lewat WhatsApp, bukan oleh tim atau bot.</p>
+    </div>
+  )
+}
+
 function Wall() {
   return () => (
     <div class="wall" aria-hidden="true">
@@ -721,9 +739,9 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
               <div><dt>2–5 usaha</dt><dd>Rp149 rb / bulan</dd></div>
               <div><dt>Bayar tahunan</dt><dd>Rp1,49 jt / tahun</dd></div>
               <div><dt>Lebih dari 5 usaha</dt><dd>+Rp25 rb per usaha</dd></div>
-              {q && <div class="seat"><dt>Kuota berbayar</dt><dd>{seatText(q.bunyibos, 'akun')}</dd></div>}
               <div><dt>Chat WhatsApp saya</dt><dd>Khusus pelanggan berbayar</dd></div>
             </dl>
+            {q && Seats(q.bunyibos, 'akun')}
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://bunyibos.id/?dari=ommiputera">Buka bunyibos.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></span></div>
           </article>
@@ -736,9 +754,9 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
               <div><dt>Masa coba</dt><dd>30 hari, tanpa bayar di muka</dd></div>
               <div><dt>Cara bayar</dt><dd>QRIS atau transfer</dd></div>
               <div><dt>Perpanjangan</dt><dd>Tidak otomatis</dd></div>
-              {q && <div class="seat"><dt>Kuota berbayar</dt><dd>{seatText(q.yangbiasa, 'outlet')}</dd></div>}
               <div><dt>Chat WhatsApp saya</dt><dd>Khusus pelanggan berbayar</dd></div>
             </dl>
+            {q && Seats(q.yangbiasa, 'outlet')}
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://yangbiasa.id/?dari=ommiputera">Buka yangbiasa.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></span></div>
           </article>
@@ -862,8 +880,8 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
                 <ol class={`sheet-list ${d.kind}`}>{d.items.map(([h, t]) => <li><h3>{h}</h3><p>{ink(t)}</p></li>)}</ol>
                 {d.note && <p class="sheet-note">{ink(d.note)}</p>}
                 {d.price && <section class="sheet-price" aria-label={`Harga ${d.title}`}>
-                  <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}
-                    {q && (d.id === 'bunyibos' || d.id === 'yangbiasa') && <div><dt>Kuota berbayar</dt><dd>{seatText(q[d.id], d.id === 'bunyibos' ? 'akun' : 'outlet')}</dd></div>}</dl>
+                  <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
+                  {q && (d.id === 'bunyibos' || d.id === 'yangbiasa') && Seats(q[d.id], d.id === 'bunyibos' ? 'akun' : 'outlet')}
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 <div class="sheet-cta">

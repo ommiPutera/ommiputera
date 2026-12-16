@@ -1,7 +1,7 @@
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
-import { readQuota, resetQuota, seatText } from './quota.ts'
+import { readQuota, resetQuota, seats } from './quota.ts'
 
 const body = { bunyibos: { max: 30, paying: 12 }, yangbiasa: { max: 50, paying: null } }
 
@@ -22,10 +22,10 @@ describe('readQuota', () => {
   })
 })
 
-describe('seatText', () => {
-  it('sisa, penuh, dan jumlah pembayar yang belum diketahui', () => {
-    assert.equal(seatText({ max: 30, paying: 12 }, 'akun'), 'Sisa 18 dari 30 akun')
-    assert.equal(seatText({ max: 30, paying: 30 }, 'akun'), 'Penuh, tanya antrean lewat chat')
-    assert.equal(seatText({ max: 50, paying: null }, 'outlet'), '50 outlet')
+describe('seats', () => {
+  it('bilah dari 0 sampai batas', () => {
+    assert.deepEqual(seats({ max: 30, paying: 12 }), { taken: 12, max: 30, left: 18, pct: 40 })
+    assert.deepEqual(seats({ max: 30, paying: 31 }), { taken: 30, max: 30, left: 0, pct: 100 })
+    assert.deepEqual(seats({ max: 50, paying: null }), { taken: 0, max: 50, left: 50, pct: 0 })
   })
 })

@@ -23,9 +23,9 @@ export async function readQuota(env = process.env, now = Date.now(), send: typeo
 
 export const resetQuota = () => { cache = null }
 
-// The line shown on a product card.
-export function seatText(s: Seat, unit: string) {
-  if (s.paying === null) return `${s.max} ${unit}`
-  let left = s.max - s.paying
-  return left > 0 ? `Sisa ${left} dari ${s.max} ${unit}` : `Penuh, tanya antrean lewat chat`
+// What a product card draws: a bar from 0 to the cap.
+// shortcut: an unknown count (product not answering core) shows as 0 taken; fine while both apps are pre-launch, revisit once they have paying users.
+export function seats(s: Seat) {
+  let taken = Math.min(s.paying ?? 0, s.max)
+  return { taken, max: s.max, left: s.max - taken, pct: s.max ? Math.round((taken / s.max) * 100) : 0 }
 }
