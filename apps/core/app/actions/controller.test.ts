@@ -1,4 +1,4 @@
-import { mkdtemp, rm } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
 import { tmpdir } from 'node:os'
 import type { AddressInfo } from 'node:net'
@@ -97,6 +97,42 @@ describe('core', () => {
     assert.match(html, /12,5%/) // BunyiBos: 1 of 8 signups older than 30 days paid
     assert.match(html, /belum ada pendaftar 30 hari/) // YangBiasa cohort is still empty
     assert.match(html, /<b>1<\/b><span>Menunggu bayar<\/span>/)
+  })
+
+  it('Pesan: kotak masuk dari situs, terbaru di atas, bisa ditandai selesai', async () => {
+    let dir = await mkdtemp(`${tmpdir()}/core-pesan-`)
+    let dataDir = process.env.CORE_DATA_DIR
+    process.env.CORE_INBOX_FILE = `${dir}/inbox.jsonl`
+    process.env.CORE_DATA_DIR = dir
+    let at = new Date().toISOString()
+    await writeFile(process.env.CORE_INBOX_FILE, [
+      JSON.stringify({ at, story: 'Ide lama <b>bukan html</b>', contact: null }), // early format: no id, no kind
+      JSON.stringify({ id: 'p-1', at, kind: 'pesan', text: 'Halo, berapa harga BunyiBos?', name: 'Bu Rina', contact: '6281234567890' }),
+      '{"at":"potong',
+    ].join('\n'))
+    try {
+      let html = await (await open('/pesan', jwt(claims(team)))).text()
+      assert.match(html, /2 dari situs/)
+      assert.ok(html.indexOf('berapa harga') < html.indexOf('Ide lama'))
+      assert.match(html, /&lt;b&gt;bukan html/)
+      assert.match(html, /wa\.me\/6281234567890/)
+      assert.match(html, /Bu Rina · \+6281234567890/)
+      assert.match(await (await open('/', jwt(claims(team)))).text(), /1 pesan menunggu dibalas/)
+
+      let done = await router.fetch(new Request('http://localhost/pesan/selesai', {
+        method: 'POST', body: new URLSearchParams({ id: 'p-1' }),
+        headers: { 'Cf-Access-Jwt-Assertion': jwt(claims(team)), 'Content-Type': 'application/x-www-form-urlencoded', Origin: 'http://localhost', 'Sec-Fetch-Site': 'same-origin' },
+      }))
+      assert.equal(done.status, 303)
+      html = await (await open('/pesan', jwt(claims(team)))).text()
+      assert.match(html, /1 dari situs/)
+      assert.match(html, /Selesai<span>1 terakhir/)
+      assert.doesNotMatch(await (await open('/', jwt(claims(team)))).text(), /pesan menunggu dibalas/)
+    } finally {
+      delete process.env.CORE_INBOX_FILE
+      process.env.CORE_DATA_DIR = dataDir
+      await rm(dir, { recursive: true })
+    }
   })
 
   it('Server: hanya baca, tanpa tombol', async () => {

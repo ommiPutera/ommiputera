@@ -30,6 +30,12 @@ const PATHS = {
       <circle cx="7.5" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
     </>
   ),
+  inbox: (
+    <>
+      <path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" {...TONE} />
+      <path d="M4 13.5 6.5 5.5a1.5 1.5 0 0 1 1.4-1h8.2a1.5 1.5 0 0 1 1.4 1L20 13.5V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 13.5h4.5l1.5 2.5h4l1.5-2.5H20" />
+    </>
+  ),
 }
 
 export type IconName = keyof typeof PATHS

@@ -6,12 +6,13 @@ import { routes } from '../routes.ts'
 import { staticUrl } from '../static-url.ts'
 import { Icon, type IconName } from './icons.tsx'
 
-export type Page = 'home' | 'products' | 'server' | 'passkeys'
+export type Page = 'home' | 'products' | 'server' | 'passkeys' | 'inbox'
 
 const NAV: { page: Page; label: string; icon: IconName; href: string }[] = [
   { page: 'home', label: 'Dashboard', icon: 'dashboard', href: routes.home.href() },
   { page: 'products', label: 'Produk', icon: 'store', href: routes.products.href() },
   { page: 'server', label: 'Server', icon: 'server', href: routes.server.href() },
+  { page: 'inbox', label: 'Pesan', icon: 'inbox', href: routes.inbox.href() },
 ]
 
 export const gb = (bytes: number) => (bytes / 1024 ** 3).toLocaleString('id-ID', { maximumFractionDigits: 1 })

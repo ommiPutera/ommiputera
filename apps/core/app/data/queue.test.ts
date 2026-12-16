@@ -8,6 +8,12 @@ const NOW = new Date('2026-12-16T09:00:00+07:00')
 const base: ServerInfo = { units: [], load: 0, memUsed: 1, memTotal: 4, diskUsed: 10, diskTotal: 100, uptime: 0, backups: [], vpsUntil: null }
 
 describe('antrean Menunggu', () => {
+  it('kotak pesan: yang belum selesai masuk antrean, pesan di atas ide', () => {
+    let e = (kind: 'pesan' | 'ide', done = false) => ({ id: kind + done, at: NOW, kind, text: 'Stok gudang sering tidak cocok', name: null, contact: null, done })
+    let items = queue([{ name: 'BunyiBos', health: 'ok' }], base, NOW, undefined, {}, [e('ide'), e('pesan'), e('pesan', true)])
+    assert.deepEqual(items.map((i) => i.title), ['1 pesan menunggu dibalas', '1 ide produk baru'])
+  })
+
   it('kosong saat semua beres', () => {
     assert.deepEqual(queue([{ name: 'BunyiBos', health: 'ok' }], base, NOW), [])
   })

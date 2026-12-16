@@ -4,6 +4,7 @@ import { createController } from 'remix/router'
 
 import { addPasskey, canRecord as canKeep, newChallenge, newSession, passkeys, SESSION_S, verifyLogin, verifyRegistration } from '../data/passkeys.ts'
 import { addTopup, canRecord, credit, MAX_TOPUP, parseEmails, topups } from '../data/email-credit.ts'
+import { inbox, inboxConfigured, markDone } from '../data/inbox.ts'
 import { check, products, type Status } from '../data/products.ts'
 import { queue } from '../data/queue.ts'
 import { server } from '../data/server.ts'
@@ -14,6 +15,7 @@ import type { AppContext } from '../router.ts'
 import { DashboardPage } from './dashboard/page.tsx'
 import { LoginPage } from './login/page.tsx'
 import { PasskeysPage } from './passkeys/page.tsx'
+import { InboxPage } from './inbox/page.tsx'
 import { ProductsPage } from './products/page.tsx'
 import { ServerPage } from './server/page.tsx'
 
@@ -61,8 +63,8 @@ export default createController(routes, {
   actions: {
     home: (context) =>
       page(context, 'home', 'Dashboard', async (statuses) => {
-        let [info, list] = await Promise.all([server(), topups()])
-        return <DashboardPage statuses={statuses} items={queue(statuses, info, new Date(), credit(list, emailOf(statuses)))} server={info} />
+        let [info, list, entries] = await Promise.all([server(), topups(), inbox()])
+        return <DashboardPage statuses={statuses} items={queue(statuses, info, new Date(), credit(list, emailOf(statuses)), process.env, entries)} server={info} />
       }),
     products: (context) => productsPage(context),
     async emailTopup(context) {
@@ -101,6 +103,13 @@ export default createController(routes, {
       if (!p) return passkeysPage(context, 'Passkey tidak tersimpan. Coba lagi.')
       await addPasskey(p)
       return redirect(routes.passkeys.href(), 303)
+    },
+    inbox: (context) => page(context, 'inbox', 'Pesan', async () => <InboxPage entries={await inbox()} configured={inboxConfigured()} canMark={canRecord()} />),
+    async inboxDone(context) {
+      let id = String(context.get(FormData).get('id') ?? '')
+      // Only ids that are really in the inbox are recorded, so the done file cannot be filled with junk.
+      if (canRecord() && (await inbox()).some((e) => e.id === id && !e.done)) await markDone(id)
+      return redirect(routes.inbox.href(), 303)
     },
     health: () => new Response('ok', { headers: { 'Content-Type': 'text/plain' } }),
   },

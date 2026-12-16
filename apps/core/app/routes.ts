@@ -9,5 +9,7 @@ export const routes = route({
   loginCheck: post('/masuk'),
   passkeys: get('/passkey'),
   passkeyAdd: post('/passkey'),
+  inbox: get('/pesan'),
+  inboxDone: post('/pesan/selesai'),
   health: get('/health'),
 })

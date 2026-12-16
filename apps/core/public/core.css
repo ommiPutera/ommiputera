@@ -125,3 +125,12 @@ dd small { display: block; font-size: 12px; font-weight: 400; }
 .login .main { grid-area: auto; margin: 0; width: min(100%, 360px); box-sizing: border-box; }
 .login .brand { display: inline-flex; margin: 0; }
 .row .soft { margin-left: auto; font-size: 13px; color: var(--soft); }
+/* Kotak pesan: teks pengunjung bisa panjang, jadi dibungkus, bukan dipotong. */
+.row.inbox { align-items: flex-start; }
+.row.inbox.done { opacity: .6; }
+.inbox-text { white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.5; }
+.kind { display: inline-block; margin-right: 8px; padding: 1px 8px; border-radius: 999px; background: var(--pill); color: var(--accent); font-size: 11px; font-weight: 600; vertical-align: 2px; }
+.kind.ide { background: var(--line); color: var(--soft); }
+.inbox-actions { display: flex; gap: 6px; flex: none; }
+.inbox-actions form { margin: 0; }
+.inbox-actions .btn { border: 0; font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; text-decoration: none; }

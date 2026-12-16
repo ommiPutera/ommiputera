@@ -1,5 +1,6 @@
 // The "Menunggu" queue: everything that needs Ommi, most urgent first. Built only from what core already read.
 import { LOW, type Credit } from './email-credit.ts'
+import type { Entry } from './inbox.ts'
 import type { Status } from './products.ts'
 import type { ServerInfo } from './server.ts'
 
@@ -9,8 +10,13 @@ const DAY = 86_400_000
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const date = (d: Date) => d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' })
 
-export function queue(statuses: Status[], s: ServerInfo, now: Date, credit?: Credit, env = process.env): Item[] {
+export function queue(statuses: Status[], s: ServerInfo, now: Date, credit?: Credit, env = process.env, inbox: Entry[] = []): Item[] {
   let items: Item[] = []
+  // Open inbox entries stay in the queue until Ommi marks them done; messages first, they wait for a reply.
+  let messages = inbox.filter((e) => !e.done && e.kind === 'pesan').length
+  let ideas = inbox.filter((e) => !e.done && e.kind === 'ide').length
+  if (messages) items.push({ tone: 'wait', title: `${messages} pesan menunggu dibalas`, detail: 'Dari jendela chat ommiputera.com', href: '/pesan', action: 'Balas' })
+  if (ideas) items.push({ tone: 'wait', title: `${ideas} ide produk baru`, detail: 'Dari kolom "Ceritakan masalah"', href: '/pesan', action: 'Baca' })
   if (credit?.failed7) items.push({ tone: 'bad', title: `${credit.failed7} email YangBiasa gagal terkirim`, detail: '7 hari terakhir · cek SMTP SumoPod', href: '/produk#kredit-email', action: 'Lihat' })
   if (credit && credit.remaining !== null && credit.remaining < LOW) {
     items.push({ tone: credit.remaining <= 0 ? 'bad' : 'wait', title: `Kredit email tinggal ${Math.max(0, credit.remaining)}`, detail: 'Top up di SumoPod, lalu catat di core', href: '/produk#kredit-email', action: 'Catat' })
