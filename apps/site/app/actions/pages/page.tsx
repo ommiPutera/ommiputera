@@ -275,17 +275,34 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 @media (max-width:480px){dd .was{display:block;margin:0 0 2px;font-size:12px}}
 .price-note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted-fg)}
 /* Bar promo lengket di bawah kolom kiri; muncul setelah hero, bisa ditutup. */
-.promo{position:fixed;z-index:14;bottom:16px;left:calc((var(--left) - min(var(--col), var(--left) - 32px)) / 2);width:min(var(--col), calc(var(--left) - 32px));box-sizing:border-box;display:flex;align-items:center;gap:12px;padding:10px 10px 10px 18px;border-radius:99px;background:var(--fg);color:var(--bg);font-size:14px;box-shadow:0 16px 36px -16px rgb(0 0 0/.5);animation:promo-in .25s ease-out}
+.promo{position:fixed;z-index:14;bottom:16px;left:calc((var(--left) - min(var(--col), var(--left) - 32px)) / 2);width:min(var(--col), calc(var(--left) - 32px));box-sizing:border-box;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:12px 12px 12px 18px;border-radius:24px;background:oklch(.16 0 0);color:#fff;font-size:14px;box-shadow:0 0 0 1px color-mix(in oklch,var(--primary) 45%,transparent),0 18px 40px -14px rgb(0 0 0/.55),0 0 36px -10px color-mix(in oklch,var(--primary) 60%,transparent);animation:promo-in .25s ease-out}
 .promo[hidden]{display:none}
-.promo-when{flex:1;min-width:0}
-.promo-time{font-variant-numeric:tabular-nums;white-space:nowrap}
-.promo-copy{flex:none;display:flex;align-items:center;gap:8px;padding:6px 14px 6px 6px;border:0;border-radius:99px;background:var(--primary);color:#05202a;font:inherit;font-weight:600;cursor:pointer}
-.promo-copy span{white-space:nowrap}
-.promo-copy code{padding:3px 10px;border-radius:99px;background:rgb(255 255 255/.7);font-family:ui-monospace,monospace;font-size:13px;letter-spacing:.04em}
-.promo a{flex:none;padding:9px 14px;border-radius:99px;background:var(--primary);color:#05202a;font-weight:600;text-decoration:none}
-.promo-x{flex:none;width:32px;height:32px;border:0;border-radius:50%;background:transparent;color:inherit;font-size:20px;line-height:1;cursor:pointer}
+.promo-when{flex:1 1 220px;min-width:0;display:grid;gap:6px}
+.promo-tag{font-size:12px;color:rgb(255 255 255/.7);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.promo-tag b{margin-right:4px;padding:2px 8px;border-radius:99px;background:#facc15;color:#1a1400;font-weight:700}
+.promo-time{display:flex;gap:5px;font-variant-numeric:tabular-nums}
+.promo-time>span{display:flex;align-items:baseline;gap:3px;padding:3px 7px;border-radius:8px;background:rgb(255 255 255/.1)}
+.promo-time b{font-size:16px;font-weight:700;line-height:1.2}
+.promo-time small{font-size:10px;color:rgb(255 255 255/.6)}
+.promo-time>span:last-child b{color:var(--primary)}
+/* Tiket kode: garis putus-putus seperti kupon, kilau lewat sesekali supaya mata tertarik ke sana. */
+.promo-copy{position:relative;overflow:hidden;flex:1 0 auto;display:flex;align-items:center;justify-content:center;gap:10px;padding:6px 16px 6px 6px;border:0;border-radius:16px;background:var(--primary);color:#03222b;font:inherit;font-weight:700;cursor:pointer;transition:transform .15s,box-shadow .15s,background .2s}
+.promo-copy::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgb(255 255 255/.65) 50%,transparent 65%);transform:translateX(-120%);animation:shine 4.5s 1.2s infinite}
+.promo-copy:hover{transform:translateY(-2px);box-shadow:0 10px 22px -8px color-mix(in oklch,var(--primary) 80%,transparent)}
+.promo-copy:active{transform:scale(.97)}
+.promo-copy:focus-visible{outline:3px solid #fff;outline-offset:3px}
+.promo-copy code{padding:6px 12px;border:1.5px dashed rgb(3 34 43/.5);border-radius:11px;background:rgb(255 255 255/.75);font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.08em}
+.promo-act{display:flex;align-items:center;gap:6px;white-space:nowrap}
+.promo-copy .i-ok,.promo-copy.done .i-copy{display:none}
+.promo-copy.done .i-ok{display:block}
+.promo-copy.done{background:#4ade80}
+.promo-copy.done::after{animation:none}
+.promo a{flex:1 0 auto;text-align:center;padding:10px 16px;border-radius:16px;background:var(--primary);color:#03222b;font-weight:700;text-decoration:none}
+.promo-x{position:absolute;top:-10px;right:-6px;width:28px;height:28px;border:0;border-radius:50%;background:oklch(.28 0 0);box-shadow:0 0 0 2px var(--bg);color:rgb(255 255 255/.75);font-size:18px;line-height:1;cursor:pointer}
+.promo-x:hover{background:oklch(.36 0 0);color:#fff}
+@keyframes shine{0%{transform:translateX(-120%)}22%,100%{transform:translateX(120%)}}
 @keyframes promo-in{from{opacity:0;transform:translateY(12px)}}
-@media (prefers-reduced-motion:reduce){.promo{animation-duration:.5s}}
+@media (prefers-reduced-motion:reduce){.promo{animation-duration:.5s}.promo-copy::after{animation:none}}
 .card-actions{display:flex;align-items:center;flex-wrap:wrap;gap:10px 16px;margin-top:16px}
 .card-actions button{padding:10px 18px;border:0;border-radius:3rem;background:var(--fg);color:var(--bg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .card-actions button:hover{opacity:.9}
@@ -439,11 +456,7 @@ span.scribble::after{content:none}
 /* Bahasa dan tampilan tidak muat sebaris di layar sempit: turun jadi dua baris, isi digeser ke bawah. */
 @media (max-width:900px){.hero-copy{padding-top:124px}}
 @media (max-width:800px){
-.promo{left:12px;right:12px;width:auto;bottom:12px;font-size:13px;padding-left:14px}
-.promo-when{flex:none;font-size:12px;line-height:1.2}
-.promo-when .promo-time{display:block}
-.promo-when{max-width:7.5em}
-.promo a,.promo-copy{flex:1;justify-content:center;text-align:center}
+.promo{left:12px;right:12px;width:auto;bottom:12px;padding:12px}
 .jump{top:20px;right:20px}
 .corner{max-width:calc(100% - 104px)}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
@@ -619,9 +632,15 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; 
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
       <main class="hero">
         <aside class="promo" id="promo" hidden aria-label={c.promoNote} data-until={PROMO_END}>
-          <span class="promo-when">{c.promoBar} <b class="promo-time" data-days={c.days}></b></span>
+          <span class="promo-when">
+            <span class="promo-tag"><b>{c.promoSave}</b> {c.promoBar}</span>
+            <span class="promo-time" role="timer">{c.units.map((u) => <span><b>--</b><small>{u}</small></span>)}</span>
+          </span>
           {handle.props.promo
-            ? <button type="button" class="promo-copy" data-code={handle.props.promo} data-copied={c.promoCopied} data-manual={c.promoManual}><code>{handle.props.promo}</code><span>{c.promoCopy}</span></button>
+            ? <button type="button" class="promo-copy" data-code={handle.props.promo} data-copied={c.promoCopied} data-manual={c.promoManual}>
+                <code>{handle.props.promo}</code>
+                <span class="promo-act"><svg class="i-copy" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><rect x="8" y="8" width="12" height="12" rx="3" fill="none" stroke="currentColor" stroke-width="2.2" /><path d="M16 5.5A2.5 2.5 0 0 0 13.5 3h-8A2.5 2.5 0 0 0 3 5.5v8A2.5 2.5 0 0 0 5.5 16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" /></svg><svg class="i-ok" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{c.promoCopy}</span></span>
+              </button>
             : <a href="#chat" data-chat={c.promoAsk}>{c.promoCta} →</a>}
           <button type="button" class="promo-x" aria-label={c.promoClose}>×</button>
         </aside>
