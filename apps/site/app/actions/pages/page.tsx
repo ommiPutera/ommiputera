@@ -290,6 +290,8 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .promo-copy:focus-visible{outline:3px solid #fff;outline-offset:3px}
 .promo-copy code{padding:6px 12px;border:1.5px dashed rgb(3 34 43/.5);border-radius:11px;background:rgb(255 255 255/.75);font-family:ui-monospace,monospace;font-size:14px;letter-spacing:.08em}
 .promo-act{display:flex;align-items:center;gap:6px;white-space:nowrap}
+/* Same width for "Salin kode" and "Tersalin", so the bar does not re-wrap when the label changes. */
+.promo-act span{min-width:5.6em}
 .promo-copy .i-ok,.promo-copy.done .i-copy{display:none}
 .promo-copy.done .i-ok{display:block}
 .promo-copy.done{background:#4ade80}
