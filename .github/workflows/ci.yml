@@ -43,7 +43,9 @@ jobs:
           if [ -n "$CF_ACCESS_CLIENT_ID" ]; then
             sudo curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
             sudo chmod +x /usr/local/bin/cloudflared
-            export TUNNEL_SERVICE_TOKEN_ID="$CF_ACCESS_CLIENT_ID" TUNNEL_SERVICE_TOKEN_SECRET="$CF_ACCESS_CLIENT_SECRET"
+            # Accept the secrets as pasted from the dashboard, with or without the "CF-Access-Client-Id: " header prefix.
+            export TUNNEL_SERVICE_TOKEN_ID="$(printf '%s' "${CF_ACCESS_CLIENT_ID##*:}" | tr -d '[:space:]')"
+            export TUNNEL_SERVICE_TOKEN_SECRET="$(printf '%s' "${CF_ACCESS_CLIENT_SECRET##*:}" | tr -d '[:space:]')"
             via=(-o "ProxyCommand=cloudflared access ssh --hostname ssh.ommiputera.com" -o HostKeyAlias=43.173.11.170)
           fi
           git archive HEAD | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes "${via[@]}" ubuntu@43.173.11.170
