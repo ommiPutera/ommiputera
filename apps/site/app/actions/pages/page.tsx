@@ -776,7 +776,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <div class="foot-links">
             <h2 id="f-kontak">{c.contact}</h2>
             <ul aria-labelledby="f-kontak">
-              <li><a href="#chat" data-chat=""><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>{c.send}</a></li>
+              <li><a href="#chat" data-chat="">{c.send}</a></li>
               <li><a href="https://saweria.co/ommiputera"><img src="/img/logo/saweria.png" width="32" height="32" alt="" />{c.saweria}</a></li>
             </ul>
             <h2 id="f-peta">{c.siteMap}</h2>
