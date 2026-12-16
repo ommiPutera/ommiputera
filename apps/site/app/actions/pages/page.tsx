@@ -1,7 +1,6 @@
 import { unsafeHTML, type Handle } from 'remix/component'
 
 import { Document, SITE } from '../document.tsx'
-import { seats, type Seat, type Quota } from '../../data/quota.ts'
 import { HeroBehavior } from './public/mode.tsx'
 import { COPY, type Copy, type Lang } from './copy.ts'
 
@@ -265,12 +264,6 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .app-card dt{color:var(--muted-fg)}
 .app-card dd{margin:0;font-weight:600;text-align:right}
 .app-card{transition:border-color .2s,box-shadow .2s}
-.quota{margin:14px 0 0;padding:14px 16px;border:1px solid var(--border);border-radius:18px;background:var(--surface)}
-.quota-top{display:flex;justify-content:space-between;gap:12px;font-size:14px;color:var(--muted-fg)}
-.quota-top b{color:var(--fg);white-space:nowrap}
-.quota-bar{height:8px;margin:10px 0;border-radius:8px;background:var(--border);overflow:hidden}
-.quota-bar i{display:block;height:100%;border-radius:8px;background:var(--primary)}
-.quota p{margin:0;font-size:13px;line-height:1.5;color:var(--muted-fg)}
 .was{margin-right:6px;color:var(--muted-fg);font-weight:400;text-decoration-thickness:1.5px}
 @media (max-width:480px){dd .was{display:block;margin:0 0 2px;font-size:12px}}
 .price-note{margin:10px 0 0;font-size:13px;line-height:1.5;color:var(--muted-fg)}
@@ -590,16 +583,6 @@ const OPEN_CSS = [...COPY.id.sheets, ...COPY.id.appSheets].map(d => `body:has(#d
 const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], 'logo/saweria.png': [32, 32]}
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 // Kuota pelanggan berbayar: bilah dari 0 sampai batas, dengan alasannya.
-function Seats(seat: Seat, unit: string, c: Copy) {
-  let s = seats(seat)
-  return (
-    <div class="quota">
-      <div class="quota-top"><span>{c.quota}</span><b>{s.taken} / {s.max} {unit}</b></div>
-      <div class="quota-bar" role="progressbar" aria-label={c.quotaAria(s.taken, s.max, unit)} aria-valuemin={0} aria-valuemax={s.max} aria-valuenow={s.taken}><i style={`width:${Math.max(s.pct, 2)}%`} /></div>
-      <p>{s.left > 0 ? c.quotaLeft(s.left, unit) : c.quotaFull}{c.quotaWhy}</p>
-    </div>
-  )
-}
 
 function Wall() {
   return () => (
@@ -621,9 +604,8 @@ const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" widt
 // The launch prices end at midnight WIB after 28 February 2027.
 export const PROMO_END = '2027-03-01T00:00:00+07:00'
 
-export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; promo?: string }>) {
+export function LandingPage(handle: Handle<{ lang?: Lang; promo?: string }>) {
   return () => {
-  let q = handle.props.quota
   let lang = handle.props.lang ?? 'id'
   let c = COPY[lang]
   let path = lang === 'en' ? '/en' : '/'
@@ -724,7 +706,6 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; 
             <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
             <p class="price-note">{c.freeNote}</p>
             <p class="price-note">{c.promoNote}</p>
-            {q && Seats(q.bunyibos, c.bb.unit, c)}
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt={c.bb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt={c.bb.shots[1]} loading="lazy" /></span></div>
           </article>
@@ -733,7 +714,6 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; 
             <p>{c.yb.desc}</p>
             <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-            {q && Seats(q.yangbiasa, c.yb.unit, c)}
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
             <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt={c.yb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt={c.yb.shots[1]} loading="lazy" /></span></div>
           </article>
@@ -853,7 +833,6 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang; 
                 {d.note && <p class="sheet-note">{ink(d.note)}</p>}
                 {d.price && <section class="sheet-price" aria-label={`${c.priceOf} ${d.title}`}>
                   <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-                  {q && (d.id === 'bunyibos' || d.id === 'yangbiasa') && Seats(q[d.id], d.id === 'bunyibos' ? c.bb.unit : c.yb.unit, c)}
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 <div class="sheet-cta">

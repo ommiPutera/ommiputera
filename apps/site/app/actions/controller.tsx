@@ -8,7 +8,6 @@ import { readOnline } from '../data/online.ts'
 import { aiMatch } from '../data/match-ai.ts'
 import { notify } from '../data/notify.ts'
 import { homeLanguage } from '../data/language.ts'
-import { readQuota } from '../data/quota.ts'
 import type { AppContext } from '../router.ts'
 import { routes } from '../routes.ts'
 import { isMessage, isStory, keywordMatch, NOT_A_MESSAGE, NOT_A_MESSAGE_EN, NOT_A_STORY, NOT_A_STORY_EN } from './pages/public/shared.ts'
@@ -67,9 +66,9 @@ export default createController(routes, {
       if (homeLanguage(h.get('CF-IPCountry'), h.get('Cookie'), h.get('User-Agent')) === 'en') {
         return new Response(null, { status: 302, headers: { Location: '/en', Vary: 'Cookie, CF-IPCountry', 'Cache-Control': 'no-cache, private' } })
       }
-      return context.render(<LandingPage quota={await readQuota()} promo={process.env.PROMO_CODE} />)
+      return context.render(<LandingPage promo={process.env.PROMO_CODE} />)
     },
-    homeEn: async (context) => context.render(<LandingPage quota={await readQuota()} promo={process.env.PROMO_CODE} lang="en" />),
+    homeEn: async (context) => context.render(<LandingPage promo={process.env.PROMO_CODE} lang="en" />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
       let body = await context.request.json().catch(() => null) as { story?: unknown } | null
