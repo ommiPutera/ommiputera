@@ -67,8 +67,6 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .chat-top.on .presence{background:#22c55e}
 .chat-top.on .presence-text{background:color-mix(in oklch,#22c55e 22%,transparent);color:var(--fg)}
 .msg{margin:8px 12px 14px;width:fit-content;max-width:88%;background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 22px 6px;padding:12px 16px;font-size:16px;line-height:1.45}
-.msg-meta{margin:-6px 14px 12px;font-size:12px;color:var(--muted-fg)}
-.msg-meta::before{content:"";display:inline-block;width:7px;height:7px;margin-right:6px;border-radius:50%;background:#22c55e;vertical-align:1px}
 .compose{display:flex;align-items:flex-end;gap:10px;min-height:56px;padding:6px 6px 6px 20px;box-sizing:border-box;border-radius:28px;background:var(--surface);border:1px solid var(--border);transition:border-color .2s}
 .compose:hover,.compose:focus-within{border-color:var(--primary-ink)}
 .compose textarea{flex:1;min-width:0;align-self:center;max-height:160px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;line-height:1.45;resize:none;outline:none;field-sizing:content}
@@ -94,7 +92,8 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .chat-status.ok{color:var(--muted-fg);overflow-wrap:anywhere}
 /* Pesan yang sudah terkirim, balon kanan seperti di aplikasi chat. */
 .chat-log:empty{display:none}
-.chat-log{display:grid;align-content:start;gap:4px;margin:0 12px 12px;max-height:46vh;overflow-y:auto;overscroll-behavior:contain}
+.chat-scroll{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}
+.chat-log{display:grid;align-content:start;gap:4px;margin:0 12px 12px}
 .msg.ommi{margin:4px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
 .ommi-meta{font-size:12px;color:var(--muted-fg);margin-bottom:6px}
 .msg.me{justify-self:end;margin:0;max-width:88%;background:var(--fg);color:var(--bg);border-color:var(--fg);border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
@@ -641,11 +640,13 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
               <span class="face"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i class="presence" aria-hidden="true" /></span>
               <div><b>Ommi Putera <small class="presence-text" id="presence" data-on={c.online} data-off={c.offline}>{online ? c.online : c.offline}</small></b><span>{c.tagline}</span></div>
             </header>
+            {/* Greeting and conversation scroll together, so the greeting does not stay pinned above a long chat. */}
+            <div class="chat-scroll">
             <p class="msg">{c.hello}</p>
-            <p class="msg-meta">{c.helloMeta}</p>
             <div class="chat-log" id="chat-log" aria-live="polite" aria-label={c.chatLog}></div>
             {/* The private link carries the thread token in the #fragment, so it never reaches a server log; shown once a chat exists. */}
             <button type="button" class="chat-link" id="chat-link" hidden data-copied={c.linkCopied} data-manual={c.linkManual}>{c.linkCopy}</button>
+            </div>
             {/* Kiriman masuk ke kotak pesan di core; Ommi membalas lewat WhatsApp ke nomor yang diisi. */}
             <form class="chat-form" id="chat-form" noValidate>
               <label class="sr-only" for="chat-isi">{c.chatLabel}</label>

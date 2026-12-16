@@ -234,7 +234,8 @@ function heroChat(signal: AbortSignal) {
       ? [bubble('ommi', l.text), meta('ommi-meta', `${t('Pak Ommi', 'Ommi')} · ${new Date(l.at).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`)]
       : [bubble('me', l.text)]))
     if (lines.at(-1)?.from === 'tamu') log.append(meta('me-meta', t('Terkirim ✓ · balasan saya muncul di sini', 'Sent ✓ · my reply will show up here')))
-    log.scrollTop = log.scrollHeight
+    let pane = log.parentElement!
+    pane.scrollTop = pane.scrollHeight
   }
   let refresh = async (force = false) => {
     if (!saved || (!force && document.hidden)) return
