@@ -69,7 +69,7 @@ describe('core', () => {
     assert.equal((await router.fetch(new Request('http://localhost/passkey', { method: 'POST' }))).status, 404)
     let login = await open('/masuk')
     assert.equal(login.status, 200)
-    assert.doesNotMatch(await login.text(), /pendaftar|ommiputera.com/) // no numbers before login
+    assert.doesNotMatch(await login.text(), /pendaftar|pembayar|\d+%/) // no numbers before login
     assert.equal((await open('/core.css')).status, 200)
     assert.equal((await open('/passkey.js')).status, 200)
   })
@@ -258,7 +258,7 @@ describe('core', () => {
     resetOtp()
     let post = (path: string, fields: Record<string, string>) =>
       router.fetch(new Request(`http://localhost${path}`, { method: 'POST', body: new URLSearchParams(fields), headers: { 'Sec-Fetch-Site': 'same-origin' } }))
-    assert.match(await (await open('/masuk')).text(), /Kode dikirim hanya ke p\*\*\*@contoh.id/)
+    assert.match(await (await open('/masuk')).text(), /Kode hanya dikirim ke p\*\*\*@contoh.id/)
     let sent = await post('/masuk/kode', { email: 'penyerang@lain.id' }) // an address in the form is ignored
     assert.equal(sent.status, 303)
     assert.equal(mails.length, 1)
