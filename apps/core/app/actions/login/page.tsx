@@ -16,7 +16,12 @@ const LINES = [
 
 export const lineOf = (now: Date) => LINES[Math.floor(now.getTime() / 86_400_000) % LINES.length]
 
-const PRODUCTS = ['BunyiBos', 'YangBiasa', 'ommiputera.com']
+// Official logos, copied from apps/site/public/img/logo (core loads nothing from other sites). ommiputera.com has none yet.
+const PRODUCTS = [
+  { name: 'BunyiBos', logo: '/logos/bunyibos-logo.webp' },
+  { name: 'YangBiasa', logo: '/logos/yangbiasa-logo.webp' },
+  { name: 'ommiputera.com' },
+]
 
 // Standalone page, no shell: it is shown before login, so it shows no product or server number.
 export function LoginPage(
@@ -72,7 +77,7 @@ export function LoginPage(
                 ))}
             </div>
             <ul class="auth-products" aria-label="Produk yang dipantau">
-              {PRODUCTS.map((name) => <li key={name}>{name}</li>)}
+              {PRODUCTS.map((p) => <li key={p.name}>{p.logo ? <img src={staticUrl(p.logo)} alt={p.name} height={24} /> : p.name}</li>)}
             </ul>
           </main>
           <aside class="auth-art">

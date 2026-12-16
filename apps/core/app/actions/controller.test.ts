@@ -72,6 +72,7 @@ describe('core', () => {
     assert.doesNotMatch(await login.text(), /pendaftar|pembayar|\d+%/) // no numbers before login
     assert.equal((await open('/core.css')).status, 200)
     assert.equal((await open('/passkey.js')).status, 200)
+    assert.equal((await open('/logos/bunyibos-logo.webp')).status, 200)
   })
 
   it('Cloudflare Access belum diisi: JWT sah pun tidak masuk', async () => {

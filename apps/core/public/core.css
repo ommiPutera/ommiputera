@@ -139,7 +139,7 @@ dd small { display: block; font-size: 12px; font-weight: 400; }
 .auth-step .note { margin: 0; text-align: center; }
 .or { display: flex; align-items: center; gap: 12px; margin: 0; font-size: 13px; color: var(--soft); }
 .or::before, .or::after { content: ''; flex: 1; border-top: 1px solid var(--line); }
-.auth-products { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px 16px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--soft); }
+.auth-products { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px 20px; margin: 0; padding: 0; list-style: none; font-size: 13px; color: var(--soft); }
 .auth-products img { display: block; height: 24px; width: auto; }
 /* Background photo (public/auth-bg.webp); the gradient shows while it is missing or loading. */
 .auth-art { position: relative; display: flex; align-items: flex-end; margin: 12px; padding: 40px; border-radius: 24px; overflow: hidden;
