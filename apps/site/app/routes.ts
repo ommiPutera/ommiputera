@@ -5,5 +5,7 @@ export const routes = route({
   home: get('/'),
   about: get('/tentang'),
   match: post('/cocokkan'),
+  idea: post('/ide'),
+  message: post('/pesan'),
   health: get('/sehat'),
 })

@@ -1,3 +1,6 @@
+import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+
 import * as assert from 'remix/assert'
 import { describe, it } from 'remix/test'
 
@@ -5,23 +8,23 @@ import { router } from '../router.ts'
 import { keywordMatch } from './pages/public/shared.ts'
 
 const B = 'http://localhost'
-const ask = (body: unknown) =>
-  router.fetch(new Request(`${B}/cocokkan`, {
+const post = (path: string) => (body: unknown) =>
+  router.fetch(new Request(`${B}${path}`, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin', Origin: B },
     body: JSON.stringify(body),
   }))
+const ask = post('/cocokkan')
+const idea = post('/ide')
+const message = post('/pesan')
 
 describe('halaman', () => {
-  it('GET / menampilkan landing dengan kedua salinan dan pengikat interaksi', async () => {
+  it('GET / menampilkan hero', async () => {
     let res = await router.fetch(new URL('/', B))
     assert.equal(res.status, 200)
     let html = await res.text()
-    assert.match(html, /class="v-desk"/)
-    assert.match(html, /class="v-hp"/)
-    assert.match(html, /data-act="ring"/)
-    assert.match(html, /id="karya-hp"/)
-    assert.doesNotMatch(html, /\{\{|<sc-|_blob|fonts\.googleapis/i)
+    assert.match(html, /<h1[^>]*>Aplikasi yang pembuatnya bisa Anda chat<\/h1>/)
+    assert.match(html, /wa\.me\//)
     assert.doesNotMatch(html, new RegExp('omies' + 'labs', 'i')) // old brand must never ship
   })
 
@@ -42,6 +45,11 @@ describe('cocokkan', () => {
   it('menolak cerita terlalu pendek', async () => {
     let res = await ask({ story: 'abc' })
     assert.equal(res.status, 400)
+  })
+
+  it('menolak ketikan asal tanpa memanggil AI', async () => {
+    assert.equal((await ask({ story: 'hallo asdasd akmkmakmca' })).status, 400)
+    assert.equal((await idea({ text: 'hallo asdasd akmkmakmca' })).status, 400)
   })
 
   it('tanpa kunci AI memakai kata kunci', async () => {
@@ -68,5 +76,48 @@ describe('keywordMatch', () => {
   })
   it('stok gudang tidak cocok dengan apa pun', () => {
     assert.equal(keywordMatch('Stok gudang sering tidak cocok').length, 0)
+  })
+})
+
+describe('ide', () => {
+  it('menolak cerita pendek, dan mati tanpa INBOX_FILE', async () => {
+    delete process.env.INBOX_FILE
+    assert.equal((await idea({ text: 'abc' })).status, 400)
+    assert.equal((await idea({ text: 'Stok gudang sering tidak cocok', ms: 5000 })).status, 503)
+  })
+
+  it('menyimpan satu baris per ide', async () => {
+    let dir = await mkdtemp(`${tmpdir()}/ide-`)
+    process.env.INBOX_FILE = `${dir}/ide/ideas.jsonl`
+    try {
+      let res = await idea({ text: 'Stok gudang sering tidak cocok', name: 'Bu Rina', contact: '0812 3456 7890', ms: 5000 })
+      assert.equal(res.status, 200)
+      let saved = JSON.parse((await readFile(process.env.INBOX_FILE, 'utf8')).trim())
+      assert.equal(saved.text, 'Stok gudang sering tidak cocok')
+      assert.equal(saved.kind, 'ide')
+      assert.equal(saved.contact, '6281234567890')
+      assert.equal(saved.name, 'Bu Rina')
+    } finally {
+      delete process.env.INBOX_FILE
+      await rm(dir, { recursive: true })
+    }
+  })
+})
+
+describe('pesan', () => {
+  it('wajib nomor WA, lalu tersimpan sebagai pesan', async () => {
+    let dir = await mkdtemp(`${tmpdir()}/pesan-`)
+    process.env.INBOX_FILE = `${dir}/inbox.jsonl`
+    try {
+      assert.equal((await message({ text: 'Halo, berapa harga paket BunyiBos?', ms: 5000 })).status, 400)
+      assert.equal((await message({ text: 'Halo, berapa harga paket BunyiBos?', name: 'Pak Ali', contact: '0812 1111 2222', ms: 5000 })).status, 200)
+      let saved = JSON.parse((await readFile(process.env.INBOX_FILE, 'utf8')).trim())
+      assert.equal(saved.kind, 'pesan')
+      assert.equal(saved.contact, '6281211112222')
+      assert.match(saved.id, /^[0-9a-f-]{36}$/)
+    } finally {
+      delete process.env.INBOX_FILE
+      await rm(dir, { recursive: true })
+    }
   })
 })

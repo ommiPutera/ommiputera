@@ -23,7 +23,7 @@ const BLOBS: Record<string, string> = {
 }
 
 function read(board: string) {
-  let html = readFileSync(join(ROOT, 'docs/mockup', `${board}.dc.html`), 'utf8')
+  let html = readFileSync(join(ROOT, '../../docs/mockup', `${board}.dc.html`), 'utf8')
   let style = html.match(/<style>([\s\S]*?)<\/style>/)?.[1]
   let body = html.match(/<\/helmet>\s*([\s\S]*?)\s*<\/x-dc>/)?.[1]
   if (!style || !body) throw new Error(`${board}: <style> atau isi papan tidak ditemukan`)
@@ -83,13 +83,11 @@ function build(board: string, hp: boolean) {
 }
 
 let pages = {
-  LANDING_DESK: build('ArahStudio', false),
-  LANDING_HP: build('ArahStudioHP', true),
   ABOUT_DESK: build('Tentang', false),
   ABOUT_HP: build('TentangHP', true),
 }
 let styles = new Set(Object.values(pages).map((p) => p.style.trim()))
-if (styles.size !== 1) throw new Error('Gaya papan berbeda-beda; samakan <style> di keempat papan dulu')
+if (styles.size !== 1) throw new Error('Gaya papan berbeda-beda; samakan <style> di semua papan dulu')
 
 // shortcut: desktop and phone boards ship as two copies switched by width; merge into one responsive markup if the boards converge.
 let css = `/* Dibuat dari docs/mockup/*.dc.html oleh scripts/halaman.ts; jangan diubah langsung. */

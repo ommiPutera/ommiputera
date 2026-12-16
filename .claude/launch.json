@@ -1,6 +1,27 @@
 {
   "version": "0.0.1",
   "configurations": [
-    { "name": "ommiputera", "runtimeExecutable": "npm", "runtimeArgs": ["run", "dev"], "port": 44300 }
+    {
+      "name": "ommiputera",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "apps/site"
+      ],
+      "port": 44300
+    },
+    {
+      "name": "core",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": [
+        "run",
+        "dev",
+        "-w",
+        "apps/core"
+      ],
+      "port": 44400
+    }
   ]
 }
