@@ -244,7 +244,11 @@ function heroChat(signal: AbortSignal) {
     log.replaceChildren(...lines.flatMap((l) => l.from === 'ommi'
       ? [bubble('ommi', l.text), meta('ommi-meta', `${t('Pak Ommi', 'Ommi')} · ${new Date(l.at).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`)]
       : [bubble('me', l.text)]))
-    if (lines.at(-1)?.from === 'tamu') log.append(meta('me-meta', t('Terkirim ✓ · balasan saya muncul di sini', 'Sent ✓ · my reply will show up here')))
+    // Honest when Ommi is away (presence dot off): the message is kept, no reply time is promised.
+    let away = !document.querySelector('.chat-top.on')
+    if (lines.at(-1)?.from === 'tamu') log.append(meta('me-meta', away
+      ? t('Terkirim ✓ · Pak Ommi sedang offline; pesan tersimpan, balasannya muncul di sini', 'Sent ✓ · Ommi is offline; your message is kept and his reply will show up here')
+      : t('Terkirim ✓ · balasan saya muncul di sini', 'Sent ✓ · my reply will show up here')))
     let pane = log.parentElement!
     pane.scrollTop = pane.scrollHeight
   }

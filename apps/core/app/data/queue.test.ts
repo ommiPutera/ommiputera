@@ -43,4 +43,13 @@ describe('antrean Menunggu', () => {
     assert.equal(queue([], { ...base, vpsUntil: until }, new Date('2027-01-12T09:00:00+07:00'))[0].tone, 'bad')
     assert.deepEqual(queue([], { ...base, vpsUntil: until }, new Date('2026-12-01T09:00:00+07:00')), [])
   })
+
+  it('harga perkenalan diingatkan 3 minggu sebelum 28 Feb 2027, merah 7 hari terakhir, hilang 2 minggu sesudahnya', () => {
+    let at = (d: string) => queue([], base, new Date(`${d}T09:00:00+07:00`)).filter((i) => i.title.startsWith('Harga perkenalan'))
+    assert.deepEqual(at('2027-02-01'), [])
+    assert.equal(at('2027-02-10')[0].tone, 'wait')
+    assert.equal(at('2027-02-25')[0].tone, 'bad')
+    assert.match(at('2027-03-05')[0].detail, /^Sudah lewat/)
+    assert.deepEqual(at('2027-03-20'), [])
+  })
 })

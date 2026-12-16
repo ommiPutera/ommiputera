@@ -7,6 +7,7 @@ import type { ServerInfo } from './server.ts'
 export type Item = { tone: 'bad' | 'wait'; title: string; detail: string; href?: string; action?: string }
 
 const DAY = 86_400_000
+const PRICE_UNTIL = new Date('2027-03-01T00:00:00+07:00') // first day of normal prices
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const date = (d: Date) => d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -42,6 +43,12 @@ export function queue(statuses: Status[], s: ServerInfo, now: Date, credit?: Cre
     if (days <= 30) {
       items.push({ tone: days <= 7 ? 'bad' : 'wait', title: `Sewa VPS habis ${date(s.vpsUntil)}`, detail: days > 0 ? `${days} hari lagi · cek saldo SumoPod` : 'Sudah lewat', href: 'https://sumopod.com/dashboard/vps', action: 'Buka' })
     }
+  }
+  // Launch prices on ommiputera.com and in both apps end 28 Feb 2027; the copy says "perkenalan" until someone changes it.
+  // Shown from 3 weeks before until 2 weeks after, so the struck-through prices never outlive the deadline unnoticed.
+  let left = Math.ceil((PRICE_UNTIL.getTime() - now.getTime()) / DAY)
+  if (left <= 21 && left > -14) {
+    items.push({ tone: left <= 7 ? 'bad' : 'wait', title: 'Harga perkenalan berakhir 28 Feb 2027', detail: left > 0 ? `${left} hari lagi · ganti harga di situs, BunyiBos, dan YangBiasa` : 'Sudah lewat · hapus kata perkenalan dan harga coret' })
   }
   return items.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'bad' ? -1 : 1))
 }
