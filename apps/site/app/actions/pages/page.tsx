@@ -33,6 +33,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .col:nth-child(even) .track{animation-direction:reverse}
 .track img{display:block;width:100%;border-radius:20px;border:1px solid rgb(255 255 255/.08);box-sizing:border-box}
 @keyframes wall-up{to{transform:translateY(-50%)}}
+.wall.still .track{animation-play-state:paused}
 /* Kolom kiri: isi selebar 440px di tengah area 65%. */
 .hero-copy{position:relative;box-sizing:border-box;width:var(--left);min-height:100vh;min-height:100svh;display:flex;flex-direction:column;justify-content:center;padding:64px max(24px,calc((var(--left) - var(--col))/2))}
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}

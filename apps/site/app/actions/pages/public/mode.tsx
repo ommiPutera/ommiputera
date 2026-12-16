@@ -38,6 +38,7 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         storyChat(handle.signal)
         heroChat(handle.signal)
         openChat(handle.signal)
+        pauseWall(handle.signal)
         for (let d of document.querySelectorAll('dialog'))
           d.addEventListener('click', e => e.target === d && d.close(), { signal: handle.signal })
       })}
@@ -244,4 +245,13 @@ function openChat(signal: AbortSignal) {
     if (text.value) text.dispatchEvent(new Event('input'))
     box.classList.remove('ping'); void box.offsetWidth; box.classList.add('ping')
   }, { signal })
+}
+
+// The screenshot wall animates forever; stop it while it is scrolled out of view so phones do not spend battery on it.
+function pauseWall(signal: AbortSignal) {
+  let wall = document.querySelector<HTMLElement>('.wall')
+  if (!wall || !('IntersectionObserver' in window)) return
+  let watch = new IntersectionObserver(([e]) => wall.classList.toggle('still', !e.isIntersecting))
+  watch.observe(wall)
+  signal.addEventListener('abort', () => watch.disconnect())
 }
