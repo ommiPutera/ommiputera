@@ -31,8 +31,18 @@ jobs:
         env:
           DEPLOY_SSH_KEY: ${{ secrets.DEPLOY_SSH_KEY }}
           VPS_KNOWN_HOSTS: ${{ secrets.VPS_KNOWN_HOSTS }}
+          CF_ACCESS_CLIENT_ID: ${{ secrets.CF_ACCESS_CLIENT_ID }}
+          CF_ACCESS_CLIENT_SECRET: ${{ secrets.CF_ACCESS_CLIENT_SECRET }}
         run: |
           install -m 700 -d ~/.ssh
           printf '%s\n' "$DEPLOY_SSH_KEY" > ~/.ssh/deploy && chmod 600 ~/.ssh/deploy
           printf '%s\n' "$VPS_KNOWN_HOSTS" > ~/.ssh/known_hosts
-          git archive HEAD | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes ubuntu@43.173.11.170
+          # Port 22 is closed to the internet: SSH goes through the Cloudflare Tunnel at ssh.ommiputera.com,
+          # admitted by an Access service token. Without that token (before setup) it falls back to the direct address.
+          via=()
+          if [ -n "$CF_ACCESS_CLIENT_ID" ]; then
+            sudo curl -fsSL -o /usr/local/bin/cloudflared https://github.com/cloudflare/cloudflared/releases/latest/download/cloudflared-linux-amd64
+            sudo chmod +x /usr/local/bin/cloudflared
+            via=(-o "ProxyCommand=cloudflared access ssh --hostname ssh.ommiputera.com --id $CF_ACCESS_CLIENT_ID --secret $CF_ACCESS_CLIENT_SECRET" -o HostKeyAlias=43.173.11.170)
+          fi
+          git archive HEAD | ssh -i ~/.ssh/deploy -o IdentitiesOnly=yes -o BatchMode=yes "${via[@]}" ubuntu@43.173.11.170
