@@ -81,6 +81,19 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .compose:focus-visible,.hero-more:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .send{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#000}
 .hero-more{align-self:flex-start;margin:20px 0 0 20px;padding:0 0 2px;border:0;border-bottom:1px solid var(--border);background:none;color:var(--fg);font:inherit;font-weight:500;cursor:pointer}
+.jump{position:fixed;z-index:15;top:20px;right:calc(var(--wall) + 20px)}
+.jump summary{display:grid;place-items:center;width:44px;height:44px;box-sizing:border-box;border:1px solid var(--border);border-radius:50%;background:var(--card);color:var(--fg);list-style:none;cursor:pointer}
+.jump summary::-webkit-details-marker{display:none}
+.jump summary:hover{border-color:var(--primary-ink)}
+.jump svg path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
+.jump .i-close,.jump[open] .i-open{display:none}
+.jump[open] .i-close{display:inline}
+.jump nav{position:absolute;top:52px;right:0;display:grid;min-width:220px;padding:6px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 18px 40px -18px rgb(0 0 0/.35);animation:jump-in .16s ease-out}
+.jump nav a{padding:11px 14px;border-radius:14px;color:var(--fg);font-weight:500;text-decoration:none}
+.jump nav a:hover,.jump nav a:focus-visible{background:var(--card)}
+@keyframes jump-in{from{opacity:0;transform:translateY(-4px)}}
+@media (prefers-reduced-motion:reduce){.jump nav{animation-duration:.32s}}
+#chat,main section[id],#kontak{scroll-margin-top:84px}
 .skip{position:absolute;left:12px;top:-60px;z-index:20;padding:10px 16px;border-radius:99px;background:var(--fg);color:var(--bg);font-weight:600;text-decoration:none}
 .skip:focus{top:12px}
 .hero-more:hover{border-color:var(--primary-ink)}
@@ -388,6 +401,7 @@ span.scribble::after{content:none}
 .scribble:focus-visible,.foot-card :is(a,button):focus-visible,.sheet button:focus-visible{outline:3px solid var(--fg);outline-offset:4px;border-radius:8px}
 /* HP: panel pindah ke bawah, penuh lebar. */
 @media (max-width:800px){
+.jump{top:20px;right:20px}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
 .sheet::backdrop{background:rgb(0 0 0 / .45)}
 .hero{display:flex;flex-direction:column}
@@ -622,6 +636,18 @@ export function LandingPage() {
       <main class="hero">
         <a class="skip" href="#perkenalan">Lewati ke isi</a>
         <Wall />
+        <details class="jump" id="jump">
+          <summary aria-label="Menu bagian halaman"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16" /><path class="i-close" d="M6 6l12 12M18 6L6 18" /></svg></summary>
+          <nav aria-label="Bagian halaman">
+            <a href="#chat">Kirim pesan</a>
+            <a href="#perkenalan">Perkenalan</a>
+            <a href="#karya">Dua aplikasi</a>
+            <a href="#janji">Janji saya</a>
+            <a href="#tanya">Tanya jawab</a>
+            <a href="#cerita">Ceritakan masalah</a>
+            <a href="#kontak">Kontak</a>
+          </nav>
+        </details>
         <fieldset class="mode">
           <legend>Tampilan</legend>
           <label><input type="radio" name="mode" id="mode-light" value="light" checked />Terang</label>
@@ -715,7 +741,7 @@ export function LandingPage() {
             <figcaption>Pakai keduanya? Harga ini berlaku dengan kode dari BunyiBos.</figcaption>
           </figure>
         </section>
-        <section class="block" aria-labelledby="janji-t">
+        <section class="block" id="janji" aria-labelledby="janji-t">
           <h2 id="janji-t">Yang sama di <span class="ring ring-pink">setiap</span> karya.</h2>
           <p>Harganya murah karena saya <span class="scribble">bekerja sendiri</span>, dibantu AI. Tidak ada kantor, tim sales, atau iklan besar yang ikut Anda bayar.</p>
           <ol class="promises">
@@ -733,7 +759,7 @@ export function LandingPage() {
             <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />Tetap saya sendiri</span><ul><li>Keputusan desain</li><li>Keamanan data Anda</li><li>Membalas pesan Anda</li></ul></div>
           </figure>
         </section>
-        <section class="block faq" aria-labelledby="faq-t">
+        <section class="block faq" id="tanya" aria-labelledby="faq-t">
           <h2 id="faq-t">Yang sering ditanyakan.</h2>
           <p>Belum terjawab? <a class="scribble" href="#chat" data-chat="">Tanya saya langsung.</a></p>
           {FAQ.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
@@ -790,7 +816,7 @@ export function LandingPage() {
             </div>
           </dialog>
         </section>
-        <footer class="site-foot">
+        <footer class="site-foot" id="kontak">
           <div class="foot-card">
             <div class="chatbox-head foot-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><div><b>Ommi Putera</b><span>Ikut membuat Indonesia sedikit lebih baik lewat aplikasi yang dikerjakan dengan sungguh-sungguh.</span></div></div>
             <div class="foot-links">

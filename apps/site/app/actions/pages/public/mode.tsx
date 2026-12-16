@@ -39,6 +39,7 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         heroChat(handle.signal)
         openChat(handle.signal)
         pauseWall(handle.signal)
+        jumpMenu(handle.signal)
         // A click outside the sheet closes it. On desktop the page beside the sheet stays visible, so the click
         // also reaches what was under the pointer: another "Baca selengkapnya" opens its sheet in one click.
         let beside = matchMedia('(min-width: 801px)')
@@ -264,4 +265,16 @@ function pauseWall(signal: AbortSignal) {
   let watch = new IntersectionObserver(([e]) => wall.classList.toggle('still', !e.isIntersecting))
   watch.observe(wall)
   signal.addEventListener('abort', () => watch.disconnect())
+}
+
+// The section menu is a <details>: close it after a jump, on Escape, and on a click anywhere else.
+function jumpMenu(signal: AbortSignal) {
+  let menu = document.getElementById('jump') as HTMLDetailsElement | null
+  if (!menu) return
+  let close = () => { menu.open = false }
+  menu.querySelector('nav')!.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) close() }, { signal })
+  document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) close() }, { signal })
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && menu.open) { close(); menu.querySelector('summary')!.focus() }
+  }, { signal })
 }
