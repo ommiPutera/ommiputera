@@ -6,11 +6,21 @@ import { addPasskey, canRecord as canKeep, newChallenge, newSession, passkeys, S
 import { addTopup, canRecord, credit, MAX_TOPUP, parseEmails, topups } from '../data/email-credit.ts'
 import { addReply, conversation, inbox, inboxConfigured, markDone, replies, THREAD } from '../data/inbox.ts'
 import { check, products, type Status } from '../data/products.ts'
-import { queue } from '../data/queue.ts'
-import { server } from '../data/server.ts'
+import { forget, snapshot } from '../data/snapshot.ts'
+import { activeSince, server } from '../data/server.ts'
+import { VERSION } from '../version.ts'
+import { BUILD } from '../data/build.ts'
+import { readLogs } from '../data/logs.ts'
+import { periodOf } from '../data/trend.ts'
+import { LogsPage } from './products/logs.tsx'
+import { backTo, nextPrefs, prefsCookie, prefsOf } from '../data/prefs.ts'
+import { slug } from '../data/queue.ts'
+import { AppPage } from './products/detail.tsx'
+import type { AppRow } from './products/page.tsx'
+import { notFoundPage } from '../middleware/errors.ts'
 import { localBypass } from '../middleware/access.ts'
 import { routes } from '../routes.ts'
-import { Document, type Page } from '../ui/document.tsx'
+import { Document, type Crumb, type Page } from '../ui/document.tsx'
 import type { AppContext } from '../router.ts'
 import { DashboardPage } from './dashboard/page.tsx'
 import { LoginPage } from './login/page.tsx'
@@ -53,35 +63,66 @@ const passkeysPage = async (context: AppContext, error?: string) => {
 
 const emailOf = (statuses: Status[]) => statuses.find((s) => s.name === 'YangBiasa')?.stats?.email
 
-// Every page shows the product list in the sidebar and a red dot on the rail, so every page checks the products.
-async function page(context: AppContext, page: Page, title: string, body: (statuses: Status[]) => Promise<RemixNode> | RemixNode, status = 200) {
-  let statuses = await Promise.all(products().map(check))
+// Every page shows the product list in the sidebar, red dots and the right-rail panels: all from one snapshot a minute old
+// at most (?fresh=1, the "Muat ulang" button, reads again). The top bar shows when it was taken.
+async function page(context: AppContext, page: Page, title: string, body: (statuses: Status[]) => Promise<RemixNode> | RemixNode, status = 200, crumbs: Crumb[] = []) {
+  let snap = await snapshot({ fresh: context.url.searchParams.has('fresh') })
+  let statuses = snap.statuses
   let alert: Page | undefined = statuses.some((s) => s.health === 'down') ? 'products' : undefined
   return context.render(
-    <Document title={title} page={page} now={new Date()} local={localBypass(context.request)} statuses={statuses} alert={alert}>
+    <Document title={title} crumbs={crumbs} page={page} now={snap.at} local={localBypass(context.request)} statuses={statuses} alert={alert} items={snap.items} messages={snap.inbox.filter((e) => !e.done)} prefs={prefsOf(context.request)} path={context.url.pathname} passkeys={(await passkeys()).length}>
       {await body(statuses)}
     </Document>,
     { status },
   )
 }
 
+// The Apps table: each product's check plus where it runs, and core itself (always live when it answers).
+async function appRows(statuses: Status[]): Promise<AppRow[]> {
+  let list = products()
+  let since = await activeSince([...list.map((p) => p.unit), 'core'])
+  return [
+    ...list.map((p, i) => ({ name: p.name, domain: p.domain, unit: p.unit, health: statuses[i].health, version: statuses[i].stats?.version, url: p.url, repo: p.repo, since: since[p.unit], status: statuses[i], build: p.unit === 'situs' ? BUILD : undefined })),
+    { name: 'core', domain: 'core.ommiputera.com', unit: 'core', health: 'ok' as const, version: VERSION, url: process.env.CORE_ORIGIN || 'https://core.ommiputera.com', repo: 'ommiputera · main · apps/core', since: since.core, build: BUILD },
+  ]
+}
+
 const productsPage = (context: AppContext, form: { error?: string; value?: string } = {}) =>
   page(
     context,
     'products',
-    'Produk',
-    async (statuses) => <ProductsPage statuses={statuses} credit={credit(await topups(), emailOf(statuses))} canRecord={canRecord()} {...form} />,
+    'Apps',
+    async (statuses) => (
+      <ProductsPage statuses={statuses} rows={await appRows(statuses)} now={new Date()} credit={credit(await topups(), emailOf(statuses))} canRecord={canRecord()} {...form} />
+    ),
     form.error ? 400 : 200,
   )
 
 export default createController(routes, {
   actions: {
     home: (context) =>
-      page(context, 'home', 'Dashboard', async (statuses) => {
-        let [info, list, entries] = await Promise.all([server(), topups(), inbox()])
-        return <DashboardPage statuses={statuses} items={queue(statuses, info, new Date(), credit(list, emailOf(statuses)), process.env, entries)} server={info} />
+      page(context, 'home', 'Dashboard', async () => {
+        let snap = await snapshot()
+        return <DashboardPage statuses={snap.statuses} items={snap.items} server={snap.server} period={periodOf(context.url.searchParams.get('p'))} />
       }),
     products: (context) => productsPage(context),
+    async app(context) {
+      let name = context.params.app
+      let row = (await appRows((await snapshot()).statuses)).find((r) => slug(r.name) === name)
+      if (!row) return notFoundPage()
+      return page(context, 'products', row.domain, () => <AppPage row={row} now={new Date()} />, 200, [{ label: 'Apps', href: routes.products.href() }])
+    },
+    async appLogs(context) {
+      let name = context.params.app
+      let row = (await appRows((await snapshot()).statuses)).find((r) => slug(r.name) === name)
+      if (!row) return notFoundPage()
+      let onlyBad = context.url.searchParams.get('q') === 'err'
+      let logs = await readLogs(row.unit, onlyBad)
+      return page(context, 'products', `Log · ${row.domain}`, () => <LogsPage row={row} logs={logs} onlyBad={onlyBad} />, 200, [
+        { label: 'Apps', href: routes.products.href() },
+        { label: row.domain, href: routes.app.href({ app: name }) },
+      ])
+    },
     async emailTopup(context) {
       let raw = context.get(FormData).get('emails')
       let emails = parseEmails(raw)
@@ -91,6 +132,7 @@ export default createController(routes, {
       let email = emailOf(await Promise.all(products().filter((p) => p.name === 'YangBiasa').map(check)))
       if (!email) return productsPage(context, { error: 'Angka YangBiasa tidak terbaca, jadi top up belum dicatat. Coba lagi.', value: String(emails) })
       await addTopup(emails, email.sent)
+      forget()
       return redirect(`${routes.products.href()}#email-credit`, 303)
     },
     server: (context) => page(context, 'server', 'Server', async () => <ServerPage server={await server()} />),
@@ -110,6 +152,11 @@ export default createController(routes, {
     codeCheck: (context) => (checkCode(field(context, 'kode')) ? signedIn() : loginPage(context, undefined, 'Kode salah atau sudah tidak berlaku.')),
     passkeys: (context) => passkeysPage(context),
     // Ends the session in this browser only; other devices stay in until their cookie expires.
+    settings(context) {
+      let form = context.get(FormData)
+      let prefs = nextPrefs(prefsOf(context.request), { theme: form.get('theme'), size: form.get('size') })
+      return new Response(null, { status: 303, headers: { Location: `${backTo(form.get('back'))}#settings`, 'Set-Cookie': prefsCookie(prefs) } })
+    },
     logout: () => new Response(null, { status: 303, headers: { Location: routes.login.href(), 'Set-Cookie': 'core_sesi=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' } }),
     async passkeyAdd(context) {
       if (!canKeep()) return passkeysPage(context, 'CORE_DATA_DIR belum diisi.')
@@ -131,7 +178,7 @@ export default createController(routes, {
     async inboxDone(context) {
       let id = String(context.get(FormData).get('id') ?? '')
       // Only ids that are really in the inbox are recorded, so the done file cannot be filled with junk.
-      if (canRecord() && (await inbox()).some((e) => e.id === id && !e.done)) await markDone(id)
+      if (canRecord() && (await inbox()).some((e) => e.id === id && !e.done)) await markDone(id), forget()
       return redirect(routes.inbox.href(), 303)
     },
     // A reply on the site: shown to the visitor in the chat box, and the thread counts as handled.
@@ -143,6 +190,7 @@ export default createController(routes, {
         // The reply answers the whole conversation, including messages sent with the same number from another phone.
         let keys = new Set(open.map(talkKey))
         for (let e of all) if (!e.done && keys.has(talkKey(e))) await markDone(e.id)
+        forget()
       }
       return redirect(routes.inbox.href(), 303)
     },

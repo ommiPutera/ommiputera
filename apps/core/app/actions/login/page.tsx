@@ -1,12 +1,10 @@
-import { readFileSync } from 'node:fs'
-
 import type { Handle } from 'remix/component'
 
 import { routes } from '../../routes.ts'
 import { staticUrl } from '../../static-url.ts'
+import { VERSION } from '../../version.ts'
 
-// Version from apps/core/package.json, read once at start (the server has no .git). Bump it with each change, as in MMG.
-export const VERSION: string = JSON.parse(readFileSync(new URL('../../../package.json', import.meta.url), 'utf8')).version
+export { VERSION }
 
 // Ommi's own reminder, paraphrased: ask big, because asking small out of fear makes Allah small.
 const LINE = 'Saya tidak minta yang kecil, saya minta yang besar. Karena kalau saya minta yang kecil, saya takut mengerdilkan Allah Yang Maha Besar.'

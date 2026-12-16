@@ -8,6 +8,7 @@ import { after, before, describe, it } from 'remix/test'
 
 import { router } from '../router.ts'
 import { resetOtp, useSender } from '../data/otp.ts'
+import { forget } from '../data/snapshot.ts'
 import { authenticator } from '../test/authenticator.ts'
 import { AUD, claims, EMAIL, jwk, jwt } from '../test/jwt.ts'
 
@@ -18,8 +19,9 @@ const YANGBIASA = { version: '0.2.23', signups: 10, new7: 4, paying: 1, cohort: 
 // One local server stands in for Cloudflare Access (/cdn-cgi/access/certs) and the three products.
 let server: Server
 let team = ''
+// Each request reads afresh: the tests change env and files between requests, faster than the 60 s snapshot.
 const open = (path: string, token?: string) =>
-  router.fetch(new Request(`http://localhost${path}`, { headers: token ? { 'Cf-Access-Jwt-Assertion': token } : {} }))
+  forget() ?? router.fetch(new Request(`http://localhost${path}`, { headers: token ? { 'Cf-Access-Jwt-Assertion': token } : {} }))
 
 describe('core', () => {
   before(async () => {
@@ -93,11 +95,18 @@ describe('core', () => {
     assert.match(res.headers.get('Content-Security-Policy') ?? '', /connect-src 'self'/)
     let html = await res.text()
     // only the failing part is red
-    assert.match(html, /<p><span class="bad">ommiputera.com mati.<\/span> 3\u00a0pembayar dari 22\u00a0pendaftar. \d+\u00a0hal menunggu Anda.<\/p>/)
+    assert.match(html, /<h1>Dashboard<\/h1>.*?<p class="summary">Saat ini: <span class="bad">ommiputera.com mati<\/span>, <b>3<\/b>\spembayar dari <b>22<\/b>\spendaftar, <b>\d+<\/b>\shal menunggu Anda.<\/p>/)
     assert.match(html, /<b title="ommiputera.com mati" class="bad">/)
     assert.match(html, /1 kedai minta cara bayar/)
     assert.match(html, /<a href="\/" aria-current="page">/)
-    assert.doesNotMatch(html.replace(/<script src="\/presence\.js[^>]*><\/script>/, ""), /<script|<form/) // only the online heartbeat
+    assert.doesNotMatch(html.replace(/<script src="\/presence\.js[^>]*><\/script>/, ""), /<script|<form method="post" action="(?!\/(logout|settings)")/) // only the online heartbeat
+  })
+
+  it('Detail app: breadcrumb ke Apps, nama, status; app tak dikenal 404', async () => {
+    let html = await (await open('/products/yangbiasa', jwt(claims(team)))).text()
+    assert.match(html, /<a href="\/products">Apps<\/a>/)
+    assert.match(html, /<h1>yangmana\.id/)
+    assert.equal((await open('/products/tidak-ada', jwt(claims(team)))).status, 404)
   })
 
   it('Produk: angka tiap produk, konversi, dan paket YangBiasa', async () => {
@@ -168,7 +177,7 @@ describe('core', () => {
     let html = await res.text()
     assert.match(html, /Server Jakarta/)
     assert.match(html, /Isi CORE_UNITS di .env./)
-    assert.doesNotMatch(html, /<form|<button/)
+    assert.doesNotMatch(html, /<form method="post" action="(?!\/(logout|settings)")/) // only the account menu (Keluar, Pengaturan) posts
   })
 
   it('token produk ditolak atau alamat kosong: angka tidak terbaca, produk lain tetap jalan', async () => {
@@ -177,8 +186,8 @@ describe('core', () => {
     delete process.env.OMMIPUTERA_URL
     try {
       let html = await (await open('/', jwt(claims(team)))).text()
-      assert.match(html, /<p><span>2 produk sehat, 1 belum disambungkan.<\/span> 2\u00a0pembayar dari 12\u00a0pendaftar./)
-      assert.match(html, /Angka YangBiasa tidak terbaca/)
+      assert.match(html, /<span><b>2<\/b> produk sehat, <b>1<\/b> belum disambungkan<\/span>, <b>2<\/b>\spembayar dari <b>12<\/b>\spendaftar \(<b>1<\/b>\sdari <b>2<\/b>\sproduk terbaca\)/)
+      assert.match(html, /Angka yangmana\.id tidak terbaca/)
       html = await (await open('/products', jwt(claims(team)))).text()
       assert.match(html, /Angka tidak terbaca: token ditolak/)
       assert.match(html, /Alamatnya belum diisi/)

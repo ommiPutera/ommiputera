@@ -1,7 +1,7 @@
 // The "Menunggu" queue: everything that needs Ommi, most urgent first. Built only from what core already read.
 import { LOW, type Credit } from './email-credit.ts'
 import type { Entry } from './inbox.ts'
-import type { Status } from './products.ts'
+import { domain, type Status } from './products.ts'
 import type { ServerInfo } from './server.ts'
 
 export type Item = { tone: 'bad' | 'wait'; title: string; detail: string; href?: string; action?: string }
@@ -23,12 +23,12 @@ export function queue(statuses: Status[], s: ServerInfo, now: Date, credit?: Cre
     items.push({ tone: credit.remaining <= 0 ? 'bad' : 'wait', title: `Kredit email tinggal ${Math.max(0, credit.remaining)}`, detail: 'Top up di SumoPod, lalu catat di core', href: '/products#email-credit', action: 'Catat' })
   }
   for (let p of statuses) {
-    if (p.health === 'down') items.push({ tone: 'bad', title: `${p.name} mati`, detail: 'Tidak menjawab saat dicek', href: `/products#${slug(p.name)}`, action: 'Lihat' })
-    if (p.problem) items.push({ tone: 'wait', title: `Angka ${p.name} tidak terbaca`, detail: p.problem, href: `/products#${slug(p.name)}`, action: 'Lihat' })
+    if (p.health === 'down') items.push({ tone: 'bad', title: `${domain(p.name)} mati`, detail: 'Tidak menjawab saat dicek', href: `/products/${slug(p.name)}`, action: 'Lihat' })
+    if (p.problem) items.push({ tone: 'wait', title: `Angka ${domain(p.name)} tidak terbaca`, detail: p.problem, href: `/products/${slug(p.name)}`, action: 'Lihat' })
     let unpaid = p.stats?.plans?.['Menunggu bayar'] ?? 0
     if (unpaid > 0) {
       let admin = p.name === 'YangBiasa' ? env.YANGBIASA_ADMIN_URL : undefined
-      items.push({ tone: 'wait', title: `${unpaid} kedai minta cara bayar`, detail: `${p.name} · tandai lunas setelah uang masuk`, href: admin, action: admin ? 'Buka' : undefined })
+      items.push({ tone: 'wait', title: `${unpaid} kedai minta cara bayar`, detail: `${domain(p.name)} · tandai lunas setelah uang masuk`, href: admin ?? `/products/${slug(p.name)}`, action: admin ? 'Buka' : 'Lihat' }) // every row keeps a button
     }
   }
   if (s.diskTotal && s.diskUsed / s.diskTotal >= 0.8) {

@@ -3,6 +3,8 @@ import { get, post, route } from 'remix/routes'
 export const routes = route({
   home: get('/'),
   products: get('/products'),
+  app: get('/products/:app'),
+  appLogs: get('/products/:app/logs'),
   emailTopup: post('/products/email-credit'),
   server: get('/server'),
   login: get('/login'),
@@ -12,6 +14,7 @@ export const routes = route({
   passkeys: get('/passkeys'),
   passkeyAdd: post('/passkeys'),
   logout: post('/logout'),
+  settings: post('/settings'),
   inbox: get('/inbox'),
   inboxDone: post('/inbox/done'),
   inboxReply: post('/inbox/reply'),

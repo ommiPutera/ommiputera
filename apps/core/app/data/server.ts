@@ -31,6 +31,25 @@ function unitStates(names: string[]): Promise<Unit[]> {
   )
 }
 
+// When each unit last became active, from one `systemctl show`; units come back in the order asked, separated by a
+// blank line. A stopped unit, or no systemd (a laptop), gives null.
+export function activeSince(names: string[]): Promise<Record<string, Date | null>> {
+  let none = () => Object.fromEntries(names.map((n) => [n, null]))
+  if (!names.length) return Promise.resolve({})
+  return new Promise((resolve) =>
+    execFile('systemctl', ['show', '--timestamp=unix', '-p', 'ActiveEnterTimestamp,ActiveState', ...names], { timeout: 3000 }, (error, stdout) => {
+      if (error) return resolve(none())
+      resolve(Object.fromEntries(names.map((n, i) => [n, parseSince(String(stdout).split(/\n\s*\n/)[i] ?? '')])))
+    }),
+  )
+}
+
+export function parseSince(block: string): Date | null {
+  if (!/ActiveState=active\b/.test(block)) return null
+  let at = /ActiveEnterTimestamp=@(\d+)/.exec(block)
+  return at ? new Date(Number(at[1]) * 1000) : null
+}
+
 // The backup cron writes its last log line to <CORE_STATUS_DIR>/<name>-backup.txt; the file's time is the run.
 async function backup(dir: string | undefined, name: string): Promise<Backup> {
   if (!dir) return { name, at: null, note: null }
@@ -43,6 +62,13 @@ async function backup(dir: string | undefined, name: string): Promise<Backup> {
   }
 }
 
+// Linux MemAvailable counts reclaimable cache as free; os.freemem() does not (so it shows ~98% on a healthy box).
+export const memAvailable = (meminfo: string) => Number(/^MemAvailable:\s+(\d+) kB/m.exec(meminfo)?.[1] ?? NaN) * 1024
+const available = async () => {
+  let m = memAvailable(await readFile('/proc/meminfo', 'utf8').catch(() => ''))
+  return Number.isFinite(m) ? m : freemem()
+}
+
 export async function server(env = process.env): Promise<ServerInfo> {
   let [units, disk, backups] = await Promise.all([
     unitStates(list(env.CORE_UNITS)),
@@ -53,7 +79,7 @@ export async function server(env = process.env): Promise<ServerInfo> {
   return {
     units,
     load: loadavg()[1] / Math.max(1, cpus().length),
-    memUsed: totalmem() - freemem(),
+    memUsed: totalmem() - (await available()),
     memTotal: totalmem(),
     diskUsed: (disk.blocks - disk.bavail) * disk.bsize,
     diskTotal: disk.blocks * disk.bsize,

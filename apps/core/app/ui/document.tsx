@@ -1,35 +1,53 @@
 import type { Handle, RemixNode } from 'remix/component'
 
 import { slug } from '../data/queue.ts'
-import type { Status } from '../data/products.ts'
+import type { Entry } from '../data/inbox.ts'
+import { domain, type Status } from '../data/products.ts'
+import type { Item } from '../data/queue.ts'
+import { QueueRow } from './queue-row.tsx'
+import { Settings } from './settings.tsx'
+import type { Prefs } from '../data/prefs.ts'
+import { BUILD } from '../data/build.ts'
 import { routes } from '../routes.ts'
 import { staticUrl } from '../static-url.ts'
+import { VERSION } from '../version.ts'
 import { Icon, type IconName } from './icons.tsx'
 
+export type Crumb = { label: string; href: string }
 export type Page = 'home' | 'products' | 'server' | 'passkeys' | 'inbox'
 
-const NAV: { page: Page; label: string; icon: IconName; href: string }[] = [
-  { page: 'home', label: 'Dashboard', icon: 'dashboard', href: routes.home.href() },
-  { page: 'products', label: 'Produk', icon: 'store', href: routes.products.href() },
-  { page: 'server', label: 'Server', icon: 'server', href: routes.server.href() },
-  { page: 'inbox', label: 'Pesan', icon: 'inbox', href: routes.inbox.href() },
+type Link = { page: Page; label: string; icon: IconName; href: string }
+const DASHBOARD: Link = { page: 'home', label: 'Dashboard', icon: 'dashboard', href: routes.home.href() }
+const APPS: Link = { page: 'products', label: 'Apps', icon: 'store', href: routes.products.href() }
+const SERVER: Link = { page: 'server', label: 'Server', icon: 'server', href: routes.server.href() }
+const INBOX: Link = { page: 'inbox', label: 'Pesan', icon: 'inbox', href: routes.inbox.href() }
+const PASSKEY: Link = { page: 'passkeys', label: 'Passkey', icon: 'key', href: routes.passkeys.href() }
+// Phone tabs keep all four main pages.
+const NAV = [DASHBOARD, APPS, SERVER, INBOX]
+// Left rail = workspaces (as in Core-MIA); each one swaps what the sidebar lists.
+const SPACES = [
+  { key: 'main', label: 'Utama', icon: 'dashboard' as IconName, href: routes.home.href(), links: [DASHBOARD, APPS] },
+  { key: 'system', label: 'Sistem', icon: 'gear' as IconName, href: routes.server.href(), links: [SERVER, PASSKEY] },
 ]
+// Right rail = side panels that open beside the page without leaving it (Core-MIA: Giliran, Catatan). Native popover: no JS.
+const count = (n: number) => (n > 99 ? '99+' : String(n))
 
 export const gb = (bytes: number) => (bytes / 1024 ** 3).toLocaleString('id-ID', { maximumFractionDigits: 1 })
 
 export const when = (d: Date) =>
   `${d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} WIB`
 
-// The app shell (rail, top bar, context sidebar, content card), the same layout on every page. Server HTML; only
+// The app shell as in Core-MIA (left rail, sidebar, top bar, content, right rail; tabs at the bottom on a phone), after Tukang Utama's spec, the same layout on every page. Server HTML; only
 // the passkey page loads a script, and every page loads hadir.js (the online heartbeat).
 export function Document(
-  handle: Handle<{ title: string; page: Page; now: Date; local: boolean; statuses: Status[]; alert?: Page; children?: RemixNode }>,
+  handle: Handle<{ title: string; crumbs?: Crumb[]; page: Page; now: Date; local: boolean; statuses: Status[]; alert?: Page; items: Item[]; messages: Entry[]; prefs: Prefs; path: string; passkeys: number; children?: RemixNode }>,
 ) {
   return () => {
-    let { title, page, now, local, statuses, alert, children } = handle.props
+    let { title, crumbs = [], page, now, local, statuses, alert, items, messages, prefs, path, passkeys, children } = handle.props
+    let space = SPACES.find((s) => s.links.some((l) => l.page === page)) ?? SPACES[0] // Pesan (right rail) keeps Utama
     let initial = (process.env.CORE_EMAIL ?? 'O').charAt(0).toUpperCase()
     return (
-      <html lang="id">
+      <html lang="id" data-theme={prefs.theme} data-size={prefs.size}>
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
@@ -40,40 +58,110 @@ export function Document(
         </head>
         <body>
           <div class="app">
-            <header class="top">
-              <a class="brand" href={routes.home.href()}>
-                <span class="mark">c</span>core
-              </a>
-              <time dateTime={now.toISOString()}>Dicek {when(now)}</time>
-              <a class="avatar" href={routes.passkeys.href()} title="Passkey" aria-label="Passkey">{initial}</a>
-            </header>
-            <nav class="rail" aria-label="Aplikasi">
-              <a class="mark rail-mark" href={routes.home.href()} aria-label="core">c</a>
-              {NAV.map((n) => (
-                <a key={n.page} href={n.href} aria-current={n.page === page ? 'page' : undefined}>
-                  <span class="pill">
-                    <Icon name={n.icon} />
-                    {alert === n.page && <span class="alert-dot" aria-label="ada masalah" />}
+            <nav class="rail" aria-label="Ruang kerja">
+              {SPACES.map((s) => (
+                <a key={s.key} class="rail-item" href={s.href} aria-current={s === space ? 'page' : undefined}>
+                  <span class="rail-icon">
+                    <Icon name={s.icon} />
+                    {s.links.some((l) => l.page === alert) && <span class="alert-dot" aria-label="ada masalah" />}
                   </span>
-                  {n.label}
+                  {s.label}
                 </a>
               ))}
+              <p class="rail-ver">v{VERSION}</p>
             </nav>
-            <aside class="side" aria-label="Produk">
-              <p class="side-head">Produk</p>
-              {statuses.map((s) => (
-                <a key={s.name} href={`${routes.products.href()}#${slug(s.name)}`}>
-                  <span class={`dot ${s.health}`} aria-hidden="true" />
-                  {s.name}
-                  {s.health === 'down' && <span class="side-bad">mati</span>}
+            <nav class="side" aria-label="Menu">
+              {space.links.map((n) => (
+                <a key={n.page} class="nav" href={n.href} aria-current={n.page === page ? 'page' : undefined}>
+                  <Icon name={n.icon} />
+                  {n.label}
+                  {alert === n.page && <span class="alert-dot" aria-label="ada masalah" />}
                 </a>
               ))}
+              {space.key === 'main' && (
+                <>
+                  <p class="side-head">Apps</p>
+                  {statuses.map((s) => (
+                    <a key={s.name} class="nav" href={routes.app.href({ app: slug(s.name) })}>
+                      <span class={`dot ${s.health}`} aria-hidden="true" />
+                      {domain(s.name)}
+                    </a>
+                  ))}
+                </>
+              )}
+            </nav>
+            <aside class="rail rail-right" aria-label="Panel samping">
+              <button type="button" class="rail-item" popovertarget="panel-queue">
+                <span class="rail-icon">
+                  <Icon name="list" />
+                  {items.length > 0 && <span class="count">{count(items.length)}</span>}
+                </span>
+                Antrean
+              </button>
+              <button type="button" class="rail-item" popovertarget="panel-inbox">
+                <span class="rail-icon">
+                  <Icon name="inbox" />
+                  {messages.length > 0 && <span class="count">{count(messages.length)}</span>}
+                </span>
+                Pesan
+              </button>
             </aside>
+            <section id="panel-queue" class="side-panel" popover="auto" aria-label="Antrean">
+              <h2>Antrean <span>{items.length} menunggu</span></h2>
+              {items.length === 0 && <p class="empty">Tidak ada yang menunggu.</p>}
+              {items.map((item, i) => <QueueRow key={i} item={item} />)}
+            </section>
+            <section id="panel-inbox" class="side-panel" popover="auto" aria-label="Pesan">
+              <h2>Pesan <span>{messages.length} belum selesai</span></h2>
+              {messages.length === 0 && <p class="empty">Semua sudah ditangani.</p>}
+              {messages.slice(0, 20).map((e) => (
+                <a key={e.id} class="row go" href={routes.inbox.href()}>
+                  <span class="what">
+                    <b>{e.name ?? 'Tanpa nama'}</b>
+                    <small>{e.text.length > 90 ? `${e.text.slice(0, 90)}…` : e.text}</small>
+                  </span>
+                  <time dateTime={e.at.toISOString()}>{when(e.at)}</time>
+                </a>
+              ))}
+              <a class="btn-2 sm panel-more" href={routes.inbox.href()}>Buka semua pesan</a>
+            </section>
+            <header class="top">
+              <nav class="crumb" aria-label="Lokasi">
+                {crumbs.map((c) => (
+                  <><a href={c.href}>{c.label}</a><span aria-hidden="true">/</span></>
+                ))}
+                <span aria-current="page">{title}</span>
+              </nav>
+              <time dateTime={now.toISOString()}>dicek {when(now)}</time>
+              <button type="button" class="avatar" popovertarget="account-menu" aria-label="Akun">{initial}</button>
+              <div id="account-menu" class="menu" popover="auto">
+                <button type="button" class="menu-item" popovertarget="settings">
+                  <Icon name="gear" />
+                  Pengaturan
+                </button>
+                <form method="post" action={routes.logout.href()}>
+                  <button type="submit" class="menu-item">
+                    <Icon name="logout" />
+                    Keluar
+                  </button>
+                </form>
+              </div>
+            </header>
             <main class="main">
               {local && <p class="local">Mode lokal: tanpa Cloudflare Access.</p>}
               {children}
             </main>
+            <nav class="tabs" aria-label="Aplikasi">
+              {NAV.map((n) => (
+                <a key={n.page} href={n.href} aria-current={n.page === page ? 'page' : undefined}>
+                  <Icon name={n.icon} />
+                  {n.label}
+                  {alert === n.page && <span class="alert-dot" aria-label="ada masalah" />}
+                </a>
+              ))}
+            </nav>
           </div>
+          <Settings prefs={prefs} back={path} email={process.env.CORE_EMAIL ?? ''} passkeys={passkeys} build={BUILD} />
           <script src={staticUrl('/presence.js')} defer />
         </body>
       </html>
