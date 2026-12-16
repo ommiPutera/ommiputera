@@ -9,6 +9,7 @@ export type Stats = {
   plans?: Record<string, number> // YangBiasa: Coba, Aktif, Menunggu bayar, Habis
   closed?: number
   email?: { sent: number; failed7: number } // YangBiasa: emails sent ever, failed in the last 7 days
+  site?: { signups: number; paid: number } // signups that arrived through ?dari=ommiputera, and of those, ever paid
 }
 
 export type Product = { name: string; base?: string; health: string; stats?: string; token?: string }

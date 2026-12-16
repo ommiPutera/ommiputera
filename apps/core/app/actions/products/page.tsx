@@ -25,6 +25,7 @@ function Card(handle: Handle<{ status: Status }>) {
             <div><dt>Pendaftar</dt><dd>{num(stats.signups)}<small>total · +{num(stats.new7)} dalam 7×24 jam terakhir</small></dd></div>
             <div><dt>Pembayar</dt><dd>{num(stats.paying)}<small>yang aktif sekarang</small></dd></div>
             <div><dt>Konversi</dt><dd>{c === null ? '—' : pct(c)}<small>{c === null ? 'belum ada pendaftar 30 hari' : 'pendaftar ≥30 hari, cek 30 Jun ≥5%'}</small></dd></div>
+            {stats.site ? <div><dt>Dari ommiputera.com</dt><dd>{num(stats.site.signups)}<small>pendaftar lewat tautan di situs · {num(stats.site.paid)} pernah bayar</small></dd></div> : null}
             {stats.closed ? <div><dt>Tutup akun</dt><dd>{num(stats.closed)}</dd></div> : null}
           </dl>
         )}

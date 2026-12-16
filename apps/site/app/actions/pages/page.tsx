@@ -83,6 +83,8 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .chat-more input:not(.trap){box-sizing:border-box;width:100%;padding:11px 16px;border:1px solid var(--border);border-radius:3rem;background:var(--surface);color:var(--fg);font:inherit;font-size:16px}
 .chat-more input:focus-visible{outline:3px solid var(--primary-ink);outline-offset:2px}
 .chat-note{margin:0;font-size:12px;color:var(--muted-fg)}
+.note-link{padding:0;border:0;background:none;font:inherit;color:var(--fg);text-decoration:underline;text-underline-offset:2px;cursor:pointer}
+.note-link:focus-visible{outline:2px solid var(--fg);outline-offset:2px;border-radius:4px}
 .chat-link{display:block;margin:2px auto 8px;padding:6px 12px;border:1px dashed var(--border);border-radius:3rem;background:none;color:var(--muted-fg);font:inherit;font-size:12px;cursor:pointer}
 .chat-link[hidden]{display:none}
 .chat-link:hover{color:var(--fg);border-color:var(--fg)}
@@ -690,6 +692,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                   <label>{c.wa}<input id="chat-nomor" aria-describedby="chat-status" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0812 3456 7890" /></label>
                 </div>
                 <p class="chat-note">{c.chatNote}</p>
+                <p class="chat-note">{c.numberUse} <button type="button" class="note-link" data-open="d-privasi" aria-haspopup="dialog">{c.privacyMore}</button></p>
               </div>
               <p class="chat-status" id="chat-status" role="status"></p>
             </form>
@@ -800,6 +803,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                         <label>{c.name}<input id="cerita-nama" type="text" autoComplete="name" maxLength={60} placeholder="Bu Rina" /></label>
                         <label>{c.wa}<input id="cerita-nomor" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812 3456 7890" /></label>
                       </div>
+                      <p class="chat-note">{c.numberUse} <button type="button" class="note-link" data-open="d-privasi" aria-haspopup="dialog">{c.privacyMore}</button></p>
                       <button type="submit" class="story-btn">{c.sendIdea}</button>
                       <p class="idea-msg" id="cerita-pesan" role="status"></p>
                     </form>
