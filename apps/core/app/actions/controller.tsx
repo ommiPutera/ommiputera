@@ -19,6 +19,7 @@ import { isOnline } from '../data/presence.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
 import { checkCode, codeSent, masked, sendCode } from '../data/otp.ts'
 import { InboxPage, talkKey } from './inbox/page.tsx'
+import { profile } from '../data/customer.ts'
 import { ProductsPage } from './products/page.tsx'
 import { ServerPage } from './server/page.tsx'
 
@@ -121,7 +122,13 @@ export default createController(routes, {
       await addPasskey(p)
       return redirect(routes.passkeys.href(), 303)
     },
-    inbox: (context) => page(context, 'inbox', 'Pesan', async () => <InboxPage entries={await inbox()} replies={await replies()} configured={inboxConfigured()} canMark={canRecord()} />),
+    inbox: (context) => page(context, 'inbox', 'Pesan', async () => {
+      let entries = await inbox()
+      // Who each number is in BunyiBos and YangBiasa, for the newest 40 people (chat messages only).
+      let contacts = [...new Set(entries.filter((e) => e.kind === 'pesan' && e.contact).map((e) => e.contact!))].slice(0, 40)
+      let profiles = Object.fromEntries(await Promise.all(contacts.map(async (c) => [c, await profile(c)] as const)))
+      return <InboxPage entries={entries} replies={await replies()} configured={inboxConfigured()} canMark={canRecord()} profiles={profiles} />
+    }),
     async inboxDone(context) {
       let id = String(context.get(FormData).get('id') ?? '')
       // Only ids that are really in the inbox are recorded, so the done file cannot be filled with junk.

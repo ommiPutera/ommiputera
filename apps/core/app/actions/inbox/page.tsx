@@ -14,9 +14,9 @@ const waReply = (e: Entry) => {
 // One row per conversation: the newest entry carries the name and number, earlier messages and replies show above the reply box.
 type Talk = { entry: Entry; earlier: Entry[]; said: Reply[] }
 
-function Row(handle: Handle<{ talk: Talk; canMark: boolean }>) {
+function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[] }>) {
   return () => {
-    let { talk, canMark } = handle.props
+    let { talk, canMark, who = [] } = handle.props
     let e = talk.entry
     let lines = [...talk.earlier.map((x) => ({ at: x.at, text: x.text, ommi: false })), ...talk.said.map((r) => ({ at: r.at, text: r.text, ommi: true }))]
       .sort((a, b) => a.at.getTime() - b.at.getTime())
@@ -26,6 +26,7 @@ function Row(handle: Handle<{ talk: Talk; canMark: boolean }>) {
           {lines.map((l) => <small class={l.ommi ? 'said ommi' : 'said'}>{l.ommi ? 'Anda: ' : ''}{l.text} · {when(l.at)}</small>)}
           <span class="inbox-text"><span class={`kind ${e.kind}`}>{e.kind === 'pesan' ? 'Pesan' : 'Ide'}</span>{e.text}</span>
           <small>{[e.name ?? 'Tanpa nama', e.contact ? `+${e.contact}` : 'tanpa nomor', when(e.at)].join(' · ')}</small>
+          {who.map((line) => <small class="who">{line}</small>)}
           {e.thread && canMark && (
             <form method="post" action={routes.inboxReply.href()} class="reply">
               <input type="hidden" name="thread" value={e.thread} />
@@ -68,9 +69,9 @@ export function talks(entries: Entry[], replies: Reply[]): Talk[] {
 }
 
 // The inbox: what still needs Ommi on top, handled entries below. Entries come only from the site; core never edits them.
-export function InboxPage(handle: Handle<{ entries: Entry[]; replies: Reply[]; configured: boolean; canMark: boolean }>) {
+export function InboxPage(handle: Handle<{ entries: Entry[]; replies: Reply[]; configured: boolean; canMark: boolean; profiles?: Record<string, string[]> }>) {
   return () => {
-    let { entries, replies, configured, canMark } = handle.props
+    let { entries, replies, configured, canMark, profiles = {} } = handle.props
     let all = talks(entries, replies)
     let open = all.filter((t) => !t.entry.done)
     let done = all.filter((t) => t.entry.done).slice(0, 30)
@@ -82,12 +83,12 @@ export function InboxPage(handle: Handle<{ entries: Entry[]; replies: Reply[]; c
           {!configured && <p class="empty">Isi CORE_INBOX_FILE di .env, sama dengan INBOX_FILE situs.</p>}
           {configured && !canMark && <p class="empty">Isi CORE_DATA_DIR supaya pesan bisa ditandai selesai dan dibalas.</p>}
           {configured && open.length === 0 && <p class="empty">Semua sudah ditangani.</p>}
-          {open.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} />)}
+          {open.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} who={profiles[t.entry.contact ?? '']} />)}
         </section>
         {done.length > 0 && (
           <section class="box">
             <h2>Selesai<span>{done.length} terakhir</span></h2>
-            {done.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} />)}
+            {done.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} who={profiles[t.entry.contact ?? '']} />)}
           </section>
         )}
       </>
