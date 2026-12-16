@@ -1,6 +1,7 @@
 // Passkey login (WebAuthn) checked on the server with node:crypto, no library. Only Ommi uses core, so:
-// keys live in one JSON-lines file, challenges and sessions live in memory.
-import { createHash, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto'
+// keys live in one JSON-lines file, challenges live in memory, a session is a signed cookie.
+import { createHash, createHmac, createPublicKey, randomBytes, timingSafeEqual, verify } from 'node:crypto'
+import { mkdirSync, readFileSync, writeFileSync } from 'node:fs'
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 
 export type Passkey = { id: string; key: string; alg: number; at: string } // id, SPKI key: base64url
@@ -11,8 +12,6 @@ const CHALLENGE_MS = 5 * 60_000
 export const SESSION_S = 12 * 3600
 
 const challenges = new Map<string, number>()
-// shortcut: sessions in memory, so a restart or deploy logs Ommi out; move to a file if that gets annoying.
-const sessions = new Map<string, number>()
 
 const sweep = (m: Map<string, number>, now: number) => m.forEach((exp, k) => exp < now && m.delete(k))
 
@@ -31,20 +30,43 @@ function takeChallenge(c: unknown, now: number) {
   return exp !== undefined && exp >= now
 }
 
-export function newSession(now = Date.now()) {
-  sweep(sessions, now)
-  let token = randomBytes(32).toString('base64url')
-  sessions.set(token, now + SESSION_S * 1000)
-  return token
+// The signing key lives in CORE_DATA_DIR/session-key, so a session survives restarts and deploys.
+// Deleting that file logs every device out. Without CORE_DATA_DIR (tests) the key lasts until restart.
+let secret: Buffer | undefined
+function sessionKey(env = process.env) {
+  if (secret) return secret
+  let dir = env.CORE_DATA_DIR?.replace(/\/+$/, '')
+  if (!dir) return (secret = randomBytes(32))
+  try {
+    return (secret = readFileSync(`${dir}/session-key`))
+  } catch (e) {
+    if ((e as NodeJS.ErrnoException).code !== 'ENOENT') throw e
+  }
+  mkdirSync(dir, { recursive: true })
+  writeFileSync(`${dir}/session-key`, randomBytes(32), { mode: 0o600 })
+  return (secret = readFileSync(`${dir}/session-key`))
 }
 
-export const hasSession = (token: string | undefined, now = Date.now()) => !!token && (sessions.get(token) ?? 0) > now
+const mac = (exp: string) => createHmac('sha256', sessionKey()).update(`core-sesi.${exp}`).digest()
+
+// Token = expiry.signature: nothing stored per session.
+export function newSession(now = Date.now()) {
+  let exp = String(now + SESSION_S * 1000)
+  return `${exp}.${mac(exp).toString('base64url')}`
+}
+
+export function hasSession(token: string | undefined, now = Date.now()) {
+  let [exp, sig] = token?.split('.') ?? []
+  if (!exp || !sig || !/^\d+$/.test(exp) || Number(exp) <= now) return false
+  let given = Buffer.from(sig, 'base64url'), want = mac(exp)
+  return given.length === want.length && timingSafeEqual(given, want)
+}
 
 const file = (env = process.env) => (env.CORE_DATA_DIR ? `${env.CORE_DATA_DIR.replace(/\/+$/, '')}/passkeys.jsonl` : null)
 
 export const canRecord = (env = process.env) => file(env) !== null
 
-export const sessionOf = (request: Request) => /(?:^|;\s*)core_sesi=([\w-]+)/.exec(request.headers.get('Cookie') ?? '')?.[1]
+export const sessionOf = (request: Request) => /(?:^|;\s*)core_sesi=([\w.-]+)/.exec(request.headers.get('Cookie') ?? '')?.[1]
 
 export async function passkeys(env = process.env): Promise<Passkey[]> {
   let path = file(env)

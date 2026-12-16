@@ -38,6 +38,9 @@ describe('passkey', () => {
     assert.equal(hasSession(s), true)
     assert.equal(hasSession(s, Date.now() + SESSION_S * 1000 + 1), false)
     assert.equal(hasSession('karangan'), false)
+    let [exp, sig] = s.split('.')
+    assert.equal(hasSession(`${Number(exp) + 3_600_000}.${sig}`), false) // longer expiry, old signature
+    assert.equal(hasSession(`${exp}.${sig.slice(0, -2)}`), false)
     assert.equal(hasSession(undefined), false)
   })
 })

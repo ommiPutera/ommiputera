@@ -31,6 +31,9 @@ export function PasskeysPage(handle: Handle<{ list: Passkey[]; challenge: string
             <p class="note">Isi CORE_DATA_DIR di .env untuk menyimpan passkey.</p>
           )}
         </section>
+        <form method="post" action={routes.logout.href()} class="logout">
+          <button type="submit" class="btn danger">Keluar</button>
+        </form>
         <p class="foot">Hanya kunci publik yang disimpan. Sidik jari atau wajah tidak pernah keluar dari perangkat.</p>
       </>
     )

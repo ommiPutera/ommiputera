@@ -13,10 +13,12 @@
     "node": ">=24.3.0"
   },
   "dependencies": {
+    "nodemailer": "^10.6.7",
     "remix": "^3.4.0"
   },
   "devDependencies": {
     "@types/node": "latest",
+    "@types/nodemailer": "^8.0.2",
     "typescript": "latest"
   }
 }

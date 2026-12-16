@@ -17,6 +17,7 @@ import { LoginPage } from './login/page.tsx'
 import { quota } from '../data/quota.ts'
 import { isOnline } from '../data/presence.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
+import { checkCode, codeSent, masked, sendCode } from '../data/otp.ts'
 import { InboxPage } from './inbox/page.tsx'
 import { ProductsPage } from './products/page.tsx'
 import { ServerPage } from './server/page.tsx'
@@ -25,10 +26,22 @@ import { ServerPage } from './server/page.tsx'
 const originOf = (context: AppContext) => process.env.CORE_ORIGIN?.replace(/\/+$/, '') || context.url.origin
 const field = (context: AppContext, name: string) => String(context.get(FormData).get(name) ?? '')
 
-async function loginPage(context: AppContext, error?: string) {
+async function loginPage(context: AppContext, error?: string, codeError?: string) {
   let ids = (await passkeys()).map((p) => p.id)
   let rp = new URL(originOf(context)).hostname
-  return context.render(<LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} />, { status: error ? 400 : 200 })
+  let email = process.env.CORE_EMAIL ? masked(process.env.CORE_EMAIL) : undefined
+  return context.render(
+    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} email={email} codeSent={codeSent()} codeError={codeError} />,
+    { status: error || codeError ? 400 : 200 },
+  )
+}
+
+function signedIn() {
+  let secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+  return new Response(null, {
+    status: 303,
+    headers: { Location: routes.home.href(), 'Set-Cookie': `core_sesi=${newSession()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_S}${secure}` },
+  })
 }
 
 const passkeysPage = async (context: AppContext, error?: string) => {
@@ -88,14 +101,16 @@ export default createController(routes, {
         await passkeys(),
         originOf(context),
       )
-      if (!ok) return loginPage(context, 'Passkey tidak cocok. Coba lagi.')
-      let secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
-      return new Response(null, {
-        status: 303,
-        headers: { Location: routes.home.href(), 'Set-Cookie': `core_sesi=${newSession()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_S}${secure}` },
-      })
+      return ok ? signedIn() : loginPage(context, 'Passkey tidak cocok. Coba lagi.')
     },
+    async codeSend(context) {
+      let problem = await sendCode()
+      return problem ? loginPage(context, undefined, problem) : redirect(routes.login.href(), 303)
+    },
+    codeCheck: (context) => (checkCode(field(context, 'kode')) ? signedIn() : loginPage(context, undefined, 'Kode salah atau sudah tidak berlaku.')),
     passkeys: (context) => passkeysPage(context),
+    // Ends the session in this browser only; other devices stay in until their cookie expires.
+    logout: () => new Response(null, { status: 303, headers: { Location: routes.login.href(), 'Set-Cookie': 'core_sesi=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' } }),
     async passkeyAdd(context) {
       if (!canKeep()) return passkeysPage(context, 'CORE_DATA_DIR belum diisi.')
       let p = verifyRegistration(
