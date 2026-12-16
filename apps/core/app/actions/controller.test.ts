@@ -64,18 +64,37 @@ describe('core', () => {
     }
   })
 
-  it('JWT sah: kesimpulan dulu, lalu angka tiap produk; produk mati ditulis merah', async () => {
+  it('Dashboard: kesimpulan dulu, lalu antrean; produk mati ditulis merah', async () => {
     let res = await open('/', jwt(claims(team)))
     assert.equal(res.status, 200)
     assert.equal(res.headers.get('Cache-Control'), 'no-store')
     assert.match(res.headers.get('Content-Security-Policy') ?? '', /default-src 'none'/)
     let html = await res.text()
-    assert.match(html, /<p class="lead"><span class="bad">ommiputera.com mati.<\/span> 3\u00a0pembayar dari 22\u00a0pendaftar.<\/p>/) // only the failing part is red
+    // only the failing part is red
+    assert.match(html, /<p><span class="bad">ommiputera.com mati.<\/span> 3\u00a0pembayar dari 22\u00a0pendaftar. \d+\u00a0hal menunggu Anda.<\/p>/)
+    assert.match(html, /<b title="ommiputera.com mati" class="bad">/)
+    assert.match(html, /1 kedai minta cara bayar/)
+    assert.match(html, /<a href="\/" aria-current="page">/)
+    assert.doesNotMatch(html, /<script|<form/)
+  })
+
+  it('Produk: angka tiap produk, konversi, dan paket YangBiasa', async () => {
+    let html = await (await open('/produk', jwt(claims(team)))).text()
+    assert.match(html, /<a href="\/produk" aria-current="page">/)
+    assert.match(html, /id="bunyibos"/)
     assert.match(html, /v0.27.4/)
     assert.match(html, /12,5%/) // BunyiBos: 1 of 8 signups older than 30 days paid
     assert.match(html, /belum ada pendaftar 30 hari/) // YangBiasa cohort is still empty
     assert.match(html, /<b>1<\/b><span>Menunggu bayar<\/span>/)
-    assert.doesNotMatch(html, /<script/)
+  })
+
+  it('Server: hanya baca, tanpa tombol', async () => {
+    let res = await open('/server', jwt(claims(team)))
+    assert.equal(res.status, 200)
+    let html = await res.text()
+    assert.match(html, /Server Jakarta/)
+    assert.match(html, /Isi CORE_UNITS di .env./)
+    assert.doesNotMatch(html, /<form|<button/)
   })
 
   it('token produk ditolak atau alamat kosong: angka tidak terbaca, produk lain tetap jalan', async () => {
@@ -84,7 +103,9 @@ describe('core', () => {
     delete process.env.OMMIPUTERA_URL
     try {
       let html = await (await open('/', jwt(claims(team)))).text()
-      assert.match(html, /<p class="lead"><span>2 produk sehat, 1 belum disambungkan.<\/span> 2\u00a0pembayar dari 12\u00a0pendaftar.<\/p>/)
+      assert.match(html, /<p><span>2 produk sehat, 1 belum disambungkan.<\/span> 2\u00a0pembayar dari 12\u00a0pendaftar./)
+      assert.match(html, /Angka YangBiasa tidak terbaca/)
+      html = await (await open('/produk', jwt(claims(team)))).text()
       assert.match(html, /Angka tidak terbaca: token ditolak/)
       assert.match(html, /Alamatnya belum diisi/)
     } finally {

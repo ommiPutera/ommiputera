@@ -1,0 +1,36 @@
+// The "Menunggu" queue: everything that needs Ommi, most urgent first. Built only from what core already read.
+import type { Status } from './products.ts'
+import type { ServerInfo } from './server.ts'
+
+export type Item = { tone: 'bad' | 'wait'; title: string; detail: string; href?: string; action?: string }
+
+const DAY = 86_400_000
+export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+const date = (d: Date) => d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' })
+
+export function queue(statuses: Status[], s: ServerInfo, now: Date, env = process.env): Item[] {
+  let items: Item[] = []
+  for (let p of statuses) {
+    if (p.health === 'down') items.push({ tone: 'bad', title: `${p.name} mati`, detail: 'Tidak menjawab saat dicek', href: `/produk#${slug(p.name)}`, action: 'Lihat' })
+    if (p.problem) items.push({ tone: 'wait', title: `Angka ${p.name} tidak terbaca`, detail: p.problem, href: `/produk#${slug(p.name)}`, action: 'Lihat' })
+    let unpaid = p.stats?.plans?.['Menunggu bayar'] ?? 0
+    if (unpaid > 0) {
+      let admin = p.name === 'YangBiasa' ? env.YANGBIASA_ADMIN_URL : undefined
+      items.push({ tone: 'wait', title: `${unpaid} kedai minta cara bayar`, detail: `${p.name} · tandai lunas setelah uang masuk`, href: admin, action: admin ? 'Buka' : undefined })
+    }
+  }
+  if (s.diskTotal && s.diskUsed / s.diskTotal >= 0.8) {
+    items.push({ tone: 'bad', title: 'Disk server hampir penuh', detail: `Terpakai ${Math.round((s.diskUsed / s.diskTotal) * 100)}%`, href: '/server', action: 'Lihat' })
+  }
+  for (let b of s.backups) {
+    if (!b.at) items.push({ tone: 'wait', title: `Cadangan ${b.name} belum pernah jalan`, detail: 'Pasang cron cadangan harian', href: '/server', action: 'Lihat' })
+    else if (now.getTime() - b.at.getTime() > 1.5 * DAY) items.push({ tone: 'bad', title: `Cadangan ${b.name} terlambat`, detail: `Terakhir ${date(b.at)}`, href: '/server', action: 'Lihat' })
+  }
+  if (s.vpsUntil) {
+    let days = Math.ceil((s.vpsUntil.getTime() - now.getTime()) / DAY)
+    if (days <= 30) {
+      items.push({ tone: days <= 7 ? 'bad' : 'wait', title: `Sewa VPS habis ${date(s.vpsUntil)}`, detail: days > 0 ? `${days} hari lagi · cek saldo SumoPod` : 'Sudah lewat', href: 'https://sumopod.com/dashboard/vps', action: 'Buka' })
+    }
+  }
+  return items.sort((a, b) => (a.tone === b.tone ? 0 : a.tone === 'bad' ? -1 : 1))
+}
