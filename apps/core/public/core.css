@@ -119,3 +119,9 @@ dd small { display: block; font-size: 12px; font-weight: 400; }
 .topup input[aria-invalid='true'] { border-color: var(--bad); }
 .topup button { border: 0; cursor: pointer; font: inherit; font-size: 13px; font-weight: 600; }
 .error { margin: 0; font-size: 13px; color: var(--bad-ink); }
+
+/* Login: one centered card, before the shell. */
+.login { display: grid; place-items: center; min-height: 100dvh; margin: 0; padding: 16px; box-sizing: border-box; }
+.login .main { grid-area: auto; margin: 0; width: min(100%, 360px); box-sizing: border-box; }
+.login .brand { display: inline-flex; margin: 0; }
+.row .soft { margin-left: auto; font-size: 13px; color: var(--soft); }

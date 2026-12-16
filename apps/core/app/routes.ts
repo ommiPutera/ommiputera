@@ -5,5 +5,9 @@ export const routes = route({
   products: get('/produk'),
   emailTopup: post('/produk/kredit-email'),
   server: get('/server'),
+  login: get('/masuk'),
+  loginCheck: post('/masuk'),
+  passkeys: get('/passkey'),
+  passkeyAdd: post('/passkey'),
   health: get('/health'),
 })

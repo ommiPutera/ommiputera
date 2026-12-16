@@ -1,8 +1,9 @@
 import type { Middleware } from 'remix/router'
 
-// The page holds business numbers and runs no script: nothing loads from other sites; forms post only here.
+// The page holds business numbers: nothing loads from other sites, the only script is our own public/passkey.js,
+// and forms post only here.
 const HEADERS: Record<string, string> = {
-  'Content-Security-Policy': "default-src 'none'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
+  'Content-Security-Policy': "default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'; img-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'self'",
   'X-Frame-Options': 'DENY',
   'Referrer-Policy': 'no-referrer',
   'X-Content-Type-Options': 'nosniff',

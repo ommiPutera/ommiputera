@@ -6,7 +6,7 @@ import { routes } from '../routes.ts'
 import { staticUrl } from '../static-url.ts'
 import { Icon, type IconName } from './icons.tsx'
 
-export type Page = 'home' | 'products' | 'server'
+export type Page = 'home' | 'products' | 'server' | 'passkeys'
 
 const NAV: { page: Page; label: string; icon: IconName; href: string }[] = [
   { page: 'home', label: 'Dashboard', icon: 'dashboard', href: routes.home.href() },
@@ -19,8 +19,8 @@ export const gb = (bytes: number) => (bytes / 1024 ** 3).toLocaleString('id-ID',
 export const when = (d: Date) =>
   `${d.toLocaleString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })} WIB`
 
-// The app shell (rail, top bar, context sidebar, content card), the same layout on every page. Pure server HTML:
-// the page runs no script, so the strict CSP in middleware/headers.ts stays as is.
+// The app shell (rail, top bar, context sidebar, content card), the same layout on every page. Server HTML; only
+// the passkey page loads a script.
 export function Document(
   handle: Handle<{ title: string; page: Page; now: Date; local: boolean; statuses: Status[]; alert?: Page; children?: RemixNode }>,
 ) {
@@ -44,7 +44,7 @@ export function Document(
                 <span class="mark">c</span>core
               </a>
               <time dateTime={now.toISOString()}>Dicek {when(now)}</time>
-              <span class="avatar" title={process.env.CORE_EMAIL}>{initial}</span>
+              <a class="avatar" href={routes.passkeys.href()} title="Passkey" aria-label="Passkey">{initial}</a>
             </header>
             <nav class="rail" aria-label="Aplikasi">
               <a class="mark rail-mark" href={routes.home.href()} aria-label="core">c</a>

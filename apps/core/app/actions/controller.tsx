@@ -2,6 +2,7 @@ import type { RemixNode } from 'remix/component'
 import { redirect } from 'remix/response/redirect'
 import { createController } from 'remix/router'
 
+import { addPasskey, canRecord as canKeep, newChallenge, newSession, passkeys, SESSION_S, verifyLogin, verifyRegistration } from '../data/passkeys.ts'
 import { addTopup, canRecord, credit, MAX_TOPUP, parseEmails, topups } from '../data/email-credit.ts'
 import { check, products, type Status } from '../data/products.ts'
 import { queue } from '../data/queue.ts'
@@ -11,8 +12,27 @@ import { routes } from '../routes.ts'
 import { Document, type Page } from '../ui/document.tsx'
 import type { AppContext } from '../router.ts'
 import { DashboardPage } from './dashboard/page.tsx'
+import { LoginPage } from './login/page.tsx'
+import { PasskeysPage } from './passkeys/page.tsx'
 import { ProductsPage } from './products/page.tsx'
 import { ServerPage } from './server/page.tsx'
+
+// Behind Cloudflare the app sees plain http, so production names its public address (CORE_ORIGIN).
+const originOf = (context: AppContext) => process.env.CORE_ORIGIN?.replace(/\/+$/, '') || context.url.origin
+const field = (context: AppContext, name: string) => String(context.get(FormData).get(name) ?? '')
+
+async function loginPage(context: AppContext, error?: string) {
+  let ids = (await passkeys()).map((p) => p.id)
+  let rp = new URL(originOf(context)).hostname
+  return context.render(<LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} />, { status: error ? 400 : 200 })
+}
+
+const passkeysPage = async (context: AppContext, error?: string) => {
+  let list = await passkeys()
+  let rp = new URL(originOf(context)).hostname
+  let user = process.env.CORE_EMAIL || 'ommi'
+  return page(context, 'passkeys', 'Passkey', () => <PasskeysPage list={list} challenge={newChallenge()} rp={rp} user={user} canRecord={canKeep()} error={error} />, error ? 400 : 200)
+}
 
 const emailOf = (statuses: Status[]) => statuses.find((s) => s.name === 'YangBiasa')?.stats?.email
 
@@ -57,6 +77,31 @@ export default createController(routes, {
       return redirect(`${routes.products.href()}#kredit-email`, 303)
     },
     server: (context) => page(context, 'server', 'Server', async () => <ServerPage server={await server()} />),
+    login: (context) => loginPage(context),
+    async loginCheck(context) {
+      let ok = verifyLogin(
+        { id: field(context, 'id'), clientDataJSON: field(context, 'clientDataJSON'), authenticatorData: field(context, 'authenticatorData'), signature: field(context, 'signature') },
+        await passkeys(),
+        originOf(context),
+      )
+      if (!ok) return loginPage(context, 'Passkey tidak cocok. Coba lagi.')
+      let secure = process.env.NODE_ENV === 'production' ? '; Secure' : ''
+      return new Response(null, {
+        status: 303,
+        headers: { Location: routes.home.href(), 'Set-Cookie': `core_sesi=${newSession()}; Path=/; HttpOnly; SameSite=Strict; Max-Age=${SESSION_S}${secure}` },
+      })
+    },
+    passkeys: (context) => passkeysPage(context),
+    async passkeyAdd(context) {
+      if (!canKeep()) return passkeysPage(context, 'CORE_DATA_DIR belum diisi.')
+      let p = verifyRegistration(
+        { id: field(context, 'id'), key: field(context, 'key'), alg: Number(field(context, 'alg')), clientDataJSON: field(context, 'clientDataJSON'), authenticatorData: field(context, 'authenticatorData') },
+        originOf(context),
+      )
+      if (!p) return passkeysPage(context, 'Passkey tidak tersimpan. Coba lagi.')
+      await addPasskey(p)
+      return redirect(routes.passkeys.href(), 303)
+    },
     health: () => new Response('ok', { headers: { 'Content-Type': 'text/plain' } }),
   },
 })

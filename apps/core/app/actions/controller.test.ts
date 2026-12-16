@@ -7,6 +7,7 @@ import * as assert from 'remix/assert'
 import { after, before, describe, it } from 'remix/test'
 
 import { router } from '../router.ts'
+import { authenticator } from '../test/authenticator.ts'
 import { AUD, claims, EMAIL, jwk, jwt } from '../test/jwt.ts'
 
 const TOKEN = 'token-produk-yang-panjangnya-lebih-dari-32-karakter'
@@ -51,17 +52,24 @@ describe('core', () => {
     assert.equal(await res.text(), 'ok')
   })
 
-  it('tanpa JWT, atau JWT untuk email lain, semua halaman dijawab 404', async () => {
-    assert.equal((await open('/')).status, 404)
-    assert.equal((await open('/core.css')).status, 404)
-    assert.equal((await open('/', jwt(claims(team, { email: 'orang@lain.id' })))).status, 404)
+  it('tanpa JWT, atau JWT untuk email lain: halaman dialihkan ke /masuk, kiriman form 404', async () => {
+    for (let res of [await open('/'), await open('/server'), await open('/', jwt(claims(team, { email: 'orang@lain.id' })))]) {
+      assert.equal(res.status, 303)
+      assert.equal(res.headers.get('Location'), '/masuk')
+    }
+    assert.equal((await router.fetch(new Request('http://localhost/passkey', { method: 'POST' }))).status, 404)
+    let login = await open('/masuk')
+    assert.equal(login.status, 200)
+    assert.doesNotMatch(await login.text(), /pendaftar|ommiputera.com/) // no numbers before login
+    assert.equal((await open('/core.css')).status, 200)
+    assert.equal((await open('/passkey.js')).status, 200)
   })
 
   it('Cloudflare Access belum diisi: JWT sah pun tidak masuk', async () => {
     let aud = process.env.CF_ACCESS_AUD
     delete process.env.CF_ACCESS_AUD
     try {
-      assert.equal((await open('/', jwt(claims(team)))).status, 404)
+      assert.equal((await open('/', jwt(claims(team)))).status, 303)
     } finally {
       process.env.CF_ACCESS_AUD = aud
     }
@@ -143,5 +151,36 @@ describe('core', () => {
     } finally {
       YANGBIASA.email.sent = 40
     }
+  })
+
+  it('passkey: ditambah lewat Access, lalu masuk dengan passkey tanpa Access', async () => {
+    process.env.CORE_DATA_DIR ??= await mkdtemp(`${tmpdir()}/core-tes-`)
+    let hp = authenticator()
+    let origin = 'http://localhost'
+    let challenge = async (path: string, token?: string) => /data-challenge="([\w-]+)"/.exec(await (await open(path, token)).text())![1]
+    let post = (path: string, fields: Record<string, string | number>, headers: Record<string, string> = {}) =>
+      router.fetch(new Request(`http://localhost${path}`, {
+        method: 'POST',
+        body: new URLSearchParams(Object.entries(fields).map(([k, v]) => [k, String(v)])),
+        headers: { 'Sec-Fetch-Site': 'same-origin', ...headers },
+      }))
+    let access = { 'Cf-Access-Jwt-Assertion': jwt(claims(team)) }
+
+    assert.match(await (await open('/masuk')).text(), /Belum ada passkey/)
+    let added = await post('/passkey', hp.create(await challenge('/passkey', access['Cf-Access-Jwt-Assertion']), origin), access)
+    assert.equal(added.status, 303)
+    assert.match(await (await open('/passkey', access['Cf-Access-Jwt-Assertion'])).text(), /Passkey 1/)
+
+    let wrong = await post('/masuk', authenticator().get(await challenge('/masuk'), origin))
+    assert.equal(wrong.status, 400)
+    assert.match(await wrong.text(), /Passkey tidak cocok/)
+
+    let ok = await post('/masuk', hp.get(await challenge('/masuk'), origin))
+    assert.equal(ok.status, 303)
+    let cookie = ok.headers.get('Set-Cookie') ?? ''
+    assert.match(cookie, /^core_sesi=[\w-]+; Path=\/; HttpOnly; SameSite=Strict; Max-Age=43200$/)
+    let home = await router.fetch(new Request('http://localhost/', { headers: { Cookie: cookie.split(';')[0] } }))
+    assert.equal(home.status, 200)
+    assert.match(await home.text(), /pendaftar/)
   })
 })

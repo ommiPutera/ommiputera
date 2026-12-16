@@ -1,6 +1,9 @@
 import { createPublicKey, verify, type JsonWebKeyInput } from 'node:crypto'
+import { redirect } from 'remix/response/redirect'
 import type { Middleware } from 'remix/router'
 
+import { hasSession, sessionOf } from '../data/passkeys.ts'
+import { routes } from '../routes.ts'
 import { notFoundPage } from './errors.ts'
 
 export type Jwk = JsonWebKeyInput['key'] & { kid?: string }
@@ -55,12 +58,18 @@ const LOCAL = /^(::ffff:)?(127\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)|^::1
 export const localBypass = (request: Request, env = process.env.NODE_ENV) =>
   env === 'development' && LOCAL.test(peers.get(request) ?? '') && !request.headers.has('cf-ray')
 
+// Open without login: health, the login page itself, and what it needs to draw and run (no numbers in any of them).
+const OPEN = /^\/(health|masuk|core\.css|passkey\.js)$|^\/fonts\//
+
+// In: a passkey session, or a valid Cloudflare Access JWT (how the first passkey gets added). Otherwise GET goes to
+// the login page and anything else is a 404.
 export const access: Middleware = async (context, next) => {
-  if (context.url.pathname === '/health') return next()
-  if (localBypass(context.request)) return next()
+  if (OPEN.test(context.url.pathname)) return next()
+  if (localBypass(context.request) || hasSession(sessionOf(context.request))) return next()
   let team = process.env.CF_ACCESS_TEAM?.replace(/\/+$/, '')
   let { CF_ACCESS_AUD: aud, CORE_EMAIL: email } = process.env
-  if (!team || !aud || !email) return notFoundPage() // not configured = nobody gets in
-  let ok = await verifyAccess(context.request.headers.get('Cf-Access-Jwt-Assertion'), { team, aud, email, keys: (r) => teamKeys(team, r) })
-  return ok ? next() : notFoundPage()
+  // Access not configured = only passkeys get in
+  let ok = !!team && !!aud && !!email && (await verifyAccess(context.request.headers.get('Cf-Access-Jwt-Assertion'), { team, aud, email, keys: (r) => teamKeys(team, r) }))
+  if (ok) return next()
+  return context.request.method === 'GET' ? redirect(routes.login.href(), 303) : notFoundPage()
 }
