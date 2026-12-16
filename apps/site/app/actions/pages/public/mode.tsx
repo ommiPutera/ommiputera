@@ -1,6 +1,10 @@
 import { clientEntry, ref, type Handle } from 'remix/component'
 
-import { isMessage, isStory, NOT_A_MESSAGE, NOT_A_STORY, type Match } from './shared.ts'
+import { isMessage, isStory, NOT_A_MESSAGE, NOT_A_MESSAGE_EN, NOT_A_STORY, NOT_A_STORY_EN, type Match } from './shared.ts'
+
+// The page's language (/en sets <html lang="en">) picks each client-side text: t(indonesian, english).
+const t = (id: string, en: string) => document.documentElement.lang === 'en' ? en : id
+const lang = () => document.documentElement.lang === 'en' ? 'en' : 'id'
 
 // Which device "Ikuti ..." names; null keeps the server's "Ikuti perangkat".
 export function deviceName(ua: string, touchPoints: number, mobileHint: boolean | undefined, finePointer: boolean): 'HP' | 'tablet' | 'laptop' | null {
@@ -23,7 +27,10 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         if (saved instanceof HTMLInputElement) saved.checked = true
         let device = deviceName(navigator.userAgent, navigator.maxTouchPoints, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile, matchMedia('(pointer: fine)').matches)
         let label = document.querySelector('[data-out="device"]')
-        if (device && label) label.textContent = `Ikuti ${device}`
+        if (device && label) label.textContent = t(`Ikuti ${device}`, `Match ${device === 'HP' ? 'phone' : device}`)
+        // A language link also remembers the choice for a year, so "/" stops guessing from the country.
+        document.querySelectorAll<HTMLAnchorElement>('[data-bahasa]').forEach((a) =>
+          a.addEventListener('click', () => { document.cookie = `bahasa=${a.dataset.bahasa}; Max-Age=31536000; Path=/; SameSite=Lax` }, { signal: handle.signal }))
         document.querySelectorAll<HTMLInputElement>('input[name="mode"]').forEach((radio) =>
           radio.addEventListener('change', () => localStorage.setItem('tema', radio.value), { signal: handle.signal }))
         let hint = document.querySelector('.more')
@@ -75,7 +82,7 @@ function storyChat(signal: AbortSignal) {
   }
   // Short pause so each step can be read; the times shown are measured, not this pause.
   let beat = () => new Promise((r) => setTimeout(r, 350))
-  let secs = (ms: number) => `${(ms / 1000).toLocaleString('id-ID', { maximumFractionDigits: 1 })} dtk`
+  let secs = (ms: number) => `${(ms / 1000).toLocaleString(t('id-ID', 'en-US'), { maximumFractionDigits: 1 })} ${t('dtk', 's')}`
   let reset = (line: string) => {
     text.textContent = line
     list.replaceChildren(); source.textContent = ''; openIdea.hidden = true; form.hidden = true; msg.textContent = ''
@@ -83,13 +90,13 @@ function storyChat(signal: AbortSignal) {
 
   input.addEventListener('input', () => {
     input.setCustomValidity('')
-    let t = input.value.trim()
-    wa.dataset.chat = t ? `Masalah usaha saya: ${t}` : ''
+    let v = input.value.trim()
+    wa.dataset.chat = v ? t(`Masalah usaha saya: ${v}`, `My business problem: ${v}`) : ''
   }, { signal })
 
   ask.addEventListener('click', async () => {
     let story = input.value.trim()
-    input.setCustomValidity(story.length < 6 ? 'Ceritakan sedikit lebih panjang dulu, minimal satu kalimat.' : !isStory(story) ? NOT_A_STORY : '')
+    input.setCustomValidity(story.length < 6 ? t('Ceritakan sedikit lebih panjang dulu, minimal satu kalimat.', 'Tell me a little more first, at least one sentence.') : !isStory(story) ? t(NOT_A_STORY, NOT_A_STORY_EN) : '')
     if (!input.reportValidity()) return
     ask.setAttribute('aria-busy', 'true'); ask.disabled = true
     quote.textContent = story
@@ -100,13 +107,13 @@ function storyChat(signal: AbortSignal) {
     if (!sheet.open) sheet.showModal()
     step(0, 'active')
     await beat()
-    step(0, 'done', `${story.length} huruf`)
-    step(1, 'active', 'Menunggu jawaban asisten…')
+    step(0, 'done', t(`${story.length} huruf`, `${story.length} characters`))
+    step(1, 'active', t('Menunggu jawaban asisten…', 'Waiting for the assistant…'))
     let started = performance.now()
     let result: { source: string; matches: Match[] } = { source: 'kata', matches: [] }
     let failed = false
     try {
-      let res = await fetch('/cocokkan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ story }), signal })
+      let res = await fetch('/cocokkan', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ story, lang: lang() }), signal })
       if (res.ok) result = await res.json()
       else failed = true
     } catch {
@@ -115,23 +122,23 @@ function storyChat(signal: AbortSignal) {
     }
     let took = secs(performance.now() - started)
     await beat()
-    step(1, 'done', failed ? `Asisten tidak terjangkau, jadi tidak ada yang dicocokkan · ${took}`
-      : result.source === 'ai' ? `Dibaca AI · ${took}` : `AI sedang tidak tersedia, dicocokkan lewat kata kunci · ${took}`)
+    step(1, 'done', failed ? t(`Asisten tidak terjangkau, jadi tidak ada yang dicocokkan · ${took}`, `Could not reach the assistant, so nothing was matched · ${took}`)
+      : result.source === 'ai' ? t(`Dibaca AI · ${took}`, `Read by AI · ${took}`) : t(`AI sedang tidak tersedia, dicocokkan lewat kata kunci · ${took}`, `AI is unavailable right now, matched by keywords · ${took}`))
     step(2, 'active')
     await beat()
     let names = result.matches.map((m) => m.name)
-    step(2, 'done', names.length ? `${names.length} aplikasi cocok: ${names.join(' dan ')}` : 'Belum ada aplikasi yang cocok')
+    step(2, 'done', names.length ? t(`${names.length} aplikasi cocok: ${names.join(' dan ')}`, `${names.length} ${names.length > 1 ? 'apps fit' : 'app fits'}: ${names.join(' and ')}`) : t('Belum ada aplikasi yang cocok', 'No app fits yet'))
     reply.hidden = false
     asked = story
     answeredAt = performance.now()
     ask.removeAttribute('aria-busy'); ask.disabled = false
-    source.textContent = result.source === 'ai' ? 'dijawab AI' : 'dicocokkan otomatis'
+    source.textContent = result.source === 'ai' ? t('dijawab AI', 'answered by AI') : t('dicocokkan otomatis', 'matched automatically')
     if (result.matches.length) {
-      text.textContent = result.matches.length > 1 ? 'Dua aplikasi saya bisa membantu:' : 'Ini yang menurut saya cocok:'
+      text.textContent = result.matches.length > 1 ? t('Dua aplikasi saya bisa membantu:', 'Two of my apps can help:') : t('Ini yang menurut saya cocok:', 'This is the one I think fits:')
       list.replaceChildren(...result.matches.map(matchItem))
       openIdea.hidden = false
     } else {
-      text.textContent = 'Belum ada aplikasi saya yang cocok untuk masalah ini. Boleh saya catat sebagai ide aplikasi berikutnya? Ommi membacanya sendiri.'
+      text.textContent = t('Belum ada aplikasi saya yang cocok untuk masalah ini. Boleh saya catat sebagai ide aplikasi berikutnya? Ommi membacanya sendiri.', 'None of my apps fits this problem yet. May I note it as an idea for my next app? Ommi reads every one himself.')
       form.hidden = false
     }
   }, { signal })
@@ -147,18 +154,18 @@ function storyChat(signal: AbortSignal) {
     steps[3].hidden = false
     step(3, 'active')
     try {
-      let res = await fetch('/ide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: asked || input.value.trim(), name, contact, website: $<HTMLInputElement>('cerita-web')!.value, ms: Math.round(performance.now() - answeredAt) }), signal })
+      let res = await fetch('/ide', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ text: asked || input.value.trim(), name, contact, website: $<HTMLInputElement>('cerita-web')!.value, ms: Math.round(performance.now() - answeredAt), lang: lang() }), signal })
       let body = await res.json().catch(() => ({})) as { error?: string }
-      if (!res.ok) throw new Error(body.error ?? 'Belum terkirim. Coba lagi sebentar lagi.')
-      step(3, 'done', contact ? `Tersimpan, dengan ${name ? 'nama dan ' : ''}nomor WhatsApp Anda` : name ? 'Tersimpan, dengan nama Anda' : 'Tersimpan, tanpa nama dan nomor')
+      if (!res.ok) throw new Error(body.error ?? t('Belum terkirim. Coba lagi sebentar lagi.', 'Not sent yet. Please try again shortly.'))
+      step(3, 'done', contact ? t(`Tersimpan, dengan ${name ? 'nama dan ' : ''}nomor WhatsApp Anda`, `Saved, with your ${name ? 'name and ' : ''}WhatsApp number`) : name ? t('Tersimpan, dengan nama Anda', 'Saved, with your name') : t('Tersimpan, tanpa nama dan nomor', 'Saved, without a name or number'))
       // The form stays (hidden) so a second story can be sent the same way.
       form.hidden = true; list.replaceChildren(); openIdea.hidden = true; phone.value = ''; nameInput.value = ''
-      text.textContent = `Terima kasih${name ? `, ${name}` : ''}, idenya sudah sampai ke saya.${contact ? ' Kalau saya kerjakan, saya kabari lewat WhatsApp.' : ''}`
+      text.textContent = t(`Terima kasih${name ? `, ${name}` : ''}, idenya sudah sampai ke saya.${contact ? ' Kalau saya kerjakan, saya kabari lewat WhatsApp.' : ''}`, `Thank you${name ? `, ${name}` : ''}, your idea has reached me.${contact ? ' If I build it, I will let you know on WhatsApp.' : ''}`)
       button.disabled = false; button.removeAttribute('aria-busy')
     } catch (error) {
       if (signal.aborted) return
-      step(3, 'fail', 'Belum tersimpan')
-      msg.textContent = error instanceof TypeError ? 'Belum terkirim. Coba lagi sebentar lagi.' : String((error as Error).message)
+      step(3, 'fail', t('Belum tersimpan', 'Not saved'))
+      msg.textContent = error instanceof TypeError ? t('Belum terkirim. Coba lagi sebentar lagi.', 'Not sent yet. Please try again shortly.') : String((error as Error).message)
       button.disabled = false; button.removeAttribute('aria-busy')
     }
   }, { signal })
@@ -173,9 +180,9 @@ function matchItem(m: Match) {
   }
   li.append(Object.assign(document.createElement('p'), { textContent: m.why }))
   let row = document.createElement('div')
-  let more = Object.assign(document.createElement('button'), { type: 'button', textContent: 'Baca selengkapnya' })
+  let more = Object.assign(document.createElement('button'), { type: 'button', textContent: t('Baca selengkapnya', 'Read more') })
   more.dataset.open = `d-${id}`
-  row.append(more, Object.assign(document.createElement('a'), { href: m.url, textContent: `Buka ${m.url.replace('https://', '')} →` }))
+  row.append(more, Object.assign(document.createElement('a'), { href: m.url, textContent: `${t('Buka', 'Open')} ${m.url.replace('https://', '')} →` }))
   li.append(row)
   return li
 }
@@ -208,31 +215,31 @@ function heroChat(signal: AbortSignal) {
   form.addEventListener('submit', async (e) => {
     e.preventDefault()
     let body = text.value.trim()
-    if (!body) return fail(text, 'Tulis pesannya dulu.')
-    if (!isMessage(body)) return fail(text, NOT_A_MESSAGE)
+    if (!body) return fail(text, t('Tulis pesannya dulu.', 'Write your message first.'))
+    if (!isMessage(body)) return fail(text, t(NOT_A_MESSAGE, NOT_A_MESSAGE_EN))
     more.hidden = false
-    if (!phone.value.trim()) return fail(phone, 'Isi nomor WhatsApp supaya saya bisa membalas.')
+    if (!phone.value.trim()) return fail(phone, t('Isi nomor WhatsApp supaya saya bisa membalas.', 'Add your WhatsApp number so I can reply.'))
     send.disabled = true
     status.textContent = ''
     try {
       let res = await fetch('/pesan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-        body: JSON.stringify({ text: body, name: name.value, contact: phone.value, website: $<HTMLInputElement>('chat-web').value, ms: Math.round(performance.now() - startedAt) }),
+        body: JSON.stringify({ text: body, name: name.value, contact: phone.value, website: $<HTMLInputElement>('chat-web').value, ms: Math.round(performance.now() - startedAt), lang: lang() }),
       })
       let reply = await res.json().catch(() => ({})) as { error?: string }
-      if (!res.ok) throw new Error(reply.error ?? 'Belum terkirim. Coba lagi sebentar lagi.')
+      if (!res.ok) throw new Error(reply.error ?? t('Belum terkirim. Coba lagi sebentar lagi.', 'Not sent yet. Please try again shortly.'))
       log.append(
         Object.assign(document.createElement('p'), { className: 'msg me', textContent: body }),
-        Object.assign(document.createElement('span'), { className: 'me-meta', textContent: `Terkirim ✓ · saya balas lewat WhatsApp ke ${phone.value.trim()}` }),
+        Object.assign(document.createElement('span'), { className: 'me-meta', textContent: t(`Terkirim ✓ · saya balas lewat WhatsApp ke ${phone.value.trim()}`, `Sent ✓ · I will reply on WhatsApp to ${phone.value.trim()}`) }),
       )
       text.value = ''
       grow()
       startedAt = 0
       more.hidden = true
-      status.textContent = 'Pesan sudah masuk ke saya. Belum ada balasan dalam 1 hari? Kirim lagi di sini.'
+      status.textContent = t('Pesan sudah masuk ke saya. Belum ada balasan dalam 1 hari? Kirim lagi di sini.', 'Your message has reached me. No reply within 1 day? Send it again here.')
     } catch (error) {
       if (signal.aborted) return
-      status.textContent = error instanceof TypeError ? 'Belum terkirim. Periksa koneksi, lalu coba lagi.' : (error as Error).message
+      status.textContent = error instanceof TypeError ? t('Belum terkirim. Periksa koneksi, lalu coba lagi.', 'Not sent yet. Check your connection, then try again.') : (error as Error).message
     } finally {
       send.disabled = false
     }

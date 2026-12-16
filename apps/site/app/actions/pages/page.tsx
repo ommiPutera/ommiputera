@@ -3,6 +3,7 @@ import { unsafeHTML, type Handle } from 'remix/component'
 import { Document, SITE } from '../document.tsx'
 import { seats, type Seat, type Quota } from '../../data/quota.ts'
 import { HeroBehavior } from './public/mode.tsx'
+import { COPY, type Copy, type Lang } from './copy.ts'
 
 // Board "Tentang saya · desktop/HP": both copies ship, CSS shows one by width.
 
@@ -18,7 +19,12 @@ body:has(#mode-dark:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-f
 @supports not (color:oklch(0 0 0)){:root{--fg:#121212;--muted-fg:#5d5d5d;--border:#dedede;--card:#fafafa;--primary:#06eaff;--primary-ink:#007994;--panel:#050505}body:has(#mode-dark:checked){--bg:#050505;--fg:#fafafa;--muted-fg:#a6a6a6;--border:#242424;--card:#0b0b0b;--surface:#161616;--primary-ink:#06eaff;--panel:#0f0f0f}}
 @media (prefers-color-scheme:dark){body:has(#mode-system:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-fg:oklch(.724 0 0);--border:oklch(.26 0 0);--card:oklch(.15 0 0);--surface:oklch(.2 0 0);--primary-ink:oklch(.855 .146 206.481);--panel:oklch(.17 0 0);--scheme:dark;--on-light:none;--on-dark:block}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','DM Sans',system-ui,sans-serif;color-scheme:var(--scheme);transition:background-color .2s,color .2s}
-.mode{position:absolute;top:20px;left:20px;z-index:2;display:flex;gap:2px;margin:0;padding:4px;border:1px solid var(--border);border-radius:3rem;background:var(--card)}
+.corner{position:absolute;top:20px;left:20px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(var(--left) - 104px)}
+.lang{display:flex;gap:2px;padding:4px;border:1px solid var(--border);border-radius:3rem;background:var(--card)}
+.lang a{padding:7px 12px;border-radius:3rem;font-size:13px;font-weight:600;color:var(--muted-fg);text-decoration:none}
+.lang a[aria-current]{background:var(--fg);color:var(--bg)}
+.lang a:focus-visible{outline:2px solid var(--primary-ink);outline-offset:2px}
+.mode{display:flex;gap:2px;margin:0;padding:4px;border:1px solid var(--border);border-radius:3rem;background:var(--card)}
 .mode legend{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 .mode label{position:relative;padding:7px 14px;border-radius:3rem;font-size:13px;font-weight:500;color:var(--muted-fg);cursor:pointer;white-space:nowrap}
 .mode input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
@@ -407,12 +413,15 @@ span.scribble{background:linear-gradient(#10b981,#10b981) 0 100%/100% .14em no-r
 span.scribble::after{content:none}
 .scribble:focus-visible,.foot-card :is(a,button):focus-visible,.sheet button:focus-visible{outline:3px solid var(--fg);outline-offset:4px;border-radius:8px}
 /* HP: panel pindah ke bawah, penuh lebar. */
+/* Bahasa dan tampilan tidak muat sebaris di layar sempit: turun jadi dua baris, isi digeser ke bawah. */
+@media (max-width:900px){.hero-copy{padding-top:124px}}
 @media (max-width:800px){
 .jump{top:20px;right:20px}
+.corner{max-width:calc(100% - 104px)}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
 .sheet::backdrop{background:rgb(0 0 0 / .45)}
 .hero{display:flex;flex-direction:column}
-.hero-copy{order:1;width:auto;min-height:0;justify-content:flex-start;padding:max(92px,9svh) 20px 28px}
+.hero-copy{order:1;width:auto;min-height:0;justify-content:flex-start;padding:max(124px,9svh) 20px 28px}
 .more{display:none}
 .sheet{inset:auto 0 0;width:auto;max-height:88svh;border-left:0;border-top:1px solid var(--border);border-radius:24px 24px 0 0}
 .sheet-in{min-height:0}
@@ -433,124 +442,40 @@ span.scribble::after{content:none}
 @media (prefers-reduced-motion:reduce){.track{animation-duration:280s}.more svg{animation-duration:3.2s}html{scroll-behavior:auto}}
 `
 
-// Pertanyaan umum, dari desain beranda sebelumnya (docs/arsip/beranda-2026-12-16).
-const FAQ: [string, string][] = [
-  ['Bisa dicoba dulu sebelum bayar?', 'Bisa. BunyiBos gratis selamanya untuk 1 usaha, dan paket berbayarnya bisa dicoba 30 hari. YangBiasa bisa dicoba 30 hari tanpa bayar di muka.'],
-  ['Bayarnya bagaimana?', 'BunyiBos bisa bulanan atau tahunan; yang tahunan bisa lewat transfer bank dan dihitung harga 10 bulan. YangBiasa dibayar setahun sekali lewat QRIS atau transfer, tanpa perpanjangan otomatis.'],
-  ['Kalau saya telat bayar, data saya hilang?', 'Tidak. Di BunyiBos data tidak dihapus karena telat bayar. Di YangBiasa kasir tetap bisa memberi stamp; rekap dan laporan terkunci sampai diperpanjang.'],
-  ['Saya kurang paham teknologi. Bisa pakai?', 'Aplikasinya sengaja dibuat dengan huruf besar dan sedikit tombol. Kalau bingung, chat saya langsung; yang membalas saya sendiri, bukan mesin.'],
-  ['Ommi masih kerja kantoran?', 'Ya. Sehari-hari saya VP of Engineering di Migran Indonesia Asisten (MIA). BunyiBos dan YangBiasa saya buat dan rawat di luar jam kerja itu.'],
-  ['Kalau Ommi berhenti atau sakit?', 'Kalau sebuah produk dihentikan, atau saya tidak bisa lagi merawatnya, Anda saya beri tahu minimal 90 hari sebelumnya. Sebelum layanan berhenti, data Anda bisa diunduh.'],
-]
 
 // Data terstruktur beranda: orangnya, dua aplikasinya beserta harga, dan FAQ. Semua sama dengan isi halaman.
-const LANDING_LD = {
-  '@context': 'https://schema.org',
-  '@graph': [
-    {
-      '@type': 'Person', '@id': `${SITE}/#ommi`, name: 'Ommi Putera', url: SITE, image: `${SITE}/img/ommi-putera.jpg`,
-      jobTitle: 'VP of Engineering', worksFor: { '@type': 'Organization', name: 'Migran Indonesia Asisten' },
-      birthPlace: { '@type': 'Place', name: 'Kota Bengkulu' }, knowsLanguage: 'id',
-      description: 'Membuat dan merawat sendiri BunyiBos dan YangBiasa, aplikasi kecil untuk usaha di Indonesia.',
-    },
-    {
-      '@type': 'SoftwareApplication', name: 'BunyiBos', url: 'https://bunyibos.id', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
-      description: 'Omzet semua usaha di satu layar; setiap uang masuk berbunyi. Untuk toke sawit, rumah makan, apotek, laundry, dan kos.',
-      author: { '@id': `${SITE}/#ommi` },
-      offers: [
-        { '@type': 'Offer', name: '1 usaha', price: 0, priceCurrency: 'IDR' },
-        { '@type': 'Offer', name: '2–5 usaha', price: 149000, priceCurrency: 'IDR', description: 'per bulan' },
-      ],
-    },
-    {
-      '@type': 'SoftwareApplication', name: 'YangBiasa', url: 'https://yangbiasa.id', applicationCategory: 'BusinessApplication', operatingSystem: 'Web',
-      description: 'Kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan tidak perlu install apa pun.',
-      author: { '@id': `${SITE}/#ommi` },
-      offers: { '@type': 'Offer', name: 'Per outlet', price: 99000, priceCurrency: 'IDR', description: 'per tahun, coba 30 hari tanpa bayar di muka' },
-    },
-    { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-  ],
+function landingLd(c: Copy, lang: Lang) {
+  return {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'Person', '@id': `${SITE}/#ommi`, name: 'Ommi Putera', url: SITE, image: `${SITE}/img/ommi-putera.jpg`,
+        jobTitle: 'VP of Engineering', worksFor: { '@type': 'Organization', name: 'Migran Indonesia Asisten' },
+        birthPlace: { '@type': 'Place', name: c.ld.birthPlace }, knowsLanguage: ['id', 'en'],
+        description: c.ld.person,
+      },
+      {
+        '@type': 'SoftwareApplication', name: 'BunyiBos', url: 'https://bunyibos.id', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'id',
+        description: c.ld.bb,
+        author: { '@id': `${SITE}/#ommi` },
+        offers: [
+          { '@type': 'Offer', name: c.ld.bbFree, price: 0, priceCurrency: 'IDR' },
+          { '@type': 'Offer', name: c.ld.bbPaid, price: 149000, priceCurrency: 'IDR', description: c.ld.perMonth },
+        ],
+      },
+      {
+        '@type': 'SoftwareApplication', name: 'YangBiasa', url: 'https://yangbiasa.id', applicationCategory: 'BusinessApplication', operatingSystem: 'Web', inLanguage: 'id',
+        description: c.ld.yb,
+        author: { '@id': `${SITE}/#ommi` },
+        offers: { '@type': 'Offer', name: c.yb.rows[0][0], price: 99000, priceCurrency: 'IDR', description: c.ld.ybOffer },
+      },
+      { '@type': 'FAQPage', inLanguage: lang, mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+    ],
+  }
 }
 
-// Isi sheet. Semua fakta dari halaman Tentang lama, desain beranda lama (docs/arsip/beranda-2026-12-16), dan teks di layar aplikasinya.
-// kind mengatur bentuk daftar: timeline, pillars, checks, atau numbered.
-type Sheet = {
-  id: string; label: string; title: string; lead: string; ask: string
-  kind: 'timeline' | 'pillars' | 'checks' | 'numbered'; items: [string, string][]
-  stats?: [string, string][]; quote?: string; note?: string
-  logo?: string; href?: string; shots?: [string, string][]; price?: [string, string][]; priceNote?: string
-}
-const SHEETS: Sheet[] = [
-  { id: 'tentang', label: 'Tentang saya', title: 'Dari mana saya ((mulai)).', kind: 'timeline', ask: 'Halo Ommi, saya baru baca cerita Anda.',
-    lead: 'Anak Kota Bengkulu yang baru menulis kode pertamanya di umur 23, dan sekarang merawat dua aplikasi sendiri.',
-    stats: [['1998', 'lahir di Kota Bengkulu'], ['2021', 'kode pertama saya'], ['2', 'aplikasi saya rawat sendiri']],
-    quote: 'Aplikasi saya berbayar karena selama Anda membayar, saya punya ==alasan untuk terus merawatnya.==',
-    items: [
-      ['1998 · Kota Bengkulu', 'Lahir di kota kelahiran Ibu Fatmawati, Ibu Negara pertama Indonesia.'],
-      ['2021 · "Hello, World"', 'Saat pandemi saya ikut program Web and Mobile Development di Purwadhika, dan __menulis kode pertama saya__ di sana.'],
-      ['Dipay', 'Bekerja mulai sebagai Frontend Engineer, lalu menjadi Fullstack Engineer.'],
-      ['Sekarang', 'VP of Engineering di Migran Indonesia Asisten (MIA). Di luar jam kerja, saya membuat dan merawat BunyiBos dan YangBiasa, dibantu AI.'],
-    ] },
-  { id: 'misi', label: 'Misi', title: 'Pemilik usaha bisa ==tenang.==', kind: 'pillars', ask: 'Halo Ommi, saya baru baca misi Anda.',
-    lead: 'Bukan menjadi perusahaan besar. Cukup alat kecil yang menyelesaikan [[satu masalah nyata]] dengan baik, lalu dirawat selama Anda masih memakainya.',
-    stats: [['1', 'orang yang membuat, memperbaiki, dan membalas'], ['0', 'tim sales dan iklan besar'], ['Rp0', 'BunyiBos untuk 1 usaha']],
-    items: [
-      ['Sederhana', 'Huruf besar, sedikit tombol, bahasa sehari-hari. Bisa dipakai tanpa belajar lama.'],
-      ['Terjangkau', 'Saya bekerja sendiri dan dibantu AI, jadi tidak ada biaya kantor, tim sales, atau iklan besar yang harus Anda tanggung.'],
-      ['Dirawat oleh pembuatnya', 'Yang membuat, yang memperbaiki, dan yang membalas pesan Anda adalah orang yang sama: __saya__.'],
-    ] },
-  { id: 'privasi', label: 'Privasi', title: 'Data Anda tetap ((milik Anda)).', kind: 'checks', ask: 'Halo Ommi, saya mau tanya soal privasi data.',
-    lead: 'Janji yang sama di semua karya saya, dalam bahasa sehari-hari. Rincian sesuai UU PDP ada di halaman privasi tiap produk.',
-    stats: [['0', 'pelacak dan iklan di situs ini'], ['14 hari', 'batas cadangan ikut terhapus'], ['27/2022', 'UU Pelindungan Data Pribadi']],
-    items: [
-      ['Situs ini tidak melacak Anda', 'Tanpa iklan dan tanpa pelacak pihak lain.'],
-      ['Data tidak dijual', 'BunyiBos dan YangBiasa ==tidak menjual data Anda== dan tidak memakainya untuk iklan.'],
-      ['Data milik Anda', 'Catatan uang milik usaha Anda. Data pelanggan kedai milik kedai itu; kedai lain tidak bisa melihatnya.'],
-      ['Bisa dihapus sendiri', 'BunyiBos: Akun → Hapus akun, cadangan ikut terhapus paling lama 14 hari kemudian. YangBiasa: pelanggan menghapus datanya dari kartu, saat itu juga.'],
-      ['Telat bayar tidak menghapus data', 'Di BunyiBos data tetap ada. Di YangBiasa kasir tetap bisa memberi stamp walau paket habis.'],
-    ] },
-  { id: 'etika', label: 'Etika', title: '((Aturan main)) kita.', kind: 'numbered', ask: 'Halo Ommi, saya baru baca kode etik Anda.',
-    lead: 'Yang bisa Anda tagih dari saya, dan sedikit yang saya minta dari Anda.',
-    stats: [['2–3 jam', 'balasan di luar jam kantor'], ['1 hari', 'untuk keluhan'], ['90 hari', 'pemberitahuan sebelum pamit']],
-    items: [
-      ['Dibalas orang, bukan mesin', 'Pelanggan berbayar bisa chat WhatsApp saya langsung; pesannya saya baca dan balas sendiri.'],
-      ['Tidak menjanjikan yang belum ada', 'Fitur yang belum jadi saya tulis "sedang dibuat", bukan dijual duluan.'],
-      ['Jujur soal angka', 'Tidak ada testimoni karangan, angka pembeli palsu, atau notifikasi "baru saja membeli" yang dibuat-buat.'],
-      ['Mengaku kalau salah', 'Kalau ada yang rusak karena saya, saya beri tahu, saya perbaiki, dan saya jelaskan apa yang terjadi.'],
-      ['Pamit dengan pantas', 'Kalau sebuah produk dihentikan, Anda saya beri tahu minimal ==90 hari== sebelumnya, dan data Anda bisa diunduh.'],
-    ] },
-]
-
-const APP_SHEETS: Sheet[] = [
-  { id: 'bunyibos', label: 'BunyiBos', title: 'BunyiBos', logo: 'bunyibos-logo', href: 'https://bunyibos.id', kind: 'numbered', ask: 'Halo Ommi, saya mau tanya soal BunyiBos.',
-    lead: 'Omzet semua usaha Anda di satu layar, dan setiap uang masuk ((berbunyi)).',
-    shots: [['bunyibos-beranda.webp', 'Beranda pemilik: omzet hari ini dibanding biasanya'], ['bunyibos-notif.webp', 'Notifikasi uang masuk dari tiap usaha'], ['bunyibos-catat.webp', 'Layar setor kasir per cara bayar'], ['bunyibos-unit.webp', 'Omzet per unit usaha']],
-    stats: [['Rp0', 'untuk 1 usaha, selamanya'], ['30 hari', 'coba paket berbayar'], ['20', 'usaha dalam satu akun']],
-    items: [
-      ['Setiap uang masuk berbunyi', 'HP Anda berbunyi dan menampilkan jumlah serta asal usahanya, tanpa membuka aplikasi bank.'],
-      ['Omzet hari ini, dibanding biasanya', 'Beranda menunjukkan omzet sampai jam ini, dibanding kisaran biasa di jam yang sama.'],
-      ['Setor kasir yang sulit salah', 'Kasir menghitung per cara bayar: tunai, QRIS, dan transfer. Angkanya ditulis juga dalam kata, supaya __salah satu nol langsung ketahuan__.'],
-      ['Cocok untuk', 'Toke sawit, rumah makan, apotek, laundry, dan kos.'],
-      ['Data Anda', 'Catatan uang milik usaha Anda dan tidak dijual. Telat bayar tidak menghapus data.'],
-    ],
-    price: [['1 usaha', '==Gratis selamanya=='], ['2–5 usaha', 'Rp149 rb / bulan'], ['Bayar tahunan', 'Rp1,49 jt / tahun'], ['Lebih dari 5 usaha', '+Rp25 rb per usaha'], ['Chat WhatsApp saya', 'Khusus pelanggan berbayar']],
-    priceNote: 'Paling mahal Rp399 rb / bulan sampai 20 usaha. Tahunan bisa lewat transfer bank dan dihitung harga 10 bulan.' },
-  { id: 'yangbiasa', label: 'YangBiasa', title: 'YangBiasa', logo: 'yangbiasa-logo', href: 'https://yangbiasa.id', kind: 'numbered', ask: 'Halo Ommi, saya mau tanya soal YangBiasa.',
-    lead: 'Kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan ((tidak perlu install)) apa pun.',
-    shots: [['yangbiasa-kartu.webp', 'Kartu stamp di HP pelanggan'], ['yangbiasa-kasir.webp', 'Kasir cukup mengetik 4 digit nomor HP'], ['yangbiasa-pemilik.webp', 'Rekap pemilik: pelanggan yang kembali']],
-    stats: [['4 digit', 'cukup disebut di kasir'], ['0', 'aplikasi untuk diinstal pelanggan'], ['Rp99 rb', 'per outlet per tahun']],
-    items: [
-      ['Cukup sebut 4 digit', 'Pelanggan menyebut [[4 digit terakhir]] nomor HP-nya, lalu kasir memberi stamp.'],
-      ['Kartunya di WhatsApp', 'Link kartunya disimpan ke WhatsApp atau ke layar utama HP, tanpa install aplikasi.'],
-      ['Ingat pelanggan lama', 'Setiap tutup kasir, Anda tahu 3 pelanggan lama yang perlu disapa: yang sudah 14 hari atau lebih tidak datang.'],
-      ['Kalau paket habis', 'Kasir tetap bisa memberi stamp. Rekap dan laporan terkunci sampai diperpanjang.'],
-      ['Data pelanggan', 'Milik kedai itu; kedai lain tidak bisa melihatnya. Pelanggan bisa menghapus datanya sendiri dari kartu. Promo hanya untuk yang setuju, paling banyak 1 per bulan.'],
-    ],
-    price: [['Per outlet', 'Rp99.000 / tahun'], ['Masa coba', '==30 hari, tanpa bayar di muka=='], ['Cara bayar', 'QRIS atau transfer'], ['Pakai BunyiBos juga', 'Rp79.000 / outlet'], ['Chat WhatsApp saya', 'Khusus pelanggan berbayar']],
-    priceNote: 'Harga Rp79.000 berlaku untuk tahun pertama. Tidak diperpanjang otomatis.' },
-]
 // Kartu produk dan pil Peta situs disorot selama sheet-nya terbuka; murni CSS lewat :has().
-// Coretan tangan di teks sheet: ==sorot==, ((lingkar pink)), [[lingkar cyan]], __garis bawah__.
+// Coretan tangan di teks: ==sorot==, ((lingkar pink)), [[lingkar cyan]], __garis bawah__.
 const INK = /==(.+?)==|\(\((.+?)\)\)|\[\[(.+?)\]\]|__(.+?)__/g
 function ink(text: string) {
   let out: (string | ReturnType<typeof Mark>)[] = []
@@ -571,65 +496,65 @@ function Mark(m: RegExpMatchArray) {
 }
 
 // Visual mini per sheet, tampil di bawah angka ringkasan. Isinya dari teks sheet itu sendiri, bukan data baru.
-const SHEET_VISUAL: Record<string, () => ReturnType<typeof Mark>> = {
-  tentang: () => (
-    <figure class="one" aria-label="Satu orang untuk tiga peran">
+function sheetVisual(id: string, c: Copy) {
+  let v = c.v
+  if (id === 'tentang') return (
+    <figure class="one" aria-label={c.oneLabel}>
       <img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />
-      <ul><li>Membuat</li><li>Memperbaiki</li><li>Membalas pesan</li></ul>
-      <figcaption>Dari Kota Bengkulu, dikerjakan sendiri.</figcaption>
+      <ul>{c.roles.map((r) => <li>{r}</li>)}</ul>
+      <figcaption>{v.oneCaption}</figcaption>
     </figure>
-  ),
-  misi: () => (
-    <figure class="sv-vs" aria-label="Biaya yang tidak ikut Anda bayar">
-      <div><small>Biasanya ikut Anda bayar</small><span><s>Kantor</s><s>Tim sales</s><s>Iklan besar</s></span></div>
+  )
+  if (id === 'misi') return (
+    <figure class="sv-vs" aria-label={v.vsLabel}>
+      <div><small>{v.vsUsual}</small><span>{v.vsCosts.map((x) => <s>{x}</s>)}</span></div>
       <b aria-hidden="true">→</b>
-      <div><small>Di sini</small><span><em>1 pembuat</em><em>dibantu AI</em></span></div>
+      <div><small>{v.vsHere}</small><span>{v.vsUs.map((x) => <em>{x}</em>)}</span></div>
     </figure>
-  ),
-  privasi: () => (
-    <figure class="sv-del" aria-label="Hapus akun BunyiBos">
+  )
+  if (id === 'privasi') return (
+    <figure class="sv-del" aria-label={v.delLabel}>
       <span class="sv-del-bar"><i></i></span>
-      <span class="sv-del-ends"><span><b>Hari ini</b>Akun → Hapus akun</span><span><b>Paling lama 14 hari</b>cadangan ikut terhapus</span></span>
-      <figcaption>Contoh di BunyiBos. Di YangBiasa, pelanggan menghapus datanya dari kartu, saat itu juga.</figcaption>
+      <span class="sv-del-ends"><span><b>{v.delToday}</b>{v.delPath}</span><span><b>{v.delLast}</b>{v.delBackup}</span></span>
+      <figcaption>{v.delCaption}</figcaption>
     </figure>
-  ),
-  etika: () => (
-    <figure class="split" aria-label="Yang bisa Anda tagih dan yang saya minta">
-      <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />Bisa Anda tagih</span><ul><li>Dibalas orang</li><li>Jujur soal angka</li><li>Mengaku kalau salah</li><li>Pamit 90 hari</li></ul></div>
-      <div><span class="split-head">Saya minta dari Anda</span><ul><li>Saling sopan</li><li>Pakai dengan jujur</li><li>Kabari celah keamanan</li></ul></div>
+  )
+  if (id === 'etika') return (
+    <figure class="split" aria-label={v.ethLabel}>
+      <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />{v.ethMine}</span><ul>{v.ethMineItems.map((x) => <li>{x}</li>)}</ul></div>
+      <div><span class="split-head">{v.ethYours}</span><ul>{v.ethYoursItems.map((x) => <li>{x}</li>)}</ul></div>
     </figure>
-  ),
-  bunyibos: () => (
-    <figure class="sv-ladder" aria-label="Harga BunyiBos per jumlah usaha">
-      <span style="--h:18%"><i></i><b>Rp0</b><small>1 usaha</small></span>
-      <span style="--h:55%"><i></i><b>Rp149 rb</b><small>2–5 usaha / bulan</small></span>
-      <span style="--h:100%"><i></i><b>Rp399 rb</b><small>sampai 20 usaha / bulan</small></span>
+  )
+  if (id === 'bunyibos') return (
+    <figure class="sv-ladder" aria-label={v.ladderLabel}>
+      {v.ladder.map(([n, l], i) => <span style={`--h:${['18%', '55%', '100%'][i]}`}><i></i><b>{n}</b><small>{l}</small></span>)}
     </figure>
-  ),
-  yangbiasa: () => (
-    <figure class="sv-digits" aria-label="Cara memberi stamp di YangBiasa">
+  )
+  if (id === 'yangbiasa') return (
+    <figure class="sv-digits" aria-label={v.digitsLabel}>
       <span class="sv-keys"><i>•</i><i>•</i><i>•</i><i>•</i></span>
       <span class="sv-arrow" aria-hidden="true">→</span>
       <span class="sv-stamps">{[1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((n) => <i class={n <= 8 ? 'on' : ''}></i>)}</span>
-      <figcaption>Pelanggan sebut 4 digit terakhir nomor HP, kasir memberi stamp.</figcaption>
+      <figcaption>{v.digitsCaption}</figcaption>
     </figure>
-  ),
+  )
+  return null
 }
 
-const OPEN_CSS = [...SHEETS, ...APP_SHEETS].map(d => `body:has(#d-${d.id}[open]) :is(.app-card:has([data-open="d-${d.id}"]),.foot-card [data-open="d-${d.id}"])`).join(',') +
+const OPEN_CSS = [...COPY.id.sheets, ...COPY.id.appSheets].map(d => `body:has(#d-${d.id}[open]) :is(.app-card:has([data-open="d-${d.id}"]),.foot-card [data-open="d-${d.id}"])`).join(',') +
   '{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 35%,transparent)}'
 
 // Ukuran asli gambar, supaya browser menyisakan tempat sebelum gambar dimuat (tanpa geseran tata letak).
 const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], 'logo/saweria.png': [32, 32]}
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 // Kuota pelanggan berbayar: bilah dari 0 sampai batas, dengan alasannya.
-function Seats(seat: Seat, unit: string) {
+function Seats(seat: Seat, unit: string, c: Copy) {
   let s = seats(seat)
   return (
     <div class="quota">
-      <div class="quota-top"><span>Kuota pelanggan berbayar</span><b>{s.taken} / {s.max} {unit}</b></div>
-      <div class="quota-bar" role="progressbar" aria-label={`Kuota terisi ${s.taken} dari ${s.max} ${unit}`} aria-valuemin={0} aria-valuemax={s.max} aria-valuenow={s.taken}><i style={`width:${Math.max(s.pct, 2)}%`} /></div>
-      <p>{s.left > 0 ? `Sisa ${s.left} ${unit}. ` : 'Sudah penuh, tanya antrean lewat chat. '}Saya batasi supaya setiap pelanggan berbayar tetap saya balas sendiri lewat WhatsApp, bukan oleh tim atau bot.</p>
+      <div class="quota-top"><span>{c.quota}</span><b>{s.taken} / {s.max} {unit}</b></div>
+      <div class="quota-bar" role="progressbar" aria-label={c.quotaAria(s.taken, s.max, unit)} aria-valuemin={0} aria-valuemax={s.max} aria-valuenow={s.taken}><i style={`width:${Math.max(s.pct, 2)}%`} /></div>
+      <p>{s.left > 0 ? c.quotaLeft(s.left, unit) : c.quotaFull}{c.quotaWhy}</p>
     </div>
   )
 }
@@ -648,193 +573,181 @@ function Wall() {
   )
 }
 
-export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
+const BB_LOGO = <><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" /></>
+const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></>
+
+export function LandingPage(handle: Handle<{ quota?: Quota | null; lang?: Lang }>) {
   return () => {
   let q = handle.props.quota
+  let lang = handle.props.lang ?? 'id'
+  let c = COPY[lang]
+  let path = lang === 'en' ? '/en' : '/'
   return (
-    <Document title="Ommi Putera · pembuat BunyiBos dan YangBiasa" description="Aplikasi kecil untuk usaha Anda, dibuat dan dirawat sendiri oleh Ommi Putera. BunyiBos untuk omzet banyak usaha, YangBiasa untuk kartu stamp kedai kopi." font="general-sans" jsonLd={LANDING_LD}>
+    <Document title={c.title} description={c.description} font="general-sans" jsonLd={landingLd(c, lang)} lang={lang} path={path}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
       <main class="hero">
-        <a class="skip" href="#perkenalan">Lewati ke isi</a>
+        <a class="skip" href="#perkenalan">{c.skip}</a>
         <Wall />
         <details class="jump" id="jump">
-          <summary aria-label="Menu bagian halaman"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16" /><path class="i-close" d="M6 6l12 12M18 6L6 18" /></svg></summary>
-          <nav aria-label="Bagian halaman">
-            <a href="#chat">Kirim pesan</a>
-            <a href="#perkenalan">Perkenalan</a>
-            <a href="#karya">Dua aplikasi</a>
-            <a href="#janji">Janji saya</a>
-            <a href="#tanya">Tanya jawab</a>
-            <a href="#cerita">Ceritakan masalah</a>
-            <a href="#kontak">Kontak</a>
+          <summary aria-label={c.menu}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16" /><path class="i-close" d="M6 6l12 12M18 6L6 18" /></svg></summary>
+          <nav aria-label={c.sections}>
+            {c.jump.map(([href, label]) => <a href={href}>{label}</a>)}
           </nav>
         </details>
-        <fieldset class="mode">
-          <legend>Tampilan</legend>
-          <label><input type="radio" name="mode" id="mode-light" value="light" checked />Terang</label>
-          <label><input type="radio" name="mode" id="mode-dark" value="dark" />Gelap</label>
-          <label><input type="radio" name="mode" id="mode-system" value="system" /><span data-out="device">Ikuti perangkat</span></label>
-        </fieldset>
+        <div class="corner">
+          {/* Real links, so each language has its own address; the click also remembers the choice (cookie "bahasa"). */}
+          <nav class="lang" aria-label={c.language}>
+            <a href="/" hrefLang="id" lang="id" data-bahasa="id" aria-current={lang === 'id' ? 'page' : undefined} aria-label="Bahasa Indonesia">ID</a>
+            <a href="/en" hrefLang="en" lang="en" data-bahasa="en" aria-current={lang === 'en' ? 'page' : undefined} aria-label="English">EN</a>
+          </nav>
+          <fieldset class="mode">
+            <legend>{c.mode}</legend>
+            <label><input type="radio" name="mode" id="mode-light" value="light" checked />{c.light}</label>
+            <label><input type="radio" name="mode" id="mode-dark" value="dark" />{c.dark}</label>
+            <label><input type="radio" name="mode" id="mode-system" value="system" /><span data-out="device">{c.device}</span></label>
+          </fieldset>
+        </div>
         <HeroBehavior />
         <section class="hero-copy">
-          <h1 class="sr-only">Aplikasi usaha yang pembuatnya bisa Anda chat</h1>
-          <nav class="products" aria-label="Aplikasi saya">
+          <h1 class="sr-only">{c.h1}</h1>
+          <nav class="products" aria-label={c.myApps}>
             <a href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a>
             <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a>
           </nav>
           <div class="chatbox" id="chat">
             <div class="chatbox-head">
               <img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />
-              <div><b>Ommi Putera</b><span>Ikut membuat Indonesia sedikit lebih baik lewat aplikasi yang dikerjakan dengan sungguh-sungguh.</span></div>
+              <div><b>Ommi Putera</b><span>{c.tagline}</span></div>
             </div>
-            <p class="msg">Halo! Saya yang membuat dan merawat aplikasinya. Ada kendala atau ide? Tulis di sini, saya balas lewat WhatsApp.</p>
-            <p class="msg-meta">Dibalas saya sendiri, bukan bot · di luar jam kantor biasanya 2–3 jam</p>
+            <p class="msg">{c.hello}</p>
+            <p class="msg-meta">{c.helloMeta}</p>
             <div class="chat-log" id="chat-log" aria-live="polite"></div>
             {/* Kiriman masuk ke kotak pesan di core; Ommi membalas lewat WhatsApp ke nomor yang diisi. */}
             <form class="chat-form" id="chat-form" noValidate>
-              <label class="sr-only" for="chat-isi">Pesan untuk Ommi</label>
+              <label class="sr-only" for="chat-isi">{c.chatLabel}</label>
               <div class="compose">
-                <textarea id="chat-isi" aria-describedby="chat-status" rows={1} maxLength={1000} placeholder="Tulis pesan ke Ommi…"></textarea>
-                <button type="submit" class="send" aria-label="Kirim pesan"><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.6 21 3l-8.6 18-2.1-7.3z" fill="currentColor" /></svg></button>
+                <textarea id="chat-isi" aria-describedby="chat-status" rows={1} maxLength={1000} placeholder={c.chatPh}></textarea>
+                <button type="submit" class="send" aria-label={c.send}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M3 11.6 21 3l-8.6 18-2.1-7.3z" fill="currentColor" /></svg></button>
               </div>
               <div class="chat-more" id="chat-more" hidden>
                 <input class="trap" name="website" id="chat-web" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <div class="idea-fields">
-                  <label>Nama <span>(boleh kosong)</span><input id="chat-nama" type="text" autoComplete="name" maxLength={60} placeholder="Bu Rina" /></label>
-                  <label>Nomor WhatsApp<input id="chat-nomor" aria-describedby="chat-status" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0812 3456 7890" /></label>
+                  <label>{c.name} <span>{c.optional}</span><input id="chat-nama" type="text" autoComplete="name" maxLength={60} placeholder="Bu Rina" /></label>
+                  <label>{c.wa}<input id="chat-nomor" aria-describedby="chat-status" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0812 3456 7890" /></label>
                 </div>
-                <p class="chat-note">Pesan masuk ke kotak pesan saya, lalu saya balas lewat WhatsApp ke nomor ini.</p>
+                <p class="chat-note">{c.chatNote}</p>
               </div>
               <p class="chat-status" id="chat-status" role="status"></p>
             </form>
           </div>
-          <button type="button" class="hero-more" data-open="d-tentang" aria-haspopup="dialog">Tentang saya →</button>
-          <a class="more" href="#perkenalan">Gulir ke bawah<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
+          <button type="button" class="hero-more" data-open="d-tentang" aria-haspopup="dialog">{c.about}</button>
+          <a class="more" href="#perkenalan">{c.scroll}<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M12 4v15m0 0-6-6m6 6 6-6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg></a>
         </section>
-        <section class="intro" id="perkenalan" aria-label="Perkenalan">
-          <p>Sejak <mark>2021</mark> saya membuat aplikasi: mulai dari kelas Purwadhika, lalu di Dipay sebagai Frontend hingga Fullstack Engineer.</p>
-          <ol class="journey" aria-label="Perjalanan saya">
-            <li><b>2021</b><span>Purwadhika</span></li>
-            <li><b>Dipay</b><span>Frontend → Fullstack</span></li>
-            <li><b>Sekarang</b><span>VP Engineering di MIA</span></li>
+        <section class="intro" id="perkenalan" aria-label={c.introLabel}>
+          <p>{ink(c.intro1)}</p>
+          <ol class="journey" aria-label={c.journeyLabel}>
+            {c.journey.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}
           </ol>
-          <p>Sekarang saya VP of Engineering di Migran Indonesia Asisten. Di luar itu, saya membuat dan merawat <span class="ring ring-pink">dua aplikasi</span> sendiri, BunyiBos dan YangBiasa, dibantu AI untuk menulis dan menguji kode.</p>
-          <p>Yang membuat, yang memperbaiki, dan yang <span class="ring ring-cyan">membalas pesan</span> Anda adalah orang yang sama: saya. Di belakang aplikasi saya tidak ada merek besar, jadi yang Anda percaya adalah nama saya.</p>
-          <figure class="one" aria-label="Satu orang untuk tiga peran">
+          <p>{ink(c.intro2)}</p>
+          <p>{ink(c.intro3)}</p>
+          <figure class="one" aria-label={c.oneLabel}>
             <img src="/img/ommi-putera-192.webp" width="192" height="192" alt="Ommi Putera" />
-            <ul><li>Membuat</li><li>Memperbaiki</li><li>Membalas pesan</li></ul>
-            <figcaption>Satu orang, satu nomor WhatsApp.</figcaption>
+            <ul>{c.roles.map((r) => <li>{r}</li>)}</ul>
+            <figcaption>{c.oneCaption}</figcaption>
           </figure>
-          <p><a class="scribble" href="#chat" data-chat="">Mari ngobrol.</a></p>
+          <p><a class="scribble" href="#chat" data-chat="">{c.letsTalk}</a></p>
         </section>
         <section class="block" id="karya" aria-labelledby="karya-t">
-          <h2 id="karya-t">Dua aplikasi, <mark>satu pembuat.</mark></h2>
-          <p>Layar di bawah ini <span class="ring ring-cyan">layar aslinya</span>, bukan gambar contoh. Keduanya bisa dicoba dulu, dan saya batasi jumlah pelanggan berbayar supaya tetap bisa membalas sendiri setiap pesan.</p>
+          <h2 id="karya-t">{ink(c.karyaH)}</h2>
+          <p>{ink(c.karyaP)}</p>
           <article class="app-card">
-            <img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" />
-            <p>Omzet semua usaha Anda di satu layar. Setiap uang masuk berbunyi.</p>
-            <ul aria-label="Cocok untuk"><li>Toke sawit</li><li>Rumah makan</li><li>Apotek</li><li>Laundry</li><li>Kos</li></ul>
-            <dl>
-              <div><dt>1 usaha</dt><dd><mark>Gratis selamanya</mark></dd></div>
-              <div><dt>2–5 usaha</dt><dd>Rp149 rb / bulan</dd></div>
-              <div><dt>Bayar tahunan</dt><dd>Rp1,49 jt / tahun</dd></div>
-              <div><dt>Lebih dari 5 usaha</dt><dd>+Rp25 rb per usaha</dd></div>
-              <div><dt>Chat WhatsApp saya</dt><dd>Khusus pelanggan berbayar</dd></div>
-            </dl>
-            {q && Seats(q.bunyibos, 'akun')}
-            <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://bunyibos.id/?dari=ommiputera">Buka bunyibos.id →</a></div>
-            <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></span></div>
+            {BB_LOGO}
+            <p>{c.bb.desc}</p>
+            <ul aria-label={c.fits}>{c.bb.fits.map((f) => <li>{f}</li>)}</ul>
+            <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
+            {q && Seats(q.bunyibos, c.bb.unit, c)}
+            <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
+            <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt={c.bb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt={c.bb.shots[1]} loading="lazy" /></span></div>
           </article>
           <article class="app-card">
-            <img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" />
-            <p>Kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan tidak perlu install apa pun.</p>
-            <ul aria-label="Cocok untuk"><li>Kedai kopi</li></ul>
-            <dl>
-              <div><dt>Per outlet</dt><dd>Rp99.000 / tahun</dd></div>
-              <div><dt>Masa coba</dt><dd>30 hari, tanpa bayar di muka</dd></div>
-              <div><dt>Cara bayar</dt><dd>QRIS atau transfer</dd></div>
-              <div><dt>Perpanjangan</dt><dd>Tidak otomatis</dd></div>
-              <div><dt>Chat WhatsApp saya</dt><dd>Khusus pelanggan berbayar</dd></div>
-            </dl>
-            {q && Seats(q.yangbiasa, 'outlet')}
-            <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://yangbiasa.id/?dari=ommiputera">Buka yangbiasa.id →</a></div>
-            <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></span></div>
+            {YB_LOGO}
+            <p>{c.yb.desc}</p>
+            <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
+            <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
+            {q && Seats(q.yangbiasa, c.yb.unit, c)}
+            <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
+            <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt={c.yb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt={c.yb.shots[1]} loading="lazy" /></span></div>
           </article>
           <figure class="combo">
-            <span class="combo-logos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" /><b aria-hidden="true">+</b><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></span>
-            <span class="combo-price"><s>Rp99.000</s><strong>Rp79.000</strong><small>per outlet, tahun pertama YangBiasa</small></span>
-            <figcaption>Pakai keduanya? Harga ini berlaku dengan kode dari BunyiBos.</figcaption>
+            <span class="combo-logos">{BB_LOGO}<b aria-hidden="true">+</b>{YB_LOGO}</span>
+            <span class="combo-price"><s>{lang === 'en' ? 'Rp99,000' : 'Rp99.000'}</s><strong>{lang === 'en' ? 'Rp79,000' : 'Rp79.000'}</strong><small>{c.comboSmall}</small></span>
+            <figcaption>{c.comboCaption}</figcaption>
           </figure>
         </section>
         <section class="block" id="janji" aria-labelledby="janji-t">
-          <h2 id="janji-t">Yang sama di <span class="ring ring-pink">setiap</span> karya.</h2>
-          <p>Harganya murah karena saya <span class="scribble">bekerja sendiri</span>, dibantu AI. Tidak ada kantor, tim sales, atau iklan besar yang ikut Anda bayar.</p>
+          <h2 id="janji-t">{ink(c.janjiH)}</h2>
+          <p>{ink(c.janjiP)}</p>
           <ol class="promises">
-            <li><b>1</b><div><h3>Huruf besar, sedikit tombol</h3><p>Bisa dipakai tanpa kacamata baca dan tanpa belajar lama.</p></div>
-              <figure class="pv pv-type" aria-hidden="true"><span class="pv-aa">Aa</span><span class="pv-btn">Setor</span></figure></li>
-            <li><b>2</b><div><h3>Bisa dicoba dulu</h3><p>Gratis 30 hari, tanpa bayar di muka. Kalau tidak cocok, cukup berhenti.</p></div>
-              <figure class="pv pv-trial" aria-hidden="true"><strong>Rp0</strong><span class="pv-bar"><i></i></span><small>30 hari coba</small></figure></li>
-            <li><b>3</b><div><h3>Data Anda tidak dijual</h3><p>Tanpa iklan di aplikasi, tanpa pelacak pihak lain, dan bisa Anda hapus sendiri.</p></div>
-              <figure class="pv pv-data" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z" fill="currentColor" opacity=".18" /><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><span><s>iklan</s><s>pelacak</s></span></figure></li>
-            <li><b>4</b><div><h3>Dibalas orang, bukan mesin</h3><p>Pelanggan berbayar bisa chat WhatsApp saya langsung. Di luar jam kantor biasanya saya balas dalam 2–3 jam; keluhan secepatnya dalam 1 hari.</p></div>
-              <figure class="pv pv-chat" aria-hidden="true"><span class="pv-in"></span><span class="pv-out"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i></i></span><small>Ommi · 2–3 jam</small></figure></li>
+            <li><b>1</b><div><h3>{c.promises[0][0]}</h3><p>{c.promises[0][1]}</p></div>
+              <figure class="pv pv-type" aria-hidden="true"><span class="pv-aa">Aa</span><span class="pv-btn">{c.pvButton}</span></figure></li>
+            <li><b>2</b><div><h3>{c.promises[1][0]}</h3><p>{c.promises[1][1]}</p></div>
+              <figure class="pv pv-trial" aria-hidden="true"><strong>Rp0</strong><span class="pv-bar"><i></i></span><small>{c.pvTrial}</small></figure></li>
+            <li><b>3</b><div><h3>{c.promises[2][0]}</h3><p>{c.promises[2][1]}</p></div>
+              <figure class="pv pv-data" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z" fill="currentColor" opacity=".18" /><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><span><s>{c.pvAds}</s><s>{c.pvTrackers}</s></span></figure></li>
+            <li><b>4</b><div><h3>{c.promises[3][0]}</h3><p>{c.promises[3][1]}</p></div>
+              <figure class="pv pv-chat" aria-hidden="true"><span class="pv-in"></span><span class="pv-out"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i></i></span><small>{c.pvReply}</small></figure></li>
           </ol>
-          <figure class="split" aria-label="Pembagian kerja saya dan AI">
-            <div><span class="split-head"><i class="split-ai" aria-hidden="true">AI</i>Dibantu AI</span><ul><li>Menulis kode</li><li>Menguji kode</li></ul></div>
-            <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />Tetap saya sendiri</span><ul><li>Keputusan desain</li><li>Keamanan data Anda</li><li>Membalas pesan Anda</li></ul></div>
+          <figure class="split" aria-label={c.splitLabel}>
+            <div><span class="split-head"><i class="split-ai" aria-hidden="true">AI</i>{c.aiHead}</span><ul>{c.aiItems.map((x) => <li>{x}</li>)}</ul></div>
+            <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />{c.meHead}</span><ul>{c.meItems.map((x) => <li>{x}</li>)}</ul></div>
           </figure>
         </section>
         <section class="block faq" id="tanya" aria-labelledby="faq-t">
-          <h2 id="faq-t">Yang sering ditanyakan.</h2>
-          <p>Belum terjawab? <a class="scribble" href="#chat" data-chat="">Tanya saya langsung.</a></p>
-          {FAQ.map(([q, a]) => <details><summary>{q}</summary><p>{a}</p></details>)}
+          <h2 id="faq-t">{c.faqH}</h2>
+          <p>{c.faqNot} <a class="scribble" href="#chat" data-chat="">{c.faqAsk}</a></p>
+          {c.faq.map(([fq, a]) => <details><summary>{fq}</summary><p>{a}</p></details>)}
         </section>
         <section class="block" id="cerita" aria-labelledby="cerita-t">
-          <h2 id="cerita-t">Ada <span class="ring ring-pink">masalah lain</span> di usaha Anda?</h2>
-          <p>Ceritakan dengan bahasa sehari-hari. Asisten AI saya menjawab dulu: kalau ada aplikasi saya yang cocok, langsung ditunjukkan. Kalau belum ada, kirim sebagai ide dan <span class="scribble">saya baca sendiri</span>.</p>
-          <ol class="journey" aria-label="Alurnya">
-            <li><b>Anda bercerita</b><span>bahasa sehari-hari</span></li>
-            <li><b>AI mencocokkan</b><span>dengan BunyiBos dan YangBiasa</span></li>
-            <li><b>Jawaban</b><span>aplikasi yang cocok, atau ide ke saya</span></li>
+          <h2 id="cerita-t">{ink(c.ceritaH)}</h2>
+          <p>{ink(c.ceritaP)}</p>
+          <ol class="journey" aria-label={c.flowLabel}>
+            {c.flow.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}
           </ol>
           <div class="story">
-            <label class="sr-only" for="cerita-isi">Masalah usaha Anda</label>
-            <textarea id="cerita-isi" rows={4} maxLength={1000} placeholder="Contoh: saya punya tiga laundry dan susah tahu omzet harian masing-masing."></textarea>
+            <label class="sr-only" for="cerita-isi">{c.storyLabel}</label>
+            <textarea id="cerita-isi" rows={4} maxLength={1000} placeholder={c.storyPh}></textarea>
             <div class="story-actions">
-              <button type="button" id="cerita-tanya" class="story-btn">Tanyakan<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.6 21 3l-8.6 18-2.1-7.3z" fill="currentColor" /></svg></button>
-              <a id="cerita-wa" class="story-wa" href="#chat" data-chat="">atau kirim langsung ke saya</a>
+              <button type="button" id="cerita-tanya" class="story-btn">{c.ask}<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.6 21 3l-8.6 18-2.1-7.3z" fill="currentColor" /></svg></button>
+              <a id="cerita-wa" class="story-wa" href="#chat" data-chat="">{c.direct}</a>
             </div>
           </div>
-          <p class="note">Cerita Anda dibaca AI untuk dicocokkan, dan baru disimpan kalau Anda memilih mengirimnya sebagai ide.</p>
+          <p class="note">{c.storyNote}</p>
           <dialog class="sheet" id="d-cerita" aria-labelledby="d-cerita-t">
             <div class="sheet-in">
               <header>
                 <div>
-                  <h2 id="d-cerita-t">Jawaban untuk <span class="ring ring-cyan">cerita Anda</span></h2>
+                  <h2 id="d-cerita-t">{ink(c.answerH)}</h2>
                 </div>
-                <form method="dialog"><button aria-label="Tutup">×</button></form>
+                <form method="dialog"><button aria-label={c.close}>×</button></form>
               </header>
               <p class="asked" id="cerita-kutip"></p>
-              <ol class="steps" id="cerita-proses" aria-label="Proses asisten" aria-live="polite">
-                <li><b>Membaca cerita Anda</b><small></small></li>
-                <li><b>Mencocokkan dengan BunyiBos dan YangBiasa</b><small></small></li>
-                <li><b>Menyusun jawaban</b><small></small></li>
-                <li hidden><b>Mengirim ide ke Ommi</b><small></small></li>
+              <ol class="steps" id="cerita-proses" aria-label={c.stepsLabel} aria-live="polite">
+                {c.steps.map((s, i) => <li hidden={i === 3}><b>{s}</b><small></small></li>)}
               </ol>
                   <div class="reply" id="cerita-balas" hidden aria-live="polite">
-                    <p class="reply-head"><span class="reply-badge" aria-hidden="true">AI</span>Asisten Ommi<small id="cerita-sumber"></small></p>
+                    <p class="reply-head"><span class="reply-badge" aria-hidden="true">AI</span>{c.assistant}<small id="cerita-sumber"></small></p>
                     <p class="reply-text" id="cerita-teks"></p>
                     <ul class="reply-list" id="cerita-cocok"></ul>
-                    <button type="button" class="idea-open" id="cerita-ide-buka" hidden>Bukan ini yang saya cari, kirim sebagai ide</button>
+                    <button type="button" class="idea-open" id="cerita-ide-buka" hidden>{c.notThis}</button>
                     <form class="idea" id="cerita-ide" hidden>
-                      <p class="idea-hint">Isi kalau mau saya kabari. Boleh dikosongkan.</p>
+                      <p class="idea-hint">{c.ideaHint}</p>
                       {/* Perangkap bot: tersembunyi dari orang dan pembaca layar, hanya bot yang mengisinya. */}
                       <input class="trap" name="website" id="cerita-web" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                       <div class="idea-fields">
-                        <label>Nama<input id="cerita-nama" type="text" autoComplete="name" maxLength={60} placeholder="Bu Rina" /></label>
-                        <label>Nomor WhatsApp<input id="cerita-nomor" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812 3456 7890" /></label>
+                        <label>{c.name}<input id="cerita-nama" type="text" autoComplete="name" maxLength={60} placeholder="Bu Rina" /></label>
+                        <label>{c.wa}<input id="cerita-nomor" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812 3456 7890" /></label>
                       </div>
-                      <button type="submit" class="story-btn">Kirim sebagai ide</button>
+                      <button type="submit" class="story-btn">{c.sendIdea}</button>
                       <p class="idea-msg" id="cerita-pesan" role="status"></p>
                     </form>
                   </div>
@@ -843,25 +756,25 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
         </section>
         <footer class="site-foot" id="kontak">
           <div class="foot-card">
-            <div class="chatbox-head foot-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><div><b>Ommi Putera</b><span>Ikut membuat Indonesia sedikit lebih baik lewat aplikasi yang dikerjakan dengan sungguh-sungguh.</span></div></div>
+            <div class="chatbox-head foot-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><div><b>Ommi Putera</b><span>{c.tagline}</span></div></div>
             <div class="foot-links">
-            <h2 id="f-kontak">Kontak</h2>
+            <h2 id="f-kontak">{c.contact}</h2>
             <ul aria-labelledby="f-kontak">
-              <li><a href="#chat" data-chat=""><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>Kirim pesan</a></li>
-              <li><a href="https://saweria.co/ommiputera"><img src="/img/logo/saweria.png" width="32" height="32" alt="" />Dukung di Saweria</a></li>
+              <li><a href="#chat" data-chat=""><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path d="M4 5.5A2.5 2.5 0 0 1 6.5 3h11A2.5 2.5 0 0 1 20 5.5v8a2.5 2.5 0 0 1-2.5 2.5H10l-4.5 4v-4A1.5 1.5 0 0 1 4 14.5z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round" /></svg>{c.send}</a></li>
+              <li><a href="https://saweria.co/ommiputera"><img src="/img/logo/saweria.png" width="32" height="32" alt="" />{c.saweria}</a></li>
             </ul>
-            <h2 id="f-peta">Peta situs</h2>
+            <h2 id="f-peta">{c.siteMap}</h2>
             <ul aria-labelledby="f-peta">
-              {SHEETS.map(d => <li><button type="button" data-open={`d-${d.id}`} aria-haspopup="dialog">{d.label}</button></li>)}
+              {c.sheets.map(d => <li><button type="button" data-open={`d-${d.id}`} aria-haspopup="dialog">{d.label}</button></li>)}
             </ul>
-            <h2 id="f-aplikasi">Aplikasi</h2>
+            <h2 id="f-aplikasi">{c.apps}</h2>
             <ul aria-labelledby="f-aplikasi">
               <li><a class="foot-logo" href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a></li>
               <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a></li>
             </ul>
             </div>
           </div>
-          {[...SHEETS, ...APP_SHEETS].map(d => (
+          {[...c.sheets, ...c.appSheets].map(d => (
             <dialog class="sheet" id={`d-${d.id}`} aria-labelledby={`d-${d.id}-t`}>
               <div class="sheet-in">
                 <header>
@@ -871,22 +784,22 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
                       : ink(d.title)}</h2>
                     <p class="sheet-lead">{ink(d.lead)}</p>
                   </div>
-                  <form method="dialog"><button aria-label="Tutup">×</button></form>
+                  <form method="dialog"><button aria-label={c.close}>×</button></form>
                 </header>
                 {d.shots && <div class="sheet-shots">{d.shots.map(([f, alt]) => <figure><span class="phone"><img src={`/img/${f}`} {...dims(f)} alt={alt} loading="lazy" /></span><figcaption>{alt}</figcaption></figure>)}</div>}
                 {d.stats && <ul class="sheet-stats">{d.stats.map(([n, l]) => <li><strong>{n}</strong><span>{l}</span></li>)}</ul>}
-                {SHEET_VISUAL[d.id]?.()}
+                {sheetVisual(d.id, c)}
                 {d.quote && <blockquote class="sheet-quote">{ink(d.quote)}</blockquote>}
                 <ol class={`sheet-list ${d.kind}`}>{d.items.map(([h, t]) => <li><h3>{h}</h3><p>{ink(t)}</p></li>)}</ol>
                 {d.note && <p class="sheet-note">{ink(d.note)}</p>}
-                {d.price && <section class="sheet-price" aria-label={`Harga ${d.title}`}>
+                {d.price && <section class="sheet-price" aria-label={`${c.priceOf} ${d.title}`}>
                   <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-                  {q && (d.id === 'bunyibos' || d.id === 'yangbiasa') && Seats(q[d.id], d.id === 'bunyibos' ? 'akun' : 'outlet')}
+                  {q && (d.id === 'bunyibos' || d.id === 'yangbiasa') && Seats(q[d.id], d.id === 'bunyibos' ? c.bb.unit : c.yb.unit, c)}
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 <div class="sheet-cta">
-                  {d.href && <a class="sheet-link" href={`${d.href}/?dari=ommiputera`}>Buka {d.href.replace('https://', '')} →</a>}
-                  <a class="sheet-chat" href="#chat" data-chat={d.ask}>{d.href ? `Tanya soal ${d.label}` : 'Tanya saya langsung'}</a>
+                  {d.href && <a class="sheet-link" href={`${d.href}/?dari=ommiputera`}>{c.open} {d.href.replace('https://', '')} →</a>}
+                  <a class="sheet-chat" href="#chat" data-chat={d.ask}>{d.href ? `${c.askAbout} ${d.label}` : c.askDirect}</a>
                 </div>
               </div>
             </dialog>
@@ -898,4 +811,3 @@ export function LandingPage(handle: Handle<{ quota?: Quota | null }>) {
   )
   }
 }
-

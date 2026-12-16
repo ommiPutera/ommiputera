@@ -29,7 +29,10 @@ const SCHEMA = {
   additionalProperties: false,
 } as const
 
-export async function aiMatch(story: string): Promise<Match[] | null> {
+// Visitors of /en get the reason in English; everything else about the prompt stays the same.
+const ENGLISH = ' Pengguna ini membaca halaman bahasa Inggris: tulis alasannya dalam bahasa Inggris sehari-hari (maksimal 25 kata, menyapa dengan "you"), bukan Bahasa Indonesia.'
+
+export async function aiMatch(story: string, lang: 'id' | 'en' = 'id'): Promise<Match[] | null> {
   if (!client) return null
   try {
     let response = await client.beta.messages.create({
@@ -38,7 +41,7 @@ export async function aiMatch(story: string): Promise<Match[] | null> {
       betas: ['server-side-fallback-2026-07-01'],
       fallbacks: 'default',
       output_config: { effort: 'low', format: { type: 'json_schema', schema: SCHEMA } },
-      system: SYSTEM,
+      system: lang === 'en' ? SYSTEM + ENGLISH : SYSTEM,
       messages: [{ role: 'user', content: story.slice(0, 1000) }],
     }, { timeout: 20_000 })
     if (response.stop_reason === 'refusal') return null
@@ -50,7 +53,7 @@ export async function aiMatch(story: string): Promise<Match[] | null> {
       let p = SOLUTIONS.find((s) => s.name === c.produk)
       if (!p || seen.has(p.name)) return []
       seen.add(p.name)
-      return [{ name: p.name, url: p.url, shot: p.shot, why: String(c.alasan || p.why).slice(0, 240) }]
+      return [{ name: p.name, url: p.url, shot: p.shot, why: String(c.alasan || (lang === 'en' ? p.whyEn : p.why)).slice(0, 240) }]
     })
   } catch (error) {
     if (error instanceof Anthropic.RateLimitError) console.warn(JSON.stringify({ level: 'warn', msg: 'AI kena batas', status: 429 }))

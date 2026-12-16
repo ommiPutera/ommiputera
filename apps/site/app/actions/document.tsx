@@ -17,18 +17,19 @@ export interface DocumentProps {
   path?: string
   font?: string
   jsonLd?: object
+  lang?: 'id' | 'en'
 }
 
 export const SITE = 'https://ommiputera.com'
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    let { children, title, description, path = '/', font = 'dm-sans-latin', jsonLd } = handle.props
+    let { children, title, description, path = '/', font = 'dm-sans-latin', jsonLd, lang = 'id' } = handle.props
     let url = SITE + path
     let { href, importMap, preloads } = scriptEntry
     let nonce = getCspNonce(getContext())
     return (
-      <html lang="id">
+      <html lang={lang}>
         <head>
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -42,8 +43,14 @@ export function Document(handle: Handle<DocumentProps>) {
           <title>{title}</title>
           <meta name="description" content={description} />
           <link rel="canonical" href={url} />
+          {/* Both language versions of the homepage point at each other; other pages have one language. */}
+          {(path === '/' || path === '/en') && <>
+            <link rel="alternate" hrefLang="id" href={`${SITE}/`} />
+            <link rel="alternate" hrefLang="en" href={`${SITE}/en`} />
+            <link rel="alternate" hrefLang="x-default" href={`${SITE}/`} />
+          </>}
           <meta property="og:type" content="website" />
-          <meta property="og:locale" content="id_ID" />
+          <meta property="og:locale" content={lang === 'en' ? 'en_US' : 'id_ID'} />
           <meta property="og:site_name" content="Ommi Putera" />
           <meta property="og:url" content={url} />
           <meta property="og:title" content={title} />
@@ -51,7 +58,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta property="og:image" content={`${SITE}/img/og.jpg`} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
-          <meta property="og:image:alt" content="Ommi Putera, pembuat BunyiBos dan YangBiasa" />
+          <meta property="og:image:alt" content={lang === 'en' ? 'Ommi Putera, maker of BunyiBos and YangBiasa' : 'Ommi Putera, pembuat BunyiBos dan YangBiasa'} />
           <meta name="twitter:card" content="summary_large_image" />
           <meta name="author" content="Ommi Putera" />
           {/* Data terstruktur untuk mesin pencari dan asisten AI; isinya fakta yang sama dengan halaman. */}

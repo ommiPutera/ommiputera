@@ -16,3 +16,4 @@
 ## Halaman
 
 - [Beranda](https://ommiputera.com/): perkenalan, kedua aplikasi, harga, tanya jawab, dan jendela chat untuk mengirim pesan ke Ommi.
+- [Homepage in English](https://ommiputera.com/en): the same page in English; prices stay in Indonesian rupiah (IDR).

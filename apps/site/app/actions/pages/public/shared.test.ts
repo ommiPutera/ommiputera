@@ -18,3 +18,11 @@ describe('isMessage', () => {
     for (let t of ['asdasd qweqwe', 'kmkmkm', 'hallo asdasd akmkmakmca']) assert.equal(isMessage(t), false, t)
   })
 })
+
+describe('English', () => {
+  it('accepts English stories and messages, still rejects gibberish', () => {
+    for (let t of ['I run three laundries and it is hard to know the daily revenue', 'My stock never matches the records', 'Customers at my coffee shop rarely come back']) assert.equal(isStory(t), true, t)
+    for (let t of ['Hi, how much does BunyiBos cost?', 'Can I get a demo next week?']) assert.equal(isMessage(t), true, t)
+    for (let t of ['hello asdasd qweqwe kmkmkm', 'the asdasd zxcvb']) assert.equal(isMessage(t), false, t)
+  })
+})

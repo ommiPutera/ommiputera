@@ -40,6 +40,40 @@ describe('halaman', () => {
   })
 })
 
+describe('bahasa', () => {
+  let get = (path: string, headers: Record<string, string> = {}) => router.fetch(new Request(new URL(path, B), { headers }))
+  it('GET /en menampilkan versi Inggris', async () => {
+    let res = await get('/en')
+    assert.equal(res.status, 200)
+    let html = await res.text()
+    assert.match(html, /<html lang="en"/)
+    assert.match(html, /<link rel="canonical" href="https:\/\/ommiputera.com\/en"/)
+    assert.match(html, /<h1[^>]*>Business apps whose maker you can chat with<\/h1>/)
+  })
+  it('kedua halaman saling menunjuk lewat hreflang', async () => {
+    for (let path of ['/', '/en']) {
+      let html = await (await get(path)).text()
+      assert.match(html, /hreflang="id" href="https:\/\/ommiputera.com\/"/i, path)
+      assert.match(html, /hreflang="en" href="https:\/\/ommiputera.com\/en"/i, path)
+      assert.match(html, /hreflang="x-default" href="https:\/\/ommiputera.com\/"/i, path)
+    }
+  })
+  it('pengunjung luar Indonesia diarahkan ke /en, kecuali sudah memilih', async () => {
+    let us = await get('/', { 'CF-IPCountry': 'US' })
+    assert.equal(us.status, 302)
+    assert.equal(us.headers.get('Location'), '/en')
+    assert.match(us.headers.get('Vary') ?? '', /Cookie/)
+    assert.equal((await get('/', { 'CF-IPCountry': 'ID' })).status, 200)
+    assert.equal((await get('/', { 'CF-IPCountry': 'US', Cookie: 'bahasa=id' })).status, 200)
+    assert.equal((await get('/en', { 'CF-IPCountry': 'ID', Cookie: 'bahasa=id' })).status, 200)
+  })
+  it('kesalahan dijawab dalam bahasa Inggris untuk /en', async () => {
+    let res = await post('/pesan')({ text: 'asdasd qweqwe', contact: '081234567890', lang: 'en' })
+    assert.equal(res.status, 400)
+    assert.match((await res.json() as { error: string }).error, /could not make sense/)
+  })
+})
+
 describe('cocokkan', () => {
   it('menolak cerita terlalu pendek', async () => {
     let res = await ask({ story: 'abc' })
@@ -75,6 +109,15 @@ describe('keywordMatch', () => {
   })
   it('stok gudang tidak cocok dengan apa pun', () => {
     assert.equal(keywordMatch('Stok gudang sering tidak cocok').length, 0)
+  })
+})
+
+describe('keywordMatch English', () => {
+  it('cocok untuk cerita berbahasa Inggris, alasannya dalam bahasa Inggris', () => {
+    let [m] = keywordMatch('Customers at my coffee shop rarely come back', 'en')
+    assert.equal(m?.name, 'YangBiasa')
+    assert.match(m!.why, /Stamp cards/)
+    assert.equal(keywordMatch('My cashier deposits never match the revenue', 'en')[0]?.name, 'BunyiBos')
   })
 })
 
