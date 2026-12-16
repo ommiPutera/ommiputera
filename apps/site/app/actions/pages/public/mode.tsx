@@ -39,8 +39,17 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         heroChat(handle.signal)
         openChat(handle.signal)
         pauseWall(handle.signal)
+        // A click outside the sheet closes it. On desktop the page beside the sheet stays visible, so the click
+        // also reaches what was under the pointer: another "Baca selengkapnya" opens its sheet in one click.
+        let beside = matchMedia('(min-width: 801px)')
         for (let d of document.querySelectorAll('dialog'))
-          d.addEventListener('click', e => e.target === d && d.close(), { signal: handle.signal })
+          d.addEventListener('click', (e) => {
+            if (e.target !== d) return
+            d.close()
+            if (!beside.matches) return
+            let hit = document.elementFromPoint(e.clientX, e.clientY)?.closest<HTMLElement>('a,button,summary,label')
+            hit?.click()
+          }, { signal: handle.signal })
       })}
     />
   )

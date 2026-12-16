@@ -124,7 +124,7 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 /* Layar asli, bisa digeser ke samping. */
 .sheet-shots{display:flex;gap:12px;margin:24px -28px 0;padding:0 28px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 28px;scrollbar-width:none}
 .sheet-shots figure{flex:none;margin:0;scroll-snap-align:start}
-.sheet-shots img{display:block;height:300px;width:auto;border:1px solid var(--border);border-radius:18px}
+.sheet-shots img{display:block;height:300px;width:auto}
 .sheet-shots figcaption{max-width:150px;margin-top:8px;font-size:12px;line-height:1.4;color:var(--muted-fg)}
 /* Tiga angka kunci. */
 .sheet-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:24px 0 0;padding:0;list-style:none}
@@ -249,7 +249,12 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .app-card:has(.peek){overflow:hidden;padding-bottom:0}
 /* Layar menempel di tepi bawah kartu, terpotong oleh kartu itu sendiri. */
 .peek{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:190px;margin:20px 0 0;overflow:hidden}
-.peek img{width:100%;height:auto;border:1px solid var(--border);border-bottom:0;border-radius:18px 18px 0 0}
+/* Bingkai HP: semua screenshot aplikasi tampil di dalam ponsel, lengkap dengan pulau kamera. */
+.phone{position:relative;display:block;padding:5px;border-radius:30px;background:#141414;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08),0 12px 28px -14px rgb(0 0 0/.45)}
+.phone::before{content:"";position:absolute;z-index:1;top:10px;left:50%;width:28%;height:8px;border-radius:8px;background:#000;transform:translateX(-50%)}
+.phone img{display:block;border-radius:25px}
+.peek .phone{padding-bottom:0;border-radius:28px 28px 0 0}
+.peek .phone img{width:100%;height:auto;border-radius:23px 23px 0 0}
 .note{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted-fg)}
 .combo{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 20px;margin:14px 0 0;padding:16px 20px;border:1.5px dashed var(--border);border-radius:24px}
 .combo-logos{display:flex;align-items:center;gap:8px}
@@ -689,7 +694,7 @@ export function LandingPage() {
               <div><dt>Lebih dari 5 usaha</dt><dd>+Rp25 rb per usaha</dd></div>
             </dl>
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://bunyibos.id/?dari=ommiputera">Buka bunyibos.id →</a></div>
-            <div class="peek"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></div>
+            <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></span></div>
           </article>
           <article class="app-card">
             <img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" />
@@ -702,7 +707,7 @@ export function LandingPage() {
               <div><dt>Perpanjangan</dt><dd>Tidak otomatis</dd></div>
             </dl>
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">Baca selengkapnya</button><a href="https://yangbiasa.id/?dari=ommiputera">Buka yangbiasa.id →</a></div>
-            <div class="peek"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></div>
+            <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></span></div>
           </article>
           <figure class="combo">
             <span class="combo-logos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" /><b aria-hidden="true">+</b><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></span>
@@ -817,7 +822,7 @@ export function LandingPage() {
                   </div>
                   <form method="dialog"><button aria-label="Tutup">×</button></form>
                 </header>
-                {d.shots && <div class="sheet-shots">{d.shots.map(([f, alt]) => <figure><img src={`/img/${f}`} {...dims(f)} alt={alt} loading="lazy" /><figcaption>{alt}</figcaption></figure>)}</div>}
+                {d.shots && <div class="sheet-shots">{d.shots.map(([f, alt]) => <figure><span class="phone"><img src={`/img/${f}`} {...dims(f)} alt={alt} loading="lazy" /></span><figcaption>{alt}</figcaption></figure>)}</div>}
                 {d.stats && <ul class="sheet-stats">{d.stats.map(([n, l]) => <li><strong>{n}</strong><span>{l}</span></li>)}</ul>}
                 {SHEET_VISUAL[d.id]?.()}
                 {d.quote && <blockquote class="sheet-quote">{ink(d.quote)}</blockquote>}
