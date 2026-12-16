@@ -594,7 +594,7 @@ const OPEN_CSS = [...SHEETS, ...APP_SHEETS].map(d => `body:has(#d-${d.id}[open])
   '{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 35%,transparent)}'
 
 // Ukuran asli gambar, supaya browser menyisakan tempat sebelum gambar dimuat (tanpa geseran tata letak).
-const SIZE: Record<string, [number, number]> = {'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.png': [480, 132], 'logo/bunyibos-logo-gelap.png': [480, 132], 'logo/yangbiasa-logo.png': [516, 132], 'logo/yangbiasa-logo-gelap.png': [516, 132], 'logo/saweria.png': [32, 32]}
+const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], 'logo/saweria.png': [32, 32]}
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 function Wall() {
   return () => (
@@ -603,7 +603,7 @@ function Wall() {
         {[0, 1, 2, 3].map((c) => {
           // Tiap kolom mulai dari gambar berbeda; daftar diulang dua kali supaya translate -50% menyambung tanpa jeda.
           let shots = [...SHOTS.slice(c * 2), ...SHOTS.slice(0, c * 2)]
-          return <div key={c} class="col"><div class="track">{[...shots, ...shots].map((f, i) => <img key={i} src={`/img/${f}`} {...dims(f)} alt="" decoding="async" />)}</div></div>
+          return <div key={c} class="col"><div class="track">{[...shots, ...shots].map((f, i) => <img key={i} src={`/img/dinding/${f}`} {...dims(`dinding/${f}`)} alt="" decoding="async" />)}</div></div>
         })}
       </div>
     </div>
@@ -627,8 +627,8 @@ export function LandingPage() {
         <section class="hero-copy">
           <h1 class="sr-only">Aplikasi usaha yang pembuatnya bisa Anda chat</h1>
           <nav class="products" aria-label="Aplikasi saya">
-            <a href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a>
-            <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a>
+            <a href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a>
+            <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a>
           </nav>
           <div class="chatbox" id="chat">
             <div class="chatbox-head">
@@ -679,7 +679,7 @@ export function LandingPage() {
           <h2 id="karya-t">Dua aplikasi, <mark>satu pembuat.</mark></h2>
           <p>Layar di bawah ini <span class="ring ring-cyan">layar aslinya</span>, bukan gambar contoh. Keduanya bisa dicoba dulu, dan saya batasi jumlah pelanggan berbayar supaya tetap bisa membalas sendiri setiap pesan.</p>
           <article class="app-card">
-            <img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="BunyiBos" />
+            <img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" />
             <p>Omzet semua usaha Anda di satu layar. Setiap uang masuk berbunyi.</p>
             <ul aria-label="Cocok untuk"><li>Toke sawit</li><li>Rumah makan</li><li>Apotek</li><li>Laundry</li><li>Kos</li></ul>
             <dl>
@@ -692,7 +692,7 @@ export function LandingPage() {
             <div class="peek"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt="Layar beranda pemilik BunyiBos" loading="lazy" /><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt="Layar setor kasir BunyiBos" loading="lazy" /></div>
           </article>
           <article class="app-card">
-            <img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="YangBiasa" />
+            <img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" />
             <p>Kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan tidak perlu install apa pun.</p>
             <ul aria-label="Cocok untuk"><li>Kedai kopi</li></ul>
             <dl>
@@ -705,7 +705,7 @@ export function LandingPage() {
             <div class="peek"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt="Kartu stamp YangBiasa di HP pelanggan" loading="lazy" /><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt="Layar kasir YangBiasa" loading="lazy" /></div>
           </article>
           <figure class="combo">
-            <span class="combo-logos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="BunyiBos" /><b aria-hidden="true">+</b><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="YangBiasa" /></span>
+            <span class="combo-logos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" /><b aria-hidden="true">+</b><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></span>
             <span class="combo-price"><s>Rp99.000</s><strong>Rp79.000</strong><small>per outlet, tahun pertama YangBiasa</small></span>
             <figcaption>Pakai keduanya? Harga ini berlaku dengan kode dari BunyiBos.</figcaption>
           </figure>
@@ -800,8 +800,8 @@ export function LandingPage() {
             </ul>
             <h2 id="f-aplikasi">Aplikasi</h2>
             <ul aria-labelledby="f-aplikasi">
-              <li><a class="foot-logo" href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.png" width="480" height="132" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.png" width="480" height="132" alt="" /></a></li>
-              <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.png" width="516" height="132" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.png" width="516" height="132" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a></li>
             </ul>
             </div>
           </div>
@@ -811,7 +811,7 @@ export function LandingPage() {
                 <header>
                   <div>
                     <h2 id={`d-${d.id}-t`}>{d.logo
-                      ? <><img class="on-light" src={`/img/logo/${d.logo}.png`} {...dims(`logo/${d.logo}.png`)} alt={d.title} /><img class="on-dark" src={`/img/logo/${d.logo}-gelap.png`} {...dims(`logo/${d.logo}-gelap.png`)} alt={d.title} /></>
+                      ? <><img class="on-light" src={`/img/logo/${d.logo}.webp`} {...dims(`logo/${d.logo}.webp`)} alt={d.title} /><img class="on-dark" src={`/img/logo/${d.logo}-gelap.webp`} {...dims(`logo/${d.logo}-gelap.webp`)} alt={d.title} /></>
                       : ink(d.title)}</h2>
                     <p class="sheet-lead">{ink(d.lead)}</p>
                   </div>

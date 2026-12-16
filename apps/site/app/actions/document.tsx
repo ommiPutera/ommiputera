@@ -4,7 +4,11 @@ import { getContext } from 'remix/middleware/async-context'
 import { getCspNonce } from 'remix/middleware/csp'
 
 import { scriptEntry } from '../assets.ts'
-import { staticUrl } from '../static-url.ts'
+import { readFileSync } from 'node:fs'
+
+
+// Inlined: 1 KB of @font-face is cheaper than a render-blocking request.
+const FONT_CSS = readFileSync(new URL('../../public/fonts/fonts.css', import.meta.url), 'utf8')
 
 export interface DocumentProps {
   children?: RemixNode
@@ -34,7 +38,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <link rel="apple-touch-icon" href="/img/ommi-putera-192.png" />
           {/* Self-hosted font (public/fonts): no Google request. */}
           <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
-          <link rel="stylesheet" href={staticUrl('/fonts/fonts.css')} />
+          <style innerHTML={unsafeHTML(FONT_CSS)} />
           <title>{title}</title>
           <meta name="description" content={description} />
           <link rel="canonical" href={url} />
