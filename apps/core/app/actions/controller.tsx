@@ -96,6 +96,8 @@ export default createController(routes, {
       })
     },
     passkeys: (context) => passkeysPage(context),
+    // Ends the session in this browser only; other devices stay in until their cookie expires.
+    logout: () => new Response(null, { status: 303, headers: { Location: routes.login.href(), 'Set-Cookie': 'core_sesi=; Path=/; HttpOnly; SameSite=Strict; Max-Age=0' } }),
     async passkeyAdd(context) {
       if (!canKeep()) return passkeysPage(context, 'CORE_DATA_DIR belum diisi.')
       let p = verifyRegistration(

@@ -242,5 +242,11 @@ describe('core', () => {
     let home = await router.fetch(new Request('http://localhost/', { headers: { Cookie: cookie.split(';')[0] } }))
     assert.equal(home.status, 200)
     assert.match(await home.text(), /pendaftar/)
+
+    let out = await post('/keluar', {}, { Cookie: cookie.split(';')[0] })
+    assert.equal(out.status, 303)
+    assert.equal(out.headers.get('Location'), '/masuk')
+    assert.match(out.headers.get('Set-Cookie') ?? '', /^core_sesi=; .*Max-Age=0$/)
+    assert.equal((await post('/keluar', {})).status, 404) // not logged in
   })
 })
