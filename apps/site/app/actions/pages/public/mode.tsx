@@ -45,6 +45,17 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
           let b = (e.target as Element).closest<HTMLElement>('[data-open]')
           if (b) (document.getElementById(b.dataset.open!) as HTMLDialogElement | null)?.showModal()
         }, { signal: handle.signal })
+        // Bagikan di sheet produk: menu bagikan bawaan HP; di laptop tautannya disalin.
+        document.addEventListener('click', async (e) => {
+          let b = (e.target as Element).closest<HTMLElement>('[data-share]')
+          if (!b) return
+          let url = b.dataset.share!
+          if (navigator.share) return navigator.share({ title: b.dataset.title, url }).catch(() => {})
+          await navigator.clipboard?.writeText(url).catch(() => {})
+          let label = b.querySelector('span')!, was = label.textContent
+          label.textContent = b.dataset.done!
+          setTimeout(() => { label.textContent = was }, 1800)
+        }, { signal: handle.signal })
         storyChat(handle.signal)
         heroChat(handle.signal)
         openChat(handle.signal)

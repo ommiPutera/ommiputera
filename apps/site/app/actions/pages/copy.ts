@@ -7,6 +7,8 @@ export type Sheet = {
   kind: 'timeline' | 'pillars' | 'checks' | 'numbered'; items: [string, string][]
   stats?: [string, string][]; quote?: string; note?: string
   logo?: string; href?: string; shots?: [string, string][]; price?: [string, string][]; priceNote?: string
+  // App-store style product page: one-line offer, a strip of facts [label, value, sub], and an information list.
+  offer?: string; facts?: [string, string, string][]; info?: [string, string][]
 }
 
 const id = {
@@ -97,6 +99,7 @@ const id = {
   sendIdea: 'Kirim sebagai ide',
   contact: 'Kontak', saweria: 'Dukung di Saweria', siteMap: 'Peta situs', apps: 'Aplikasi',
   priceOf: 'Harga', askAbout: 'Tanya soal', askDirect: 'Tanya saya langsung',
+  share: 'Bagikan', shared: 'Tautan tersalin', install: 'Install', features: 'Fitur', priceH: 'Harga', infoH: 'Informasi', privacy: 'Kebijakan privasi', site: 'Situs',
   v: {
     oneCaption: 'Dari Kota Bengkulu, dikerjakan sendiri.',
     vsLabel: 'Biaya yang tidak ikut Anda bayar', vsUsual: 'Biasanya ikut Anda bayar', vsCosts: ['Kantor', 'Tim sales', 'Iklan besar'], vsHere: 'Di sini', vsUs: ['1 pembuat', 'dibantu AI'],
@@ -151,7 +154,9 @@ const id = {
     { id: 'bunyibos', label: 'BunyiBos', title: 'BunyiBos', logo: 'bunyibos-logo', href: 'https://bunyibos.id', kind: 'numbered', ask: 'Halo Pak Ommi, saya mau tanya soal BunyiBos.',
       lead: 'Omzet semua usaha Anda di satu layar, dan setiap uang masuk ((berbunyi)).',
       shots: [['bunyibos-beranda.webp', 'Beranda pemilik: omzet hari ini dibanding biasanya'], ['bunyibos-notif.webp', 'Notifikasi uang masuk dari tiap usaha'], ['bunyibos-catat.webp', 'Layar setor kasir per cara bayar'], ['bunyibos-unit.webp', 'Omzet per unit usaha']],
-      stats: [['Rp0', 'untuk 1 usaha, selamanya'], ['30 hari', 'coba paket berbayar'], ['20', 'usaha dalam satu akun']],
+      offer: 'Gratis untuk 1 usaha · ada paket berbayar',
+      facts: [['Harga', 'Gratis', '1 usaha, selamanya'], ['Masa coba', '30 hari', 'paket berbayar'], ['Usaha', '20', 'dalam satu akun'], ['Kategori', 'Bisnis', 'omzet dan setoran'], ['Bahasa', 'ID', 'Bahasa Indonesia'], ['Pembuat', '1 orang', 'Ommi Putera']],
+      info: [['Pembuat', 'Ommi Putera'], ['Kategori', 'Bisnis'], ['Perangkat', 'HP, tablet, dan laptop'], ['Cara pasang', 'Langsung dari browser, tanpa App Store atau Play Store'], ['Notifikasi di iPhone', 'iOS 16.4 atau lebih baru'], ['Bahasa', 'Bahasa Indonesia']],
       items: [
         ['Setiap uang masuk berbunyi', 'HP Anda berbunyi dan menampilkan jumlah serta asal usahanya, tanpa membuka aplikasi bank.'],
         ['Omzet hari ini, dibanding biasanya', 'Beranda menunjukkan omzet sampai jam ini, dibanding kisaran biasa di jam yang sama.'],
@@ -164,7 +169,9 @@ const id = {
     { id: 'yangbiasa', label: 'YangBiasa', title: 'YangBiasa', logo: 'yangbiasa-logo', href: 'https://yangbiasa.id', kind: 'numbered', ask: 'Halo Pak Ommi, saya mau tanya soal YangBiasa.',
       lead: 'Kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan ((tidak perlu install)) apa pun.',
       shots: [['yangbiasa-kartu.webp', 'Kartu stamp di HP pelanggan'], ['yangbiasa-kasir.webp', 'Kasir cukup mengetik 4 digit nomor HP'], ['yangbiasa-pemilik.webp', 'Rekap pemilik: pelanggan yang kembali']],
-      stats: [['4 digit', 'cukup disebut di kasir'], ['0', 'aplikasi untuk diinstal pelanggan'], ['Rp299 rb', 'per outlet per tahun']],
+      offer: 'Coba 30 hari · Rp299 rb per outlet / tahun',
+      facts: [['Masa coba', '30 hari', 'tanpa bayar di muka'], ['Harga', 'Rp299 rb', 'per outlet / tahun'], ['Di kasir', '4 digit', 'cukup disebut'], ['Pelanggan', '0', 'aplikasi diinstal'], ['Bahasa', 'ID', 'Bahasa Indonesia'], ['Pembuat', '1 orang', 'Ommi Putera']],
+      info: [['Pembuat', 'Ommi Putera'], ['Kategori', 'Kedai kopi'], ['Perangkat', 'HP, tablet, dan laptop untuk pemilik dan kasir'], ['Cara pasang', 'Langsung dari browser, tanpa App Store atau Play Store'], ['Pelanggan kedai', 'Tidak memasang apa pun'], ['Perpanjangan', 'Tidak otomatis'], ['Bahasa', 'Bahasa Indonesia']],
       items: [
         ['Cukup sebut 4 digit', 'Pelanggan menyebut [[4 digit terakhir]] nomor HP-nya, lalu kasir memberi stamp.'],
         ['Kartunya di WhatsApp', 'Link kartunya disimpan ke WhatsApp atau ke layar utama HP, tanpa install aplikasi.'],
@@ -275,6 +282,7 @@ const en: Copy = {
   sendIdea: 'Send as an idea',
   contact: 'Contact', saweria: 'Support me on Saweria', siteMap: 'Site map', apps: 'Apps',
   priceOf: 'Pricing for', askAbout: 'Ask about', askDirect: 'Ask me directly',
+  share: 'Share', shared: 'Link copied', install: 'Install', features: 'Features', priceH: 'Pricing', infoH: 'Information', privacy: 'Privacy policy', site: 'Website',
   v: {
     oneCaption: 'From Bengkulu, Indonesia, built by hand.',
     vsLabel: 'Costs you do not pay for', vsUsual: 'Usually part of your bill', vsCosts: ['An office', 'A sales team', 'Big ads'], vsHere: 'Here', vsUs: ['1 maker', 'helped by AI'],
@@ -329,7 +337,9 @@ const en: Copy = {
     { id: 'bunyibos', label: 'BunyiBos', title: 'BunyiBos', logo: 'bunyibos-logo', href: 'https://bunyibos.id', kind: 'numbered', ask: 'Hi Ommi, I have a question about BunyiBos.',
       lead: 'The takings of all your businesses on one screen, and every payment that comes in ((makes a sound)).',
       shots: [['bunyibos-beranda.webp', 'Owner home: today’s takings compared to usual'], ['bunyibos-notif.webp', 'A notification for each incoming payment'], ['bunyibos-catat.webp', 'Cashier deposit screen by payment method'], ['bunyibos-unit.webp', 'Takings per business']],
-      stats: [['Rp0', 'for 1 business, forever'], ['30 days', 'paid plan trial'], ['20', 'businesses in one account']],
+      offer: 'Free for 1 business · paid plans available',
+      facts: [['Price', 'Free', '1 business, forever'], ['Trial', '30 days', 'paid plans'], ['Businesses', '20', 'in one account'], ['Category', 'Business', 'takings and deposits'], ['Language', 'ID', 'Indonesian'], ['Made by', '1 person', 'Ommi Putera']],
+      info: [['Made by', 'Ommi Putera'], ['Category', 'Business'], ['Devices', 'Phone, tablet and laptop'], ['Install', 'Straight from the browser, no App Store or Play Store'], ['Notifications on iPhone', 'iOS 16.4 or later'], ['Language', 'Indonesian']],
       items: [
         ['Every payment makes a sound', 'Your phone chimes and shows the amount and which business it came from, without opening a banking app.'],
         ['Today’s takings, compared to usual', 'The home screen shows takings up to this hour, against the usual range at the same hour.'],
@@ -342,7 +352,9 @@ const en: Copy = {
     { id: 'yangbiasa', label: 'YangBiasa', title: 'YangBiasa', logo: 'yangbiasa-logo', href: 'https://yangbiasa.id', kind: 'numbered', ask: 'Hi Ommi, I have a question about YangBiasa.',
       lead: 'Stamp cards and customer memory for coffee shops. Customers ((install nothing)).',
       shots: [['yangbiasa-kartu.webp', 'The stamp card on a customer’s phone'], ['yangbiasa-kasir.webp', 'The cashier just types 4 digits of a phone number'], ['yangbiasa-pemilik.webp', 'Owner summary: customers who came back']],
-      stats: [['4 digits', 'said at the counter'], ['0', 'apps for customers to install'], ['Rp299k', 'per outlet per year']],
+      offer: '30-day trial · Rp299k per outlet / year',
+      facts: [['Trial', '30 days', 'nothing up front'], ['Price', 'Rp299k', 'per outlet / year'], ['At the till', '4 digits', 'said out loud'], ['Customers', '0', 'apps to install'], ['Language', 'ID', 'Indonesian'], ['Made by', '1 person', 'Ommi Putera']],
+      info: [['Made by', 'Ommi Putera'], ['Category', 'Coffee shops'], ['Devices', 'Phone, tablet and laptop for owner and cashier'], ['Install', 'Straight from the browser, no App Store or Play Store'], ['Shop customers', 'Install nothing'], ['Renewal', 'Not automatic'], ['Language', 'Indonesian']],
       items: [
         ['Just say 4 digits', 'The customer says the [[last 4 digits]] of their phone number, and the cashier gives a stamp.'],
         ['The card lives in WhatsApp', 'The card link is saved to WhatsApp or the phone’s home screen, with no app to install.'],

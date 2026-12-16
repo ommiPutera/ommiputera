@@ -283,6 +283,36 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .card-actions a,.story-wa{position:relative}
 .card-actions a::after,.story-wa::after{content:"";position:absolute;inset:-12px -6px}
 .card-actions a:hover{border-color:var(--primary-ink)}
+/* Sheet produk bergaya halaman toko aplikasi: ikon, nama, penawaran, Bagikan; deret fakta; bar Install menempel di bawah. */
+.app-head{position:relative;display:grid!important;grid-template-columns:auto 1fr;gap:18px!important}
+.app-head form{position:absolute;top:0;right:0}
+.app-head h2{padding-right:44px}
+.app-icon{width:96px;height:96px;border-radius:22px}
+.app-head h2{font-size:28px}
+.app-head .sheet-lead{margin-top:6px;font-size:15px}
+.app-offer{margin:8px 0 0;font-size:13px;color:var(--muted-fg)}
+.sheet header .app-share{width:auto;height:auto;display:inline-flex;align-items:center;gap:6px;margin-top:12px;padding:8px 14px;border:0;border-radius:3rem;background:var(--surface);color:var(--fg);font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.sheet header .app-share:focus-visible,.app-bar a:focus-visible,.app-info a:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+.app-facts{display:flex;margin:24px -28px 0;padding:14px 28px;list-style:none;overflow-x:auto;scrollbar-width:none;border-block:1px solid var(--border)}
+.app-facts li{flex:none;min-width:112px;padding:0 16px;text-align:center;border-left:1px solid var(--border)}
+.app-facts li:first-child{padding-left:0;border-left:0}
+.app-facts small{display:block;font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-fg)}
+.app-facts strong{display:block;margin-top:6px;font-size:22px;line-height:1.1;font-weight:600;letter-spacing:-.02em;white-space:nowrap}
+.app-facts span{display:block;margin-top:4px;font-size:12px;color:var(--muted-fg);white-space:nowrap}
+.app-h{margin:32px 0 -12px!important;font-size:20px!important;letter-spacing:-.01em}
+.app-info{margin:24px 0 0}
+.app-info div{padding:12px 0;border-bottom:1px solid var(--border)}
+.app-info dt{font-size:13px;color:var(--muted-fg)}
+.app-info dd{margin:2px 0 0;font-size:15px}
+.app-info a{color:var(--fg);text-underline-offset:3px}
+.app-bar{position:sticky;bottom:12px;z-index:1;display:flex;align-items:center;gap:12px;margin:28px -12px -18px;padding:10px 10px 10px 12px;border:1px solid var(--border);border-radius:22px;background:color-mix(in oklch,var(--sheet-bg) 88%,transparent);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);box-shadow:0 8px 24px rgb(0 0 0 / .08)}
+.app-bar img{flex:none;width:44px;height:44px;border-radius:11px}
+.app-bar p{flex:1;min-width:0;margin:0;line-height:1.25}
+.app-bar b{display:block;font-size:15px}
+.app-bar small{display:block;margin:2px 0 0;text-align:left;overflow:hidden;font-size:12px;color:var(--muted-fg);white-space:nowrap;text-overflow:ellipsis}
+.app-bar a{flex:none;padding:11px 22px;border-radius:3rem;background:var(--fg);color:var(--bg);font-size:15px;font-weight:700;text-decoration:none}
+.sheet-in:has(.app-bar) .sheet-chat:only-child{padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:14px;font-weight:500}
+@media (max-width:520px){.app-head{gap:14px!important}.app-icon{width:64px;height:64px;border-radius:15px}.app-head h2{font-size:24px}}
 .sheet-link{display:inline-block;padding:12px 20px;border-radius:3rem;background:var(--fg);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
 .app-card:has(.peek){overflow:hidden;padding-bottom:0}
 /* Layar menempel di tepi bawah kartu, terpotong oleh kartu itu sendiri. */
@@ -800,29 +830,50 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
           {[...c.sheets, ...c.appSheets].map(d => (
             <dialog class="sheet" id={`d-${d.id}`} aria-labelledby={`d-${d.id}-t`}>
               <div class="sheet-in">
-                <header>
+                {d.href ? <header class="app-head">
+                  <img class="app-icon" src={`/img/logo/${d.id}-ikon.webp`} width="138" height="138" alt="" />
                   <div>
-                    <h2 id={`d-${d.id}-t`}>{d.logo
-                      ? <><img class="on-light" src={`/img/logo/${d.logo}.webp`} {...dims(`logo/${d.logo}.webp`)} alt={d.title} /><img class="on-dark" src={`/img/logo/${d.logo}-gelap.webp`} {...dims(`logo/${d.logo}-gelap.webp`)} alt={d.title} /></>
-                      : ink(d.title)}</h2>
+                    <h2 id={`d-${d.id}-t`}>{d.title}</h2>
+                    <p class="sheet-lead">{ink(d.lead)}</p>
+                    <p class="app-offer">{d.offer}</p>
+                    <button type="button" class="app-share" data-share={`${d.href}/?dari=ommiputera`} data-title={d.title} data-done={c.shared}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{c.share}</span></button>
+                  </div>
+                  <form method="dialog"><button aria-label={c.close}>×</button></form>
+                </header> : <header>
+                  <div>
+                    <h2 id={`d-${d.id}-t`}>{ink(d.title)}</h2>
                     <p class="sheet-lead">{ink(d.lead)}</p>
                   </div>
                   <form method="dialog"><button aria-label={c.close}>×</button></form>
-                </header>
+                </header>}
+                {d.facts && <ul class="app-facts">{d.facts.map(([l, v, sub]) => <li><small>{l}</small><strong>{v}</strong><span>{sub}</span></li>)}</ul>}
                 {d.shots && <div class="sheet-shots">{d.shots.map(([f, alt]) => <figure><span class="phone"><img src={`/img/${f}`} {...dims(f)} alt={alt} loading="lazy" /></span><figcaption>{alt}</figcaption></figure>)}</div>}
                 {d.stats && <ul class="sheet-stats">{d.stats.map(([n, l]) => <li><strong>{n}</strong><span>{l}</span></li>)}</ul>}
                 {sheetVisual(d.id, c)}
                 {d.quote && <blockquote class="sheet-quote">{ink(d.quote)}</blockquote>}
+                {d.href && <h3 class="app-h">{c.features}</h3>}
                 <ol class={`sheet-list ${d.kind}`}>{d.items.map(([h, t]) => <li><h3>{h}</h3><p>{ink(t)}</p></li>)}</ol>
                 {d.note && <p class="sheet-note">{ink(d.note)}</p>}
+                {d.price && <h3 class="app-h">{c.priceH}</h3>}
                 {d.price && <section class="sheet-price" aria-label={`${c.priceOf} ${d.title}`}>
                   <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
+                {d.info && d.href && <><h3 class="app-h">{c.infoH}</h3>
+                <dl class="app-info">
+                  {d.info.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
+                  <div><dt>{c.site}</dt><dd><a href={`${d.href}/?dari=ommiputera`}>{d.href.replace('https://', '')}</a></dd></div>
+                  <div><dt>{c.privacy}</dt><dd><a href={`${d.href}/privacy`}>{d.href.replace('https://', '')}/privacy</a></dd></div>
+                </dl></>}
                 <div class="sheet-cta">
-                  {d.href && <a class="sheet-link" href={`${d.href}/?dari=ommiputera`}>{c.open} {d.href.replace('https://', '')} →</a>}
                   <a class="sheet-chat" href="#chat" data-chat={d.ask}>{d.href ? `${c.askAbout} ${d.label}` : c.askDirect}</a>
                 </div>
+                {/* Bar Install menempel di bawah sheet, seperti tombol pasang di toko aplikasi; menuju panduan pasang produknya. */}
+                {d.href && <div class="app-bar">
+                  <img src={`/img/logo/${d.id}-ikon.webp`} width="138" height="138" alt="" />
+                  <p><b>{d.title}</b><small>{d.offer}</small></p>
+                  <a href={`${d.href}/install?dari=ommiputera`}>{c.install}</a>
+                </div>}
               </div>
             </dialog>
           ))}
