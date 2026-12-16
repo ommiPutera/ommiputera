@@ -31,7 +31,7 @@ async function loginPage(context: AppContext, error?: string, codeError?: string
   let rp = new URL(originOf(context)).hostname
   let email = process.env.CORE_EMAIL ? masked(process.env.CORE_EMAIL) : undefined
   return context.render(
-    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} email={email} codeSent={codeSent()} codeError={codeError} />,
+    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} email={email} codeSent={codeSent()} codeError={codeError} now={new Date()} />,
     { status: error || codeError ? 400 : 200 },
   )
 }

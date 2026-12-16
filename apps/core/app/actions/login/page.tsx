@@ -3,12 +3,27 @@ import type { Handle } from 'remix/component'
 import { routes } from '../../routes.ts'
 import { staticUrl } from '../../static-url.ts'
 
+// A different line each day beside the form: a small push every time Ommi opens core.
+const LINES = [
+  'Kecil hari ini, besar tahun depan.',
+  'Satu pelanggan baru tetap kemenangan.',
+  'Yang dijaga tiap hari, akan tumbuh.',
+  'Mulai dari yang bisa dikerjakan hari ini.',
+  'Pelan tidak apa-apa. Berhenti yang jangan.',
+  'Tiga produk, satu orang, terus jalan.',
+  'Hari ini cukup satu langkah yang benar.',
+]
+
+export const lineOf = (now: Date) => LINES[Math.floor(now.getTime() / 86_400_000) % LINES.length]
+
+const PRODUCTS = ['BunyiBos', 'YangBiasa', 'ommiputera.com']
+
 // Standalone page, no shell: it is shown before login, so it shows no product or server number.
 export function LoginPage(
-  handle: Handle<{ challenge: string; rp: string; ids: string[]; error?: string; email?: string; codeSent: boolean; codeError?: string }>,
+  handle: Handle<{ challenge: string; rp: string; ids: string[]; error?: string; email?: string; codeSent: boolean; codeError?: string; now: Date }>,
 ) {
   return () => {
-    let { challenge, rp, ids, error, email, codeSent, codeError } = handle.props
+    let { challenge, rp, ids, error, email, codeSent, codeError, now } = handle.props
     return (
       <html lang="id">
         <head>
@@ -21,38 +36,48 @@ export function LoginPage(
           <script type="module" src={staticUrl('/passkey.js')} />
         </head>
         <body class="login">
-          <main class="main">
+          <main class="auth-form">
             <p class="brand"><span class="mark">c</span>core</p>
-            <h1>Masuk</h1>
-            {ids.length === 0 ? (
-              <p class="note">Belum ada passkey. Masuk dengan kode email, lalu tambahkan passkey di halaman Passkey.</p>
-            ) : (
-              <form method="post" action={routes.loginCheck.href()} data-passkey="login" data-challenge={challenge} data-rp={rp} data-ids={ids.join(' ')} class="topup">
-                {['id', 'clientDataJSON', 'authenticatorData', 'signature'].map((n) => <input key={n} type="hidden" name={n} />)}
-                <button type="submit" class="btn" hidden>Masuk dengan passkey</button>
-                <p id="passkey-status" class="error" role="status">{error}</p>
-                <noscript><p class="error">Passkey perlu JavaScript.</p></noscript>
-              </form>
-            )}
-            {email &&
-              (codeSent ? (
-                <form method="post" action={routes.codeCheck.href()} class="topup">
-                  <label for="kode">Kode dari email {email}</label>
-                  <div>
-                    <input id="kode" name="kode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{8,9}" required
-                      aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'kode-error' : undefined} />
-                    <button type="submit" class="btn">Masuk</button>
-                  </div>
-                  {codeError && <p id="kode-error" class="error">{codeError}</p>}
-                </form>
+            <div class="auth-body">
+              <div>
+                <h1>Selamat datang kembali</h1>
+                <p class="lede">Masuk untuk melihat kabar produk hari ini.</p>
+              </div>
+              {ids.length === 0 ? (
+                <p class="note">Belum ada passkey. Masuk dengan kode email, lalu tambahkan passkey di halaman Passkey.</p>
               ) : (
-                <form method="post" action={routes.codeSend.href()} class="topup">
-                  <p class="note">Tidak ada perangkat passkey? Kode dikirim hanya ke {email}.</p>
-                  <div><button type="submit" class="btn">Kirim kode ke email</button></div>
-                  {codeError && <p class="error">{codeError}</p>}
+                <form method="post" action={routes.loginCheck.href()} data-passkey="login" data-challenge={challenge} data-rp={rp} data-ids={ids.join(' ')} class="auth-step">
+                  {['id', 'clientDataJSON', 'authenticatorData', 'signature'].map((n) => <input key={n} type="hidden" name={n} />)}
+                  <button type="submit" class="auth-btn" hidden>Masuk dengan passkey</button>
+                  <p id="passkey-status" class="error" role="status">{error}</p>
+                  <noscript><p class="error">Passkey perlu JavaScript.</p></noscript>
                 </form>
-              ))}
+              )}
+              {ids.length > 0 && email && <p class="or"><span>atau</span></p>}
+              {email &&
+                (codeSent ? (
+                  <form method="post" action={routes.codeCheck.href()} class="auth-step">
+                    <label for="kode">Kode 8 digit dari email {email}</label>
+                    <input id="kode" name="kode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{8,9}" required autoFocus
+                      aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'kode-error' : undefined} />
+                    <button type="submit" class="auth-btn">Masuk</button>
+                    {codeError && <p id="kode-error" class="error">{codeError}</p>}
+                  </form>
+                ) : (
+                  <form method="post" action={routes.codeSend.href()} class="auth-step">
+                    <button type="submit" class={ids.length ? 'auth-btn quiet' : 'auth-btn'}>Kirim kode ke email</button>
+                    <p class="note">Kode hanya dikirim ke {email}.</p>
+                    {codeError && <p class="error">{codeError}</p>}
+                  </form>
+                ))}
+            </div>
+            <ul class="auth-products" aria-label="Produk yang dipantau">
+              {PRODUCTS.map((name) => <li key={name}>{name}</li>)}
+            </ul>
           </main>
+          <aside class="auth-art">
+            <p>{lineOf(now)}</p>
+          </aside>
         </body>
       </html>
     )
