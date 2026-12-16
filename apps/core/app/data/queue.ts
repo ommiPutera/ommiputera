@@ -1,4 +1,5 @@
 // The "Menunggu" queue: everything that needs Ommi, most urgent first. Built only from what core already read.
+import { LOW, type Credit } from './email-credit.ts'
 import type { Status } from './products.ts'
 import type { ServerInfo } from './server.ts'
 
@@ -8,8 +9,12 @@ const DAY = 86_400_000
 export const slug = (name: string) => name.toLowerCase().replace(/[^a-z0-9]+/g, '-')
 const date = (d: Date) => d.toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' })
 
-export function queue(statuses: Status[], s: ServerInfo, now: Date, env = process.env): Item[] {
+export function queue(statuses: Status[], s: ServerInfo, now: Date, credit?: Credit, env = process.env): Item[] {
   let items: Item[] = []
+  if (credit?.failed7) items.push({ tone: 'bad', title: `${credit.failed7} email YangBiasa gagal terkirim`, detail: '7 hari terakhir · cek SMTP SumoPod', href: '/produk#kredit-email', action: 'Lihat' })
+  if (credit && credit.remaining !== null && credit.remaining < LOW) {
+    items.push({ tone: credit.remaining <= 0 ? 'bad' : 'wait', title: `Kredit email tinggal ${Math.max(0, credit.remaining)}`, detail: 'Top up di SumoPod, lalu catat di core', href: '/produk#kredit-email', action: 'Catat' })
+  }
   for (let p of statuses) {
     if (p.health === 'down') items.push({ tone: 'bad', title: `${p.name} mati`, detail: 'Tidak menjawab saat dicek', href: `/produk#${slug(p.name)}`, action: 'Lihat' })
     if (p.problem) items.push({ tone: 'wait', title: `Angka ${p.name} tidak terbaca`, detail: p.problem, href: `/produk#${slug(p.name)}`, action: 'Lihat' })

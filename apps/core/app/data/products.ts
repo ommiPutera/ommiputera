@@ -8,6 +8,7 @@ export type Stats = {
   cohortPaid: number // of those, ever paid
   plans?: Record<string, number> // YangBiasa: Coba, Aktif, Menunggu bayar, Habis
   closed?: number
+  email?: { sent: number; failed7: number } // YangBiasa: emails sent ever, failed in the last 7 days
 }
 
 export type Product = { name: string; base?: string; health: string; stats?: string; token?: string }

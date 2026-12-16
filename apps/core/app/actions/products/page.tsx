@@ -1,7 +1,9 @@
 import type { Handle } from 'remix/component'
 
 import { conversion, type Health, type Status } from '../../data/products.ts'
+import { LOW, MAX_TOPUP, type Credit } from '../../data/email-credit.ts'
 import { slug } from '../../data/queue.ts'
+import { routes } from '../../routes.ts'
 
 const num = (v: number) => v.toLocaleString('id-ID')
 const pct = (v: number) => `${v.toLocaleString('id-ID', { maximumFractionDigits: 1 })}%`
@@ -40,11 +42,60 @@ function Card(handle: Handle<{ status: Status }>) {
   }
 }
 
-export function ProductsPage(handle: Handle<{ statuses: Status[] }>) {
+// SumoPod sells email credit with no balance API: top-ups are recorded here by hand, YangBiasa counts what it sends.
+function EmailCredit(handle: Handle<{ credit: Credit; canRecord: boolean; error?: string; value?: string }>) {
+  return () => {
+    let { credit, canRecord, error, value } = handle.props
+    let left = credit.remaining
+    return (
+      <section class="box card" id="kredit-email">
+        <div class="head">
+          <h2>Kredit email SumoPod</h2>
+          <span class="ver">dipakai YangBiasa</span>
+        </div>
+        <dl>
+          <div>
+            <dt>Sisa</dt>
+            <dd class={left !== null && left < LOW ? 'bad' : undefined}>
+              {left === null ? '—' : num(Math.max(0, left))}
+              <small>{left === null ? (credit.topups.length ? 'angka YangBiasa tidak terbaca' : 'catat top up pertama di bawah') : `email · diingatkan di bawah ${num(LOW)}`}</small>
+            </dd>
+          </div>
+          <div>
+            <dt>Gagal kirim</dt>
+            <dd class={credit.failed7 ? 'bad' : undefined}>{credit.failed7 === null ? '—' : num(credit.failed7)}<small>7 hari terakhir</small></dd>
+          </div>
+          {credit.topups.length > 0 && (
+            <div>
+              <dt>Top up terakhir</dt>
+              <dd>{num(credit.topups.at(-1)!.emails)}<small>{new Date(credit.topups.at(-1)!.at).toLocaleDateString('id-ID', { timeZone: 'Asia/Jakarta', day: 'numeric', month: 'short', year: 'numeric' })}</small></dd>
+            </div>
+          )}
+        </dl>
+        {canRecord ? (
+          <form method="post" action={`${routes.emailTopup.href()}#kredit-email`} class="topup">
+            <label for="emails">Catat top up (jumlah email)</label>
+            <div>
+              <input id="emails" name="emails" type="number" inputMode="numeric" min="1" max={String(MAX_TOPUP)} step="1" required value={value}
+                aria-invalid={error ? 'true' : undefined} aria-describedby={error ? 'emails-error' : undefined} />
+              <button type="submit" class="btn">Simpan</button>
+            </div>
+            {error && <p id="emails-error" class="error">{error}</p>}
+          </form>
+        ) : (
+          <p class="note">Isi CORE_DATA_DIR di .env untuk mencatat top up.</p>
+        )}
+      </section>
+    )
+  }
+}
+
+export function ProductsPage(handle: Handle<{ statuses: Status[]; credit: Credit; canRecord: boolean; error?: string; value?: string }>) {
   return () => (
     <>
       <h1>Produk</h1>
       {handle.props.statuses.map((status) => <Card key={status.name} status={status} />)}
+      <EmailCredit credit={handle.props.credit} canRecord={handle.props.canRecord} error={handle.props.error} value={handle.props.value} />
       <p class="foot">Diambil langsung dari tiap produk saat halaman dibuka. Hanya jumlah, tanpa nama atau nominal.</p>
     </>
   )

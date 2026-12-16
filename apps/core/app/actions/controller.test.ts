@@ -1,4 +1,6 @@
+import { mkdtemp, rm } from 'node:fs/promises'
 import { createServer, type Server } from 'node:http'
+import { tmpdir } from 'node:os'
 import type { AddressInfo } from 'node:net'
 
 import * as assert from 'remix/assert'
@@ -9,7 +11,7 @@ import { AUD, claims, EMAIL, jwk, jwt } from '../test/jwt.ts'
 
 const TOKEN = 'token-produk-yang-panjangnya-lebih-dari-32-karakter'
 const BUNYIBOS = { version: '0.27.4', signups: 12, new7: 3, paying: 2, cohort: 8, cohortPaid: 1 }
-const YANGBIASA = { version: '0.2.23', signups: 10, new7: 4, paying: 1, cohort: 0, cohortPaid: 0, plans: { Coba: 6, Aktif: 1, 'Menunggu bayar': 1, Habis: 2 }, closed: 0 }
+const YANGBIASA = { version: '0.2.23', signups: 10, new7: 4, paying: 1, cohort: 0, cohortPaid: 0, plans: { Coba: 6, Aktif: 1, 'Menunggu bayar': 1, Habis: 2 }, closed: 0, email: { sent: 40, failed7: 0 } }
 
 // One local server stands in for Cloudflare Access (/cdn-cgi/access/certs) and the three products.
 let server: Server
@@ -38,8 +40,9 @@ describe('core', () => {
       BUNYIBOS_URL: `${team}/bb`, BUNYIBOS_TOKEN: TOKEN, YANGBIASA_URL: `${team}/yb`, YANGBIASA_TOKEN: TOKEN, OMMIPUTERA_URL: `${team}/om`,
     })
   })
-  after(() => {
+  after(async () => {
     server.close()
+    if (process.env.CORE_DATA_DIR) await rm(process.env.CORE_DATA_DIR, { recursive: true, force: true })
   })
 
   it('/health menjawab tanpa Cloudflare Access', async () => {
@@ -110,6 +113,35 @@ describe('core', () => {
       assert.match(html, /Alamatnya belum diisi/)
     } finally {
       Object.assign(process.env, { YANGBIASA_TOKEN, OMMIPUTERA_URL })
+    }
+  })
+
+  it('Kredit email: top up dicatat, sisa = top up dikurangi email sejak dicatat, salah isi dijawab 400', async () => {
+    let post = (body: string, headers: Record<string, string> = {}) =>
+      router.fetch(new Request('http://localhost/produk/kredit-email', {
+        method: 'POST',
+        body: new URLSearchParams({ emails: body }),
+        headers: { 'Cf-Access-Jwt-Assertion': jwt(claims(team)), 'Sec-Fetch-Site': 'same-origin', ...headers },
+      }))
+    process.env.CORE_DATA_DIR = await mkdtemp(`${tmpdir()}/core-tes-`)
+
+    let bad = await post('-5')
+    assert.equal(bad.status, 400)
+    assert.match(await bad.text(), /aria-invalid="true"/)
+    assert.equal((await post('1000', { 'Sec-Fetch-Site': 'cross-site' })).status, 403) // posted from another site
+
+    let ok = await post('1.000')
+    assert.equal(ok.status, 303)
+    assert.equal(ok.headers.get('Location'), '/produk#kredit-email')
+
+    YANGBIASA.email.sent = 900 // 860 sent since the top-up: 140 left, below the 200 warning line
+    try {
+      let html = await (await open('/produk', jwt(claims(team)))).text()
+      assert.match(html, /<dd class="bad">140<small>/)
+      html = await (await open('/', jwt(claims(team)))).text()
+      assert.match(html, /Kredit email tinggal 140/)
+    } finally {
+      YANGBIASA.email.sent = 40
     }
   })
 })
