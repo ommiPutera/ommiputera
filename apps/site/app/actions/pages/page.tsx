@@ -36,9 +36,9 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 /* Bidang miring: kolom ganjil naik, kolom genap turun. */
 .plane{position:absolute;top:-35%;left:-12%;width:150%;height:170%;display:grid;grid-template-columns:repeat(4,1fr);gap:16px;transform:rotateX(24deg) rotateY(18deg) rotateZ(14deg)}
 .col{overflow:hidden}
-.track{display:flex;flex-direction:column;gap:16px;padding-bottom:16px;animation:wall-up 70s linear infinite}
+.track{display:flex;flex-direction:column;gap:16px;padding-bottom:16px;animation:wall-up 70s linear infinite;animation-delay:var(--t,0s)}
 .col:nth-child(even) .track{animation-direction:reverse}
-.track img{display:block;width:100%;border-radius:20px;border:1px solid rgb(255 255 255/.08);box-sizing:border-box}
+.track img{display:block;width:100%;height:auto;border-radius:20px;border:1px solid rgb(255 255 255/.08);box-sizing:border-box;background:oklch(.2 0 0)}
 @keyframes wall-up{to{transform:translateY(-50%)}}
 .wall.still .track{animation-play-state:paused}
 /* Kolom kiri: isi selebar 440px di tengah area 65%. */
@@ -560,12 +560,13 @@ const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 
 function Wall() {
   return () => (
-    <div class="wall" aria-hidden="true">
+    // Negative delay from the clock, so a reload picks up the scroll where it was instead of restarting (280 s fits both 70 s and the reduced-motion 280 s).
+    <div class="wall" aria-hidden="true" style={`--t:-${(Date.now() / 1000 % 280).toFixed(1)}s`}>
       <div class="plane">
         {[0, 1, 2, 3].map((c) => {
           // Tiap kolom mulai dari gambar berbeda; daftar diulang dua kali supaya translate -50% menyambung tanpa jeda.
           let shots = [...SHOTS.slice(c * 2), ...SHOTS.slice(0, c * 2)]
-          return <div key={c} class="col"><div class="track">{[...shots, ...shots].map((f, i) => <img key={i} src={`/img/dinding/${f}`} {...dims(`dinding/${f}`)} alt="" decoding="async" />)}</div></div>
+          return <div key={c} class="col"><div class="track">{[...shots, ...shots].map((f, i) => <img key={i} src={`/img/dinding/${f}`} {...dims(`dinding/${f}`)} alt="" />)}</div></div>
         })}
       </div>
     </div>
