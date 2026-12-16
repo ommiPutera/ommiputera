@@ -103,9 +103,13 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .jump svg path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round}
 .jump .i-close,.jump[open] .i-open{display:none}
 .jump[open] .i-close{display:inline}
-.jump nav{position:absolute;top:52px;right:0;display:grid;min-width:220px;padding:6px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 18px 40px -18px rgb(0 0 0/.35);animation:jump-in .16s ease-out}
+.jump nav{display:grid}
+.jump-panel{position:absolute;top:52px;right:0;min-width:240px;padding:6px;border:1px solid var(--border);border-radius:20px;background:var(--surface);box-shadow:0 18px 40px -18px rgb(0 0 0/.35);animation:jump-in .16s ease-out}
 .jump nav a{padding:11px 14px;border-radius:14px;color:var(--fg);font-weight:500;text-decoration:none}
 .jump nav a:hover,.jump nav a:focus-visible{background:var(--card)}
+.jump-set{display:grid;gap:8px;margin-top:6px;padding:10px 8px 6px;border-top:1px solid var(--border)}
+.jump-set .lang,.jump-set .mode{justify-self:start}
+body:has(#mode-light:checked) .jump-set label[for=mode-light],body:has(#mode-dark:checked) .jump-set label[for=mode-dark],body:has(#mode-system:checked) .jump-set label[for=mode-system]{background:var(--fg);color:var(--bg)}
 @keyframes jump-in{from{opacity:0;transform:translateY(-4px)}}
 @media (prefers-reduced-motion:reduce){.jump nav{animation-duration:.32s}}
 #chat,main section[id],#kontak{scroll-margin-top:84px}
@@ -630,9 +634,23 @@ export function LandingPage(handle: Handle<{ lang?: Lang; promo?: string }>) {
         <Wall />
         <details class="jump" id="jump">
           <summary aria-label={c.menu}><svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><path class="i-open" d="M4 7h16M4 12h16M4 17h16" /><path class="i-close" d="M6 6l12 12M18 6L6 18" /></svg></summary>
-          <nav aria-label={c.sections}>
-            {c.jump.map(([href, label]) => <a href={href}>{label}</a>)}
-          </nav>
+          <div class="jump-panel">
+            <nav aria-label={c.sections}>
+              {c.jump.map(([href, label]) => <a href={href}>{label}</a>)}
+            </nav>
+            {/* The same language links and theme switch as the top corner, reachable after scrolling. Labels point at the corner's radios. */}
+            <div class="jump-set">
+              <div class="lang" role="group" aria-label={c.language}>
+                <a href="/" hrefLang="id" lang="id" data-bahasa="id" aria-current={lang === 'id' ? 'page' : undefined} aria-label="Bahasa Indonesia">ID</a>
+                <a href="/en" hrefLang="en" lang="en" data-bahasa="en" aria-current={lang === 'en' ? 'page' : undefined} aria-label="English">EN</a>
+              </div>
+              <div class="mode" role="group" aria-label={c.mode}>
+                <label for="mode-light">{c.light}</label>
+                <label for="mode-dark">{c.dark}</label>
+                <label for="mode-system" data-out="device">{c.device}</label>
+              </div>
+            </div>
+          </div>
         </details>
         <div class="corner">
           {/* Real links, so each language has its own address; the click also remembers the choice (cookie "bahasa"). */}

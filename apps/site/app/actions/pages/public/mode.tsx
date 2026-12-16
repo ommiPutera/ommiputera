@@ -26,8 +26,7 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         let saved = document.getElementById(`mode-${localStorage.getItem('tema')}`)
         if (saved instanceof HTMLInputElement) saved.checked = true
         let device = deviceName(navigator.userAgent, navigator.maxTouchPoints, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile, matchMedia('(pointer: fine)').matches)
-        let label = document.querySelector('[data-out="device"]')
-        if (device && label) label.textContent = t(`Ikuti ${device}`, `Match ${device === 'HP' ? 'phone' : device}`)
+        if (device) document.querySelectorAll('[data-out="device"]').forEach((label) => { label.textContent = t(`Ikuti ${device}`, `Match ${device === 'HP' ? 'phone' : device}`) })
         // A language link also remembers the choice for a year, so "/" stops guessing from the country.
         document.querySelectorAll<HTMLAnchorElement>('[data-bahasa]').forEach((a) =>
           a.addEventListener('click', () => { document.cookie = `bahasa=${a.dataset.bahasa}; Max-Age=31536000; Path=/; SameSite=Lax` }, { signal: handle.signal }))
@@ -140,7 +139,7 @@ function storyChat(signal: AbortSignal) {
       list.replaceChildren(...result.matches.map(matchItem))
       openIdea.hidden = false
     } else {
-      text.textContent = t('Belum ada aplikasi saya yang cocok untuk masalah ini. Boleh saya catat sebagai ide aplikasi berikutnya? Ommi membacanya sendiri.', 'None of my apps fits this problem yet. May I note it as an idea for my next app? Ommi reads every one himself.')
+      text.textContent = t('Belum ada aplikasi saya yang cocok untuk masalah ini. Boleh saya catat sebagai ide aplikasi berikutnya? Pak Ommi membacanya sendiri.', 'None of my apps fits this problem yet. May I note it as an idea for my next app? Ommi reads every one himself.')
       form.hidden = false
     }
   }, { signal })
@@ -212,7 +211,7 @@ function heroChat(signal: AbortSignal) {
     if (key === shown) return
     shown = key
     log.replaceChildren(...lines.flatMap((l) => l.from === 'ommi'
-      ? [bubble('ommi', l.text), meta('ommi-meta', `Ommi · ${new Date(l.at).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`)]
+      ? [bubble('ommi', l.text), meta('ommi-meta', `${t('Pak Ommi', 'Ommi')} · ${new Date(l.at).toLocaleString(lang() === 'en' ? 'en-GB' : 'id-ID', { dateStyle: 'medium', timeStyle: 'short' })}`)]
       : [bubble('me', l.text)]))
     if (lines.at(-1)?.from === 'tamu') log.append(meta('me-meta', t('Terkirim ✓ · balasan saya muncul di sini', 'Sent ✓ · my reply will show up here')))
     log.scrollTop = log.scrollHeight
@@ -313,6 +312,13 @@ function jumpMenu(signal: AbortSignal) {
   if (!menu) return
   let close = () => { menu.open = false }
   menu.querySelector('nav')!.addEventListener('click', (e) => { if ((e.target as Element).closest('a')) close() }, { signal })
+  // The menu's theme labels point at the corner radios; set them here so the page does not jump up to the corner.
+  menu.querySelectorAll<HTMLLabelElement>('.jump-set label[for]').forEach((label) => label.addEventListener('click', (e) => {
+    e.preventDefault()
+    let radio = document.getElementById(label.htmlFor) as HTMLInputElement
+    radio.checked = true
+    radio.dispatchEvent(new Event('change', { bubbles: true }))
+  }, { signal }))
   document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) close() }, { signal })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.open) { close(); menu.querySelector('summary')!.focus() }
