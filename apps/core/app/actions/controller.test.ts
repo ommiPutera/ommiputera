@@ -7,6 +7,7 @@ import * as assert from 'remix/assert'
 import { after, before, describe, it } from 'remix/test'
 
 import { router } from '../router.ts'
+import { resetOtp, useSender } from '../data/otp.ts'
 import { authenticator } from '../test/authenticator.ts'
 import { AUD, claims, EMAIL, jwk, jwt } from '../test/jwt.ts'
 
@@ -248,5 +249,24 @@ describe('core', () => {
     assert.equal(out.headers.get('Location'), '/masuk')
     assert.match(out.headers.get('Set-Cookie') ?? '', /^core_sesi=; .*Max-Age=0$/)
     assert.equal((await post('/keluar', {})).status, 404) // not logged in
+  })
+
+  it('kode email: dikirim ke CORE_EMAIL, lalu masuk tanpa passkey', async () => {
+    let mails: string[] = []
+    useSender(async (_to, subject) => void mails.push(subject))
+    resetOtp()
+    let post = (path: string, fields: Record<string, string>) =>
+      router.fetch(new Request(`http://localhost${path}`, { method: 'POST', body: new URLSearchParams(fields), headers: { 'Sec-Fetch-Site': 'same-origin' } }))
+    assert.match(await (await open('/masuk')).text(), /Kode dikirim hanya ke p\*\*\*@contoh.id/)
+    let sent = await post('/masuk/kode', { email: 'penyerang@lain.id' }) // an address in the form is ignored
+    assert.equal(sent.status, 303)
+    assert.equal(mails.length, 1)
+    assert.match(await (await open('/masuk')).text(), /name="kode"/)
+    let wrong = await post('/masuk/otp', { kode: '00000000' })
+    assert.equal(wrong.status, 400)
+    assert.match(await wrong.text(), /Kode salah/)
+    let ok = await post('/masuk/otp', { kode: /(\d{8})$/.exec(mails[0])![1] })
+    assert.equal(ok.status, 303)
+    assert.match(ok.headers.get('Set-Cookie') ?? '', /^core_sesi=\d+\./)
   })
 })

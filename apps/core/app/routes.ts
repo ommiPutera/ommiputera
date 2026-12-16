@@ -7,6 +7,8 @@ export const routes = route({
   server: get('/server'),
   login: get('/masuk'),
   loginCheck: post('/masuk'),
+  codeSend: post('/masuk/kode'),
+  codeCheck: post('/masuk/otp'),
   passkeys: get('/passkey'),
   passkeyAdd: post('/passkey'),
   logout: post('/keluar'),
