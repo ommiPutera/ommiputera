@@ -45,7 +45,6 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         heroChat(handle.signal)
         openChat(handle.signal)
         pauseWall(handle.signal)
-        promoBar(handle.signal)
         presence(handle.signal)
         jumpMenu(handle.signal)
         // A click outside the sheet closes it. On desktop the page beside the sheet stays visible, so the click
@@ -322,43 +321,6 @@ function jumpMenu(signal: AbortSignal) {
   document.addEventListener('click', (e) => { if (menu.open && !menu.contains(e.target as Node)) close() }, { signal })
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape' && menu.open) { close(); menu.querySelector('summary')!.focus() }
-  }, { signal })
-}
-
-// The promo bar shows once the hero is passed, hides near the chat box and the footer, and stays closed for the visit once dismissed.
-function promoBar(signal: AbortSignal) {
-  let bar = document.getElementById('promo')
-  if (!bar || sessionStorage.getItem('promo-tutup')) return
-  let chat = document.getElementById('chat'), foot = document.getElementById('kontak')
-  let near = (el: HTMLElement | null) => { if (!el) return false; let r = el.getBoundingClientRect(); return r.top < innerHeight && r.bottom > 0 }
-  let sync = () => { bar.hidden = scrollY < innerHeight * 0.8 || near(chat) || near(foot) }
-  addEventListener('scroll', sync, { passive: true, signal })
-  sync()
-  // Countdown to the end of the launch prices; the bar goes away once they have ended.
-  let until = Date.parse(bar.dataset.until ?? ''), cells = [...bar.querySelectorAll<HTMLElement>('.promo-time b')]
-  let tick = () => {
-    let left = until - Date.now()
-    if (!(left > 0)) { bar.remove(); clearInterval(clock); return }
-    let s = Math.floor(left / 1000), pad = (n: number) => String(n).padStart(2, '0')
-    let parts = [String(Math.floor(s / 86400)), pad(Math.floor(s / 3600) % 24), pad(Math.floor(s / 60) % 60), pad(s % 60)]
-    cells.forEach((b, i) => { if (b.textContent !== parts[i]) b.textContent = parts[i] })
-  }
-  let clock = setInterval(tick, 1000)
-  signal.addEventListener('abort', () => clearInterval(clock))
-  tick()
-  // "Salin kode": the code goes to the clipboard, the button says so for a moment.
-  let copy = bar.querySelector<HTMLButtonElement>('.promo-copy')
-  copy?.addEventListener('click', async () => {
-    let label = copy.querySelector('.promo-act span')!, before = label.textContent
-    let code = copy.dataset.code!
-    let ok = await navigator.clipboard?.writeText(code).then(() => true, () => false)
-    label.textContent = ok ? copy.dataset.copied! : `${copy.dataset.manual} ${code}`
-    copy.classList.toggle('done', !!ok)
-    setTimeout(() => { label.textContent = before; copy.classList.remove('done') }, 2500)
-  }, { signal })
-  bar.querySelector('.promo-x')!.addEventListener('click', () => {
-    sessionStorage.setItem('promo-tutup', '1'); bar.hidden = true
-    removeEventListener('scroll', sync)
   }, { signal })
 }
 

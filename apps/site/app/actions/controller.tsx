@@ -66,9 +66,9 @@ export default createController(routes, {
       if (homeLanguage(h.get('CF-IPCountry'), h.get('Cookie'), h.get('User-Agent')) === 'en') {
         return new Response(null, { status: 302, headers: { Location: '/en', Vary: 'Cookie, CF-IPCountry', 'Cache-Control': 'no-cache, private' } })
       }
-      return context.render(<LandingPage promo={process.env.PROMO_CODE} />)
+      return context.render(<LandingPage />)
     },
-    homeEn: async (context) => context.render(<LandingPage promo={process.env.PROMO_CODE} lang="en" />),
+    homeEn: async (context) => context.render(<LandingPage lang="en" />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
       let body = await context.request.json().catch(() => null) as { story?: unknown } | null
