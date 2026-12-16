@@ -105,7 +105,7 @@ describe('core', () => {
   it('Detail app: breadcrumb ke Apps, nama, status; app tak dikenal 404', async () => {
     let html = await (await open('/products/yangbiasa', jwt(claims(team)))).text()
     assert.match(html, /<a href="\/products">Apps<\/a>/)
-    assert.match(html, /<h1>yangmana\.id/)
+    assert.match(html, /<h1>yangbiasa\.id/)
     assert.equal((await open('/products/tidak-ada', jwt(claims(team)))).status, 404)
   })
 
@@ -187,7 +187,7 @@ describe('core', () => {
     try {
       let html = await (await open('/', jwt(claims(team)))).text()
       assert.match(html, /<span><b>2<\/b> produk sehat, <b>1<\/b> belum disambungkan<\/span>, <b>2<\/b>\spembayar dari <b>12<\/b>\spendaftar \(<b>1<\/b>\sdari <b>2<\/b>\sproduk terbaca\)/)
-      assert.match(html, /Angka yangmana\.id tidak terbaca/)
+      assert.match(html, /Angka yangbiasa\.id tidak terbaca/)
       html = await (await open('/products', jwt(claims(team)))).text()
       assert.match(html, /Angka tidak terbaca: token ditolak/)
       assert.match(html, /Alamatnya belum diisi/)
