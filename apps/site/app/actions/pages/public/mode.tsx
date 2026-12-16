@@ -1,6 +1,6 @@
 import { clientEntry, ref, type Handle } from 'remix/component'
 
-import { isMessage, isStory, NOT_A_MESSAGE, NOT_A_STORY, WA, type Match } from './shared.ts'
+import { isMessage, isStory, NOT_A_MESSAGE, NOT_A_STORY, type Match } from './shared.ts'
 
 // Which device "Ikuti ..." names; null keeps the server's "Ikuti perangkat".
 export function deviceName(ua: string, touchPoints: number, mobileHint: boolean | undefined, finePointer: boolean): 'HP' | 'tablet' | 'laptop' | null {
@@ -37,6 +37,7 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         }, { signal: handle.signal })
         storyChat(handle.signal)
         heroChat(handle.signal)
+        openChat(handle.signal)
         for (let d of document.querySelectorAll('dialog'))
           d.addEventListener('click', e => e.target === d && d.close(), { signal: handle.signal })
       })}
@@ -44,7 +45,6 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
   )
 })
 
-const waText = (text: string) => `${WA}?text=${encodeURIComponent(text)}`
 
 // "Ceritakan masalah": the AI (POST /cocokkan) answers first. A fitting product is offered with its sheet;
 // otherwise the visitor may send the story as a product idea (POST /ide), which shows up in core.
@@ -73,7 +73,7 @@ function storyChat(signal: AbortSignal) {
   input.addEventListener('input', () => {
     input.setCustomValidity('')
     let t = input.value.trim()
-    wa.href = t ? waText(`Halo Ommi, masalah usaha saya: ${t}`) : WA
+    wa.dataset.chat = t ? `Masalah usaha saya: ${t}` : ''
   }, { signal })
 
   ask.addEventListener('click', async () => {
@@ -178,9 +178,13 @@ function heroChat(signal: AbortSignal) {
   let text = $<HTMLTextAreaElement>('chat-isi'), more = $('chat-more'), name = $<HTMLInputElement>('chat-nama')
   let phone = $<HTMLInputElement>('chat-nomor'), status = $('chat-status'), log = $('chat-log'), send = form.querySelector<HTMLButtonElement>('.send')!
   let startedAt = 0
-  let fail = (el: HTMLElement, message: string) => { status.textContent = message; el.focus() }
+  let fail = (el: HTMLElement, message: string) => { status.textContent = message; el.setAttribute('aria-invalid', 'true'); el.focus() }
 
+  // Safari and Firefox lack field-sizing: grow the box with its text here instead.
+  let grow = CSS.supports('field-sizing', 'content') ? () => {} : () => { text.style.height = 'auto'; text.style.height = `${Math.min(text.scrollHeight, 160)}px` }
   text.addEventListener('input', () => {
+    grow()
+    text.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid')
     if (!startedAt) startedAt = performance.now()
     more.hidden = false
     status.textContent = ''
@@ -211,6 +215,7 @@ function heroChat(signal: AbortSignal) {
         Object.assign(document.createElement('span'), { className: 'me-meta', textContent: `Terkirim ✓ · saya balas lewat WhatsApp ke ${phone.value.trim()}` }),
       )
       text.value = ''
+      grow()
       startedAt = 0
       more.hidden = true
     } catch (error) {
@@ -219,5 +224,24 @@ function heroChat(signal: AbortSignal) {
     } finally {
       send.disabled = false
     }
+  }, { signal })
+}
+
+// Every "chat me" link opens the hero chat box instead of WhatsApp: messages go to core's inbox, Ommi replies on WhatsApp.
+// data-chat holds a starter text, used only when the visitor has not typed anything yet.
+function openChat(signal: AbortSignal) {
+  document.addEventListener('click', (e) => {
+    let link = (e.target as Element).closest<HTMLElement>('[data-chat]')
+    let box = document.getElementById('chat'), text = document.getElementById('chat-isi') as HTMLTextAreaElement | null
+    if (!link || !box || !text) return
+    e.preventDefault()
+    document.querySelectorAll<HTMLDialogElement>('dialog[open]').forEach((d) => d.close())
+    let still = matchMedia('(prefers-reduced-motion: reduce)').matches
+    box.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' })
+    if (!text.value.trim() && link.dataset.chat) text.value = link.dataset.chat
+    text.focus({ preventScroll: true })
+    text.setSelectionRange(text.value.length, text.value.length)
+    if (text.value) text.dispatchEvent(new Event('input'))
+    box.classList.remove('ping'); void box.offsetWidth; box.classList.add('ping')
   }, { signal })
 }

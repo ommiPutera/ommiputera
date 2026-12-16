@@ -1,4 +1,4 @@
-import type { Handle, RemixNode } from 'remix/component'
+import { unsafeHTML, type Handle, type RemixNode } from 'remix/component'
 import { ImportMap } from 'remix/component/server'
 import { getContext } from 'remix/middleware/async-context'
 import { getCspNonce } from 'remix/middleware/csp'
@@ -10,11 +10,17 @@ export interface DocumentProps {
   children?: RemixNode
   title: string
   description: string
+  path?: string
+  font?: string
+  jsonLd?: object
 }
+
+export const SITE = 'https://ommiputera.com'
 
 export function Document(handle: Handle<DocumentProps>) {
   return () => {
-    let { children, title, description } = handle.props
+    let { children, title, description, path = '/', font = 'dm-sans-latin', jsonLd } = handle.props
+    let url = SITE + path
     let { href, importMap, preloads } = scriptEntry
     let nonce = getCspNonce(getContext())
     return (
@@ -23,17 +29,25 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta charSet="utf-8" />
           <meta name="viewport" content="width=device-width, initial-scale=1" />
           <meta name="color-scheme" content="light dark" />
-          <meta name="theme-color" content="#DADAD5" />
-          <link rel="icon" type="image/jpeg" href="/img/ommi-putera.jpg" />
+          <meta name="theme-color" content="#ffffff" />
+          <link rel="icon" type="image/png" href="/img/favicon.png" />
+          <link rel="apple-touch-icon" href="/img/ommi-putera-192.png" />
           {/* Self-hosted font (public/fonts): no Google request. */}
-          <link rel="preload" href="/fonts/dm-sans-latin.woff2" as="font" type="font/woff2" crossOrigin="anonymous" />
+          <link rel="preload" href={`/fonts/${font}.woff2`} as="font" type="font/woff2" crossOrigin="anonymous" />
           <link rel="stylesheet" href={staticUrl('/fonts/fonts.css')} />
-          <link rel="stylesheet" href={staticUrl('/halaman.css')} />
           <title>{title}</title>
           <meta name="description" content={description} />
+          <link rel="canonical" href={url} />
+          <meta property="og:type" content="website" />
+          <meta property="og:locale" content="id_ID" />
+          <meta property="og:site_name" content="Ommi Putera" />
+          <meta property="og:url" content={url} />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
-          <meta property="og:image" content="/img/ommi-putera.jpg" />
+          <meta property="og:image" content={`${SITE}/img/ommi-putera.jpg`} />
+          <meta name="twitter:card" content="summary" />
+          {/* Data terstruktur untuk mesin pencari dan asisten AI; isinya fakta yang sama dengan halaman. */}
+          {jsonLd && <script type="application/ld+json" nonce={nonce} innerHTML={unsafeHTML(JSON.stringify(jsonLd).replace(/</g, '\\u003c'))} />}
           <ImportMap value={importMap} nonce={nonce} />
           {preloads.map((preloadHref) => (
             <link key={preloadHref} rel="modulepreload" href={preloadHref} nonce={nonce} />

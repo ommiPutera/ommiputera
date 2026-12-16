@@ -7,7 +7,7 @@ import { aiMatch } from '../data/match-ai.ts'
 import type { AppContext } from '../router.ts'
 import { routes } from '../routes.ts'
 import { isMessage, isStory, keywordMatch, NOT_A_MESSAGE, NOT_A_STORY } from './pages/public/shared.ts'
-import { AboutPage, LandingPage } from './pages/page.tsx'
+import { LandingPage } from './pages/page.tsx'
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), { status, headers: { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' } })
@@ -21,9 +21,9 @@ async function receive(context: AppContext, kind: Kind) {
   let spam = spamCheck(body, parsed.text, parsed.name)
   if (spam === 'bot') return json({ ok: true })
   if (spam === 'link') return json({ error: 'Tulis tanpa tautan atau alamat email, ya.' }, 400)
-  if (!canSave()) return json({ error: 'Kirim sedang tidak bisa. Hubungi saya lewat WhatsApp saja.' }, 503)
+  if (!canSave()) return json({ error: 'Kirim sedang tidak bisa. Coba lagi sebentar lagi.' }, 503)
   if (!allow(`kirim:${clientAddress(context.request)}`, 5, 60 * 60_000)) return json({ error: 'Sudah banyak kiriman dari Anda dalam sejam ini. Coba lagi nanti.' }, 429)
-  if (!allow('kirim:semua', 100, 24 * 60 * 60_000)) return json({ error: 'Kotak masuk sedang penuh hari ini. Hubungi saya lewat WhatsApp saja.' }, 429)
+  if (!allow('kirim:semua', 100, 24 * 60 * 60_000)) return json({ error: 'Kotak masuk sedang penuh hari ini. Coba lagi besok.' }, 429)
   if (seenBefore(parsed.text)) return json({ ok: true })
   await save(kind, parsed)
   return json({ ok: true })
@@ -35,7 +35,6 @@ export default createController(routes, {
       return (await assets.fetch(context.request)) ?? new Response('Not Found', { status: 404 })
     },
     home: (context) => context.render(<LandingPage />),
-    about: (context) => context.render(<AboutPage />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
       let body = await context.request.json().catch(() => null) as { story?: unknown } | null

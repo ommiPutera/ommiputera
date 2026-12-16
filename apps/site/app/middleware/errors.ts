@@ -9,7 +9,7 @@ function page(status: number, title: string, body: string, action: { href: strin
     `<!DOCTYPE html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">` +
       `<title>${title} · Ommi Putera</title><link rel="stylesheet" href="${staticUrl('/fonts/fonts.css')}"><link rel="stylesheet" href="${staticUrl('/galat.css')}"></head>` +
       `<body><main><b>Ommi Putera</b><h1>${title}</h1><p>${body}</p><a href="${action.href}">${action.label}</a>` +
-      `<p class="wa">Butuh bantuan? <a href="https://wa.me/6281539234966">Chat saya di WhatsApp</a></p></main></body></html>`,
+      `<p class="wa">Butuh bantuan? <a href="/#chat">Kirim pesan lewat beranda</a></p></main></body></html>`,
     { status, headers: { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store' } },
   )
 }

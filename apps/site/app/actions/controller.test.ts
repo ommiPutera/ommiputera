@@ -24,14 +24,13 @@ describe('halaman', () => {
     assert.equal(res.status, 200)
     let html = await res.text()
     assert.match(html, /<h1[^>]*>Aplikasi yang pembuatnya bisa Anda chat<\/h1>/)
-    assert.match(html, /wa\.me\//)
+    assert.doesNotMatch(html, /wa\.me\//) // semua kontak lewat jendela chat ke core
+    assert.match(html, /id="chat"/)
     assert.doesNotMatch(html, new RegExp('omies' + 'labs', 'i')) // old brand must never ship
   })
 
-  it('GET /tentang menampilkan halaman tentang', async () => {
-    let res = await router.fetch(new URL('/tentang', B))
-    assert.equal(res.status, 200)
-    assert.match(await res.text(), /Dari mana saya mulai/)
+  it('tidak ada halaman lain selain beranda', async () => {
+    assert.equal((await router.fetch(new URL('/tentang', B))).status, 404)
   })
 
   it('halaman tidak dikenal memberi 404 yang ramah', async () => {

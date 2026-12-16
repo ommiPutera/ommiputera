@@ -1,7 +1,0 @@
-/* Dibuat dari docs/mockup/*.dc.html oleh scripts/halaman.ts; jangan diubah langsung. */
-body{margin:0}
-.st{--card:#F3F3F0;--bg:#DADAD5;--fg:#1E1F22;--muted:#3A3C40;--faint:#55575C;--line:rgba(30,31,34,.16);--line2:rgba(30,31,34,.10);--chip:#1E1F22;--accent:#5E6066;--disc:#2F6BFF;--text2:#2B2D31;--ok-bg:#DDF3E5;--ok-fg:#1F5130;--stage:#E7E7E3;--bezel:#1E1F22;--sun:#E7E7E3;transition:background-color .2s,color .2s}
-.st[data-theme="dark"]{--card:#26272A;--bg:#1B1C1E;--fg:#EDEDEA;--muted:#C4C5C9;--faint:#A3A5AA;--line:rgba(237,237,234,.14);--line2:rgba(237,237,234,.08);--chip:#EDEDEA;--accent:#A9ABB0;--disc:#2F6BFF;--text2:#DCDDDF;--ok-bg:#12392A;--ok-fg:#BFEBD3;--stage:#232427;--bezel:#000000;--sun:#2E2F33}
-@media (prefers-color-scheme: dark){.st[data-theme="system"]{--card:#26272A;--bg:#1B1C1E;--fg:#EDEDEA;--muted:#C4C5C9;--faint:#A3A5AA;--line:rgba(237,237,234,.14);--line2:rgba(237,237,234,.08);--chip:#EDEDEA;--accent:#A9ABB0;--disc:#2F6BFF;--text2:#DCDDDF;--ok-bg:#12392A;--ok-fg:#BFEBD3;--stage:#232427;--bezel:#000000;--sun:#2E2F33}}
-.v-hp{display:none}
-@media (max-width:899px){.v-desk{display:none}.v-hp{display:block}}

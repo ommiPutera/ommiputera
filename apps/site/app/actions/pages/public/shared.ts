@@ -1,8 +1,5 @@
 // Shared by the server (AI route, build script) and the browser (page behaviour).
-export const WA = 'https://wa.me/6281539234966'
 export const EXAMPLES = ['Setoran kasir sering selisih', 'Pelanggan kedai jarang balik lagi', 'Saya tidak bisa pantau cabang dari rumah', 'Stok gudang sering tidak cocok']
-export const DOT_ON = 'aspect-ratio:1;border-radius:50%;background:#e8913a'
-export const DOT_OFF = 'aspect-ratio:1;border-radius:50%;border:2px dashed #A9876F;box-sizing:border-box'
 
 export interface Solution {
   name: 'BunyiBos' | 'YangBiasa'
