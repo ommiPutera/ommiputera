@@ -34,9 +34,6 @@ export const resetOtp = () => void ((pending = undefined), (sent = [])) // tests
 
 const hash = (code: string) => createHash('sha256').update(code).digest()
 
-// "o***@contoh.id": shown on the login page so Ommi knows where to look, without spelling out the address.
-export const masked = (email: string) => email.replace(/^(.)[^@]*/, '$1***')
-
 // null = sent; otherwise the reason, for the page.
 export async function sendCode(now = Date.now(), env = process.env): Promise<string | null> {
   let to = env.CORE_EMAIL

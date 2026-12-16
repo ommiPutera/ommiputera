@@ -17,7 +17,7 @@ import { LoginPage } from './login/page.tsx'
 import { quota } from '../data/quota.ts'
 import { isOnline } from '../data/presence.ts'
 import { PasskeysPage } from './passkeys/page.tsx'
-import { checkCode, codeSent, masked, sendCode } from '../data/otp.ts'
+import { checkCode, codeSent, sendCode } from '../data/otp.ts'
 import { InboxPage } from './inbox/page.tsx'
 import { ProductsPage } from './products/page.tsx'
 import { ServerPage } from './server/page.tsx'
@@ -29,9 +29,8 @@ const field = (context: AppContext, name: string) => String(context.get(FormData
 async function loginPage(context: AppContext, error?: string, codeError?: string) {
   let ids = (await passkeys()).map((p) => p.id)
   let rp = new URL(originOf(context)).hostname
-  let email = process.env.CORE_EMAIL ? masked(process.env.CORE_EMAIL) : undefined
   return context.render(
-    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} email={email} codeSent={codeSent()} codeError={codeError} now={new Date()} />,
+    <LoginPage challenge={newChallenge()} rp={rp} ids={ids} error={error} byEmail={!!process.env.CORE_EMAIL} codeSent={codeSent()} codeError={codeError} now={new Date()} />,
     { status: error || codeError ? 400 : 200 },
   )
 }

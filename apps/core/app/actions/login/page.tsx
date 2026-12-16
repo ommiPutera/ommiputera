@@ -20,10 +20,10 @@ const PRODUCTS = ['BunyiBos', 'YangBiasa', 'ommiputera.com']
 
 // Standalone page, no shell: it is shown before login, so it shows no product or server number.
 export function LoginPage(
-  handle: Handle<{ challenge: string; rp: string; ids: string[]; error?: string; email?: string; codeSent: boolean; codeError?: string; now: Date }>,
+  handle: Handle<{ challenge: string; rp: string; ids: string[]; error?: string; byEmail: boolean; codeSent: boolean; codeError?: string; now: Date }>,
 ) {
   return () => {
-    let { challenge, rp, ids, error, email, codeSent, codeError, now } = handle.props
+    let { challenge, rp, ids, error, byEmail, codeSent, codeError, now } = handle.props
     return (
       <html lang="id">
         <head>
@@ -53,11 +53,11 @@ export function LoginPage(
                   <noscript><p class="error">Passkey perlu JavaScript.</p></noscript>
                 </form>
               )}
-              {ids.length > 0 && email && <p class="or"><span>atau</span></p>}
-              {email &&
+              {ids.length > 0 && byEmail && <p class="or"><span>atau</span></p>}
+              {byEmail &&
                 (codeSent ? (
                   <form method="post" action={routes.codeCheck.href()} class="auth-step">
-                    <label for="kode">Kode 8 digit dari email {email}</label>
+                    <label for="kode">Kode 8 digit dari email Anda</label>
                     <input id="kode" name="kode" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9 ]{8,9}" required autoFocus
                       aria-invalid={codeError ? 'true' : undefined} aria-describedby={codeError ? 'kode-error' : undefined} />
                     <button type="submit" class="auth-btn">Masuk</button>
@@ -66,7 +66,7 @@ export function LoginPage(
                 ) : (
                   <form method="post" action={routes.codeSend.href()} class="auth-step">
                     <button type="submit" class={ids.length ? 'auth-btn quiet' : 'auth-btn'}>Kirim kode ke email</button>
-                    <p class="note">Kode hanya dikirim ke {email}.</p>
+                    <p class="note">Kode dikirim ke email pemilik core.</p>
                     {codeError && <p class="error">{codeError}</p>}
                   </form>
                 ))}

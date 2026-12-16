@@ -258,7 +258,9 @@ describe('core', () => {
     resetOtp()
     let post = (path: string, fields: Record<string, string>) =>
       router.fetch(new Request(`http://localhost${path}`, { method: 'POST', body: new URLSearchParams(fields), headers: { 'Sec-Fetch-Site': 'same-origin' } }))
-    assert.match(await (await open('/masuk')).text(), /Kode hanya dikirim ke p\*\*\*@contoh.id/)
+    let page = await (await open('/masuk')).text()
+    assert.match(page, /Kirim kode ke email/)
+    assert.doesNotMatch(page, /contoh\.id|p\*\*\*/) // the address is never shown
     let sent = await post('/masuk/kode', { email: 'penyerang@lain.id' }) // an address in the form is ignored
     assert.equal(sent.status, 303)
     assert.equal(mails.length, 1)
