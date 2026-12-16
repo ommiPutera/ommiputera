@@ -1,21 +1,25 @@
 {
-  "name": "core-ommiputera",
+  "name": "@ommiputera/site",
   "version": "0.1.0",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "NODE_ENV=development node --env-file-if-exists=.env --watch --import remix/node-tsx server.ts",
+    "hmr": "NODE_ENV=development node --env-file-if-exists=.env hmr.ts",
     "start": "NODE_ENV=production node --env-file-if-exists=.env --import remix/node-tsx server.ts",
-    "test": "NODE_ENV=test node --env-file-if-exists=.env node_modules/remix/dist/cli-entry.js test",
-    "typecheck": "tsc --noEmit"
+    "test": "NODE_ENV=test node --env-file-if-exists=.env ../../node_modules/remix/dist/cli-entry.js test 'app/**/*.test.{ts,tsx}'",
+    "typecheck": "tsc --noEmit",
+    "halaman": "node --import remix/node-tsx scripts/halaman.ts"
   },
   "engines": {
     "node": ">=24.3.0"
   },
   "dependencies": {
+    "@anthropic-ai/sdk": "^1.20.0",
     "remix": "^3.4.0"
   },
   "devDependencies": {
+    "@fontsource-variable/dm-sans": "^5.2.0",
     "@types/node": "latest",
     "typescript": "latest"
   }

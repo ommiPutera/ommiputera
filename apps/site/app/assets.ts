@@ -10,6 +10,8 @@ const isHmr = Boolean(isDevelopment && process.env.REMIX_NODE_HMR)
 export const assets = createAssetServer({
   basePath: '/assets',
   rootDir,
+  // npm workspaces hoist packages to the monorepo root, two levels up from this app.
+  mounts: { app: 'app', npm: '../../node_modules' },
 
   allowFiles: ['app/routes.ts', 'app/**/public/**'],
   allowPackages: ['remix'],
