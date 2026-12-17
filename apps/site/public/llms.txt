@@ -5,7 +5,8 @@
 ## Aplikasi
 
 - [BunyiBos](https://bunyibos.id): omzet semua usaha di satu layar, setiap uang masuk berbunyi. Untuk toke sawit, rumah makan, apotek, laundry, dan kos. Gratis selamanya untuk 1 usaha; 2–5 usaha Rp149.000 per bulan atau Rp1.490.000 per tahun; lebih dari 5 usaha +Rp25.000 per usaha; paling mahal Rp399.000 per bulan sampai 20 usaha. Harga ini harga perkenalan sampai 28 Februari 2027; mulai 1 Maret 2027 harga normal Rp199.000, Rp1.990.000, +Rp35.000, dan paling mahal Rp499.000. Paket berbayar bisa dicoba 30 hari. Dipasang langsung dari browser, tanpa App Store atau Play Store.
-- [YangBiasa](https://yangbiasa.id): kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan menyebut 4 digit terakhir nomor HP, kasir memberi stamp; pelanggan tidak perlu instal aplikasi. Rp299.000 per outlet per tahun atau Rp29.999 per bulan, coba 30 hari tanpa bayar di muka, bayar lewat QRIS atau transfer, tidak diperpanjang otomatis.
+- [YangBiasa](https://yangbiasa.id): kartu stamp dan ingatan pelanggan untuk kedai kopi. Pelanggan menyebut 4 digit terakhir nomor HP, kasir memberi stamp; pelanggan tidak perlu instal aplikasi. Rp299.000 per outlet per tahun atau Rp29.999 per bulan, coba 30 hari tanpa bayar di muka, tidak diperpanjang otomatis.
+- Cara bayar sama di semua aplikasi: QRIS, GoPay, ShopeePay, kartu kredit atau debit, atau virtual account BCA, Mandiri, BNI, dan BRI.
 - Pemakai BunyiBos membayar Rp199.000 per outlet di tahun pertama paket tahunan YangBiasa, dan pelanggan tahunan BunyiBos mendapat 1 outlet YangBiasa gratis 3 bulan. Kodenya pribadi, dikirim Ommi lewat chat ke nomor WhatsApp yang terdaftar di BunyiBos.
 
 ## Janji

@@ -327,12 +327,12 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .phone::before{content:"";position:absolute;z-index:1;top:10px;left:50%;width:28%;height:8px;border-radius:8px;background:#000;transform:translateX(-50%)}
 .phone img{display:block;border-radius:25px}
 .note{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted-fg)}
-.pay{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;margin:16px 0 0}
-.pay small{font-size:13px;color:var(--muted-fg)}
-.pay ul{display:flex;flex-wrap:wrap;gap:6px;margin:0;padding:0;list-style:none}
-/* Logo resmi di atas kotak putih, supaya tetap terbaca di mode gelap. */
-.pay li{display:grid;place-items:center;height:28px;padding:0 8px;border:1px solid var(--border);border-radius:8px;background:#fff}
-.pay img{height:16px;width:auto}
+.pay{margin:16px 0 0}
+.pay small{display:block;margin-bottom:8px;font-size:13px;color:var(--muted-fg)}
+/* Grid logo polos (tanpa kotak per logo) di satu panel putih, supaya logo resmi tetap terbaca di mode gelap. */
+.pay ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 10px;margin:0;padding:16px 14px;border-radius:16px;background:#fff;list-style:none}
+.pay ul li{display:grid;place-items:center;height:26px;margin:0;padding:0;border:0;border-radius:0;background:none}
+.pay img{max-height:22px;max-width:100%;width:auto;height:auto}
 .combo{margin:14px 0 0;padding:18px 20px;border:1.5px dashed var(--border);border-radius:24px}
 .combo-logos{display:flex;align-items:center;gap:8px}
 .combo-logos img{height:26px;width:auto}
@@ -617,23 +617,16 @@ const OPEN_CSS = [...COPY.id.sheets, ...COPY.id.appSheets].map(d => `body:has(#d
 const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], }
 // Akun milik Ommi sendiri (diberikan langsung oleh Ommi, 17 Des 2026).
 const PROFILES = [['LinkedIn', 'https://www.linkedin.com/in/ommiputera/'], ['GitHub', 'https://github.com/ommiPutera'], ['Instagram', 'https://www.instagram.com/ommiputera'], ['Facebook', 'https://web.facebook.com/omiputrakarunia/']] as const
-// Payment methods each app really accepts. BunyiBos: the Midtrans methods in its billing code (official logos from Midtrans'
-// merchant logo repo, copied from the BunyiBos repo). YangBiasa: QRIS or a manual bank transfer, with no bank named in its code.
-const PAY: Record<string, [file: string, name: string, w: number][]> = {
-  bunyibos: [['qris.webp', 'QRIS', 421], ['gopay.webp', 'GoPay', 332], ['shopeepay.svg', 'ShopeePay', 364], ['visa.webp', 'Visa', 230], ['mastercard.webp', 'Mastercard', 95], ['bca.webp', 'BCA', 230], ['mandiri.webp', 'Mandiri', 243], ['bni.webp', 'BNI', 237], ['bri.webp', 'BRI', 190]],
-  yangbiasa: [['qris.webp', 'QRIS', 421]],
-}
-function Pay(handle: Handle<{ app: string; c: Copy }>) {
-  return () => {
-    let { app, c } = handle.props
-    return (
-      <div class="pay">
-        <small>{c.payLabel}</small>
-        <ul>{PAY[app].map(([f, name, w]) => <li><img src={`/img/pay/${f}`} width={w} height="72" alt={name} loading="lazy" /></li>)}</ul>
-        {app === 'yangbiasa' && <small>{c.payTransfer}</small>}
-      </div>
-    )
-  }
+// One set of payment methods for every app (decision 17 Dec 2026): the Midtrans methods from BunyiBos' billing code.
+// Official logos from Midtrans' merchant logo repo (copied from the BunyiBos repo), shown unaltered on one white panel.
+const PAY: [file: string, name: string, w: number][] = [['qris.webp', 'QRIS', 421], ['gopay.webp', 'GoPay', 332], ['shopeepay.svg', 'ShopeePay', 364], ['visa.webp', 'Visa', 230], ['mastercard.webp', 'Mastercard', 95], ['bca.webp', 'BCA', 230], ['mandiri.webp', 'Mandiri', 243], ['bni.webp', 'BNI', 237], ['bri.webp', 'BRI', 190]]
+function Pay(handle: Handle<{ c: Copy }>) {
+  return () => (
+    <div class="pay">
+      <small>{handle.props.c.payLabel}</small>
+      <ul>{PAY.map(([f, name, w]) => <li><img src={`/img/pay/${f}`} width={w} height="72" alt={name} loading="lazy" /></li>)}</ul>
+    </div>
+  )
 }
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 // Kuota pelanggan berbayar: bilah dari 0 sampai batas, dengan alasannya.
@@ -768,7 +761,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <p>{c.bb.desc}</p>
             <ul aria-label={c.fits}>{c.bb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-            <Pay app="bunyibos" c={c} />
+            <Pay c={c} />
             <p class="price-note">{c.freeNote}</p>
             <p class="price-note">{c.promoNote}</p>
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
@@ -778,7 +771,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <p>{c.yb.desc}</p>
             <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-            <Pay app="yangbiasa" c={c} />
+            <Pay c={c} />
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
           </article>
           <figure class="combo">
@@ -906,7 +899,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                 {d.price && <h3 class="app-h">{c.priceH}</h3>}
                 {d.price && <section class="sheet-price" aria-label={`${c.priceOf} ${d.title}`}>
                   <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-                  {d.href && <Pay app={d.id} c={c} />}
+                  {d.href && <Pay c={c} />}
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 {d.info && d.href && <><h3 class="app-h">{c.infoH}</h3>
