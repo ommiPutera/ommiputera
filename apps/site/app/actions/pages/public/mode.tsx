@@ -6,19 +6,10 @@ import { isMessage, isStory, NOT_A_MESSAGE, NOT_A_MESSAGE_EN, NOT_A_STORY, NOT_A
 const t = (id: string, en: string) => document.documentElement.lang === 'en' ? en : id
 const lang = () => document.documentElement.lang === 'en' ? 'en' : 'id'
 
-// Which device "Ikuti ..." names; null keeps the server's "Ikuti perangkat".
-export function deviceName(ua: string, touchPoints: number, mobileHint: boolean | undefined, finePointer: boolean): 'HP' | 'tablet' | 'laptop' | null {
-  if (mobileHint) return 'HP'
-  if (/iPad|Tablet/i.test(ua) || (/Macintosh/.test(ua) && touchPoints > 1) || (/Android/i.test(ua) && !/Mobi/i.test(ua))) return 'tablet'
-  if (/Mobi|iPhone|Android/i.test(ua)) return 'HP'
-  if (finePointer) return 'laptop'
-  return null
-}
-
 const keepTheme = (value: string) => { document.cookie = `tema=${value}; Max-Age=31536000; Path=/; SameSite=Lax` }
 
-// Homepage hero behaviour: remembers the Terang/Gelap/Ikuti perangkat choice (colours switch in CSS via :has(), so it works before this loads),
-// names the device in "Ikuti ...", and fades the "Gulir ke bawah" hint once the visitor scrolls, opens the sheets, and runs the "Ceritakan masalah" chat.
+// Homepage hero behaviour: remembers the Terang/Gelap/Sistem choice (colours switch in CSS via :has(), so it works before this loads),
+// fades the "Gulir ke bawah" hint once the visitor scrolls, opens the sheets, and runs the "Ceritakan masalah" chat.
 // The choice is kept in the "tema" cookie, which the server reads to render the right radio before paint.
 export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(handle: Handle) {
   return () => (
@@ -29,8 +20,6 @@ export const HeroBehavior = clientEntry(import.meta.url, function HeroBehavior(h
         let old = localStorage.getItem('tema'), saved = old && document.getElementById(`mode-${old}`)
         if (saved instanceof HTMLInputElement) { saved.checked = true; keepTheme(old!) }
         localStorage.removeItem('tema')
-        let device = deviceName(navigator.userAgent, navigator.maxTouchPoints, (navigator as { userAgentData?: { mobile?: boolean } }).userAgentData?.mobile, matchMedia('(pointer: fine)').matches)
-        if (device) document.querySelectorAll('[data-out="device"]').forEach((label) => { label.textContent = t(`Ikuti ${device}`, `Match ${device === 'HP' ? 'phone' : device}`) })
         // A language link also remembers the choice for a year, so "/" stops guessing from the country.
         document.querySelectorAll<HTMLAnchorElement>('[data-bahasa]').forEach((a) =>
           a.addEventListener('click', () => { document.cookie = `bahasa=${a.dataset.bahasa}; Max-Age=31536000; Path=/; SameSite=Lax` }, { signal: handle.signal }))

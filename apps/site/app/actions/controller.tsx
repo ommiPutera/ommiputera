@@ -12,13 +12,11 @@ import type { AppContext } from '../router.ts'
 import { routes } from '../routes.ts'
 import { isMessage, isStory, keywordMatch, NOT_A_MESSAGE, NOT_A_MESSAGE_EN, NOT_A_STORY, NOT_A_STORY_EN } from './pages/public/shared.ts'
 import { LandingPage } from './pages/page.tsx'
-import { deviceName } from './pages/public/mode.tsx'
 
-// What the browser would otherwise fix after it paints (theme, "Ikuti laptop/HP", the online dot), decided here so a reload does not blink.
+// What the browser would otherwise fix after it paints (theme, the online dot), decided here so a reload does not blink.
 async function prefs(h: Headers) {
   return {
     theme: savedTheme(h.get('Cookie')),
-    device: deviceName(h.get('User-Agent') ?? '', 0, h.get('Sec-CH-UA-Mobile') === '?1' || undefined, true),
     online: await readOnline(),
   }
 }

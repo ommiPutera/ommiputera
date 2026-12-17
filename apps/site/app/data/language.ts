@@ -11,7 +11,7 @@ export function homeLanguage(country: string | null, cookie: string | null, user
   return 'en'
 }
 
-// The Terang/Gelap/Ikuti perangkat choice (cookie "tema"), read by the server so a reload paints the right colours at once.
+// The Terang/Gelap/Sistem choice (cookie "tema"), read by the server so a reload paints the right colours at once.
 export function savedTheme(cookie: string | null): 'light' | 'dark' | 'system' {
   let saved = /(?:^|;\s*)tema=(light|dark|system)\b/.exec(cookie ?? '')?.[1]
   return saved === 'dark' || saved === 'system' ? saved : 'light'

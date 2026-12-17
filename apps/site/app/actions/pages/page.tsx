@@ -12,7 +12,7 @@ const SHOTS = ['bunyibos-beranda.webp', 'yangbiasa-kartu.webp', 'bunyibos-unit.w
 const HERO_CSS = `
 img{width:auto;height:auto}
 :root{--bg:#fff;--fg:oklch(.18 0 0);--muted-fg:oklch(.48 0 0);--border:oklch(.87 0 0);--card:oklch(.96 0 0);--surface:#fff;--me:oklch(.9 .1 150);--me-fg:oklch(.22 .05 150);--primary:oklch(.855 .146 206.481);--primary-ink:oklch(.52 .12 215);--panel:oklch(.116 0 0);--scheme:light;--on-light:block;--on-dark:none}
-/* Mode gelap: dipilih langsung, atau "Ikuti perangkat" saat perangkatnya gelap. Token dari tema webly-liquid-neon. */
+/* Mode gelap: dipilih langsung, atau "Sistem" saat perangkatnya gelap. Token dari tema webly-liquid-neon. */
 body:has(#mode-dark:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-fg:oklch(.724 0 0);--border:oklch(.31 0 0);--card:oklch(.19 0 0);--surface:oklch(.245 0 0);--me:oklch(.45 .1 150);--me-fg:#fff;--primary-ink:oklch(.855 .146 206.481);--panel:oklch(.17 0 0);--scheme:dark;--on-light:none;--on-dark:block}
 /* Browser lama tanpa oklch (sebelum sekitar 2023): nilai hex yang sama, supaya warna tidak hilang. */
 @supports not (color:oklch(0 0 0)){:root{--fg:#121212;--muted-fg:#5d5d5d;--border:#d6d6d6;--card:#f2f2f2;--me:#c9efcf;--me-fg:#123d1b;--primary:#06eaff;--primary-ink:#007994;--panel:#050505}body:has(#mode-dark:checked){--bg:#050505;--fg:#fafafa;--muted-fg:#a6a6a6;--border:#3a3a3a;--card:#202020;--surface:#2c2c2c;--me:#2f6b3d;--me-fg:#fff;--primary-ink:#06eaff;--panel:#0f0f0f}}
@@ -630,13 +630,13 @@ const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" widt
 
 // The launch prices end at midnight WIB after 28 February 2027.
 
-export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dark' | 'system'; device?: 'HP' | 'tablet' | 'laptop' | null; online?: boolean }>) {
+export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dark' | 'system'; online?: boolean }>) {
   return () => {
   let lang = handle.props.lang ?? 'id'
   let c = COPY[lang]
   let path = lang === 'en' ? '/en' : '/'
-  let { theme = 'light', device, online } = handle.props
-  let follow = device ? (lang === 'en' ? `Match ${device === 'HP' ? 'phone' : device}` : `Ikuti ${device}`) : c.device
+  let { theme = 'light', online } = handle.props
+  let follow = c.device
   return (
     <Document title={c.title} description={c.description} font="general-sans" jsonLd={landingLd(c, lang)} lang={lang} path={path}>
       <style innerHTML={unsafeHTML(HERO_CSS + OPEN_CSS)} />
@@ -658,7 +658,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
               <div class="mode" role="group" aria-label={c.mode}>
                 <label for="mode-light">{c.light}</label>
                 <label for="mode-dark">{c.dark}</label>
-                <label for="mode-system" data-out="device">{follow}</label>
+                <label for="mode-system">{follow}</label>
               </div>
             </div>
           </div>
@@ -673,7 +673,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <legend>{c.mode}</legend>
             <label title={c.light}><input type="radio" name="mode" id="mode-light" value="light" checked={theme === 'light'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span class="mode-t">{c.light}</span></label>
             <label title={c.dark}><input type="radio" name="mode" id="mode-dark" value="dark" checked={theme === 'dark'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg><span class="mode-t">{c.dark}</span></label>
-            <label title={follow}><input type="radio" name="mode" id="mode-system" value="system" checked={theme === 'system'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg><span class="mode-t" data-out="device">{follow}</span></label>
+            <label title={follow}><input type="radio" name="mode" id="mode-system" value="system" checked={theme === 'system'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg><span class="mode-t">{follow}</span></label>
           </fieldset>
         </div>
         <HeroBehavior />
