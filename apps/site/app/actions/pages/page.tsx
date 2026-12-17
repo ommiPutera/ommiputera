@@ -620,10 +620,10 @@ const PROFILES = [['LinkedIn', 'https://www.linkedin.com/in/ommiputera/'], ['Git
 // One set of payment methods for every app (decision 17 Dec 2026): the Midtrans methods from BunyiBos' billing code.
 // Official logos from Midtrans' merchant logo repo (copied from the BunyiBos repo), shown unaltered on one white panel.
 const PAY: [file: string, name: string, w: number][] = [['qris.webp', 'QRIS', 421], ['gopay.webp', 'GoPay', 332], ['shopeepay.svg', 'ShopeePay', 364], ['visa.webp', 'Visa', 230], ['mastercard.webp', 'Mastercard', 95], ['bca.webp', 'BCA', 230], ['mandiri.webp', 'Mandiri', 243], ['bni.webp', 'BNI', 237], ['bri.webp', 'BRI', 190]]
-function Pay(handle: Handle<{ c: Copy }>) {
+function Pay(handle: Handle<{ label: string }>) {
   return () => (
     <div class="pay">
-      <small>{handle.props.c.payLabel}</small>
+      <small>{handle.props.label}</small>
       <ul>{PAY.map(([f, name, w]) => <li><img src={`/img/pay/${f}`} width={w} height="72" alt={name} loading="lazy" /></li>)}</ul>
     </div>
   )
@@ -761,7 +761,6 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <p>{c.bb.desc}</p>
             <ul aria-label={c.fits}>{c.bb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-            <Pay c={c} />
             <p class="price-note">{c.freeNote}</p>
             <p class="price-note">{c.promoNote}</p>
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
@@ -771,9 +770,10 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <p>{c.yb.desc}</p>
             <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-            <Pay c={c} />
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
           </article>
+          {/* Satu kali untuk kedua aplikasi: metodenya sama, jadi tidak diulang di tiap kartu. */}
+          <Pay label={c.payAll} />
           <figure class="combo">
             <span class="combo-logos">{BB_LOGO}<b aria-hidden="true">+</b>{YB_LOGO}</span>
             <figcaption>{c.comboH}</figcaption>
@@ -899,7 +899,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                 {d.price && <h3 class="app-h">{c.priceH}</h3>}
                 {d.price && <section class="sheet-price" aria-label={`${c.priceOf} ${d.title}`}>
                   <dl>{d.price.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
-                  {d.href && <Pay c={c} />}
+                  {d.href && <Pay label={c.payLabel} />}
                   {d.priceNote && <p>{d.priceNote}</p>}
                 </section>}
                 {d.info && d.href && <><h3 class="app-h">{c.infoH}</h3>
