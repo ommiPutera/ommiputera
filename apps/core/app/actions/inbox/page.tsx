@@ -14,9 +14,9 @@ const waReply = (e: Entry) => {
 // One row per conversation: the newest entry carries the name and number, earlier messages and replies show above the reply box.
 type Talk = { entry: Entry; earlier: Entry[]; said: Reply[] }
 
-function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[] }>) {
+function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[]; others?: number }>) {
   return () => {
-    let { talk, canMark, who = [] } = handle.props
+    let { talk, canMark, who = [], others = 0 } = handle.props
     let e = talk.entry
     let lines = [...talk.earlier.map((x) => ({ at: x.at, text: x.text, ommi: false })), ...talk.said.map((r) => ({ at: r.at, text: r.text, ommi: true }))]
       .sort((a, b) => a.at.getTime() - b.at.getTime())
@@ -26,6 +26,7 @@ function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[] }>) {
           {lines.map((l) => <small class={l.ommi ? 'said ommi' : 'said'}>{l.ommi ? 'Anda: ' : ''}{l.text} · {when(l.at)}</small>)}
           <span class="inbox-text"><span class={`kind ${e.kind}`}>{e.kind === 'pesan' ? 'Pesan' : 'Ide'}</span>{e.text}</span>
           <small>{[e.name ?? 'Tanpa nama', e.contact ? `+${e.contact}` : 'tanpa nomor', when(e.at)].join(' · ')}</small>
+          {(who.length > 0 || others > 0) && <small class="who">Nomor ditulis pengirim, belum diverifikasi{others > 0 ? ` · dipakai juga di ${others} percakapan lain` : ''}</small>}
           {who.map((line) => <small class="who">{line}</small>)}
           {e.thread && canMark && (
             <form method="post" action={routes.inboxReply.href()} class="reply">
@@ -49,10 +50,11 @@ function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[] }>) {
   }
 }
 
-// One conversation per person: chat messages with the same number are one history even when they came from another phone
-// (another thread); otherwise per thread. Newest entry first, so the reply goes to the thread they wrote from last.
+// One conversation per thread (the visitor's private token). Not per phone number: numbers are typed by the sender and never
+// verified, so joining by number would let anyone who knows a customer's number take over the conversation and receive the
+// reply. A customer on another phone carries the same thread via the private "Buka chat ini di HP lain" link.
 export function talkKey(e: Entry) {
-  return e.kind === 'pesan' && e.contact ? `nomor:${e.contact}` : e.thread ? `utas:${e.thread}` : null
+  return e.thread ? `utas:${e.thread}` : null
 }
 
 export function talks(entries: Entry[], replies: Reply[]): Talk[] {
@@ -73,6 +75,10 @@ export function InboxPage(handle: Handle<{ entries: Entry[]; replies: Reply[]; c
   return () => {
     let { entries, replies, configured, canMark, profiles = {} } = handle.props
     let all = talks(entries, replies)
+    // Same number in several conversations: shown as a warning, never merged (see talkKey).
+    let threadsOf = new Map<string, Set<string>>()
+    for (let e of entries) if (e.contact && e.thread) threadsOf.set(e.contact, (threadsOf.get(e.contact) ?? new Set()).add(e.thread))
+    let others = (e: Entry) => (e.contact ? (threadsOf.get(e.contact)?.size ?? 1) - 1 : 0)
     let open = all.filter((t) => !t.entry.done)
     let done = all.filter((t) => t.entry.done).slice(0, 30)
     return (
@@ -83,12 +89,12 @@ export function InboxPage(handle: Handle<{ entries: Entry[]; replies: Reply[]; c
           {!configured && <p class="empty">Isi CORE_INBOX_FILE di .env, sama dengan INBOX_FILE situs.</p>}
           {configured && !canMark && <p class="empty">Isi CORE_DATA_DIR supaya pesan bisa ditandai selesai dan dibalas.</p>}
           {configured && open.length === 0 && <p class="empty">Semua sudah ditangani.</p>}
-          {open.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} who={profiles[t.entry.contact ?? '']} />)}
+          {open.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} who={profiles[t.entry.contact ?? '']} others={others(t.entry)} />)}
         </section>
         {done.length > 0 && (
           <section class="box">
             <h2>Selesai<span>{done.length} terakhir</span></h2>
-            {done.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} who={profiles[t.entry.contact ?? '']} />)}
+            {done.map((t) => <Row key={t.entry.id} talk={t} canMark={canMark} who={profiles[t.entry.contact ?? '']} others={others(t.entry)} />)}
           </section>
         )}
       </>

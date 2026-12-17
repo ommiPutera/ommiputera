@@ -187,7 +187,7 @@ export default createController(routes, {
       let all = await inbox(), open = all.filter((e) => e.thread === thread)
       if (canRecord() && THREAD.test(thread) && open.length && text && text.length <= 2000) {
         await addReply(thread, text)
-        // The reply answers the whole conversation, including messages sent with the same number from another phone.
+        // The reply answers this conversation (this thread only).
         let keys = new Set(open.map(talkKey))
         for (let e of all) if (!e.done && keys.has(talkKey(e))) await markDone(e.id)
         forget()

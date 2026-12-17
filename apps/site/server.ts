@@ -15,7 +15,9 @@ const server = await serve({
   // TRUST_PROXY=1 behind an HTTPS proxy so the real client address is read (rate limits per IP).
   trustProxy: isHmr || process.env.TRUST_PROXY === '1',
   fetch: (request, client) => {
-    rememberClient(request, client.address)
+    // Behind Cloudflare the visitor's address is CF-Connecting-IP (Cloudflare overwrites it; X-Forwarded-For can be prefixed by the client).
+    // shortcut: the origin still answers on 443 without Cloudflare, so a direct caller can set this header; limit 443 to Cloudflare IPs on the VPS.
+    rememberClient(request, request.headers.get('CF-Connecting-IP') || client.address)
     return router.fetch(request)
   },
 })

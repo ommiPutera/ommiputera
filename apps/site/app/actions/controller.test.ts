@@ -18,6 +18,14 @@ const ask = post('/cocokkan')
 const idea = post('/ide')
 const message = post('/pesan')
 
+describe('batas ukuran kiriman', () => {
+  it('body lebih dari 8 KB ditolak sebelum dibaca, di chat maupun Ceritakan masalah', async () => {
+    let big = 'kata '.repeat(2000)
+    assert.equal((await message({ text: big, contact: '081234567890' })).status, 400)
+    assert.equal((await ask({ story: big })).status, 400)
+  })
+})
+
 describe('halaman', () => {
   it('GET / menampilkan hero', async () => {
     let res = await router.fetch(new URL('/', B))

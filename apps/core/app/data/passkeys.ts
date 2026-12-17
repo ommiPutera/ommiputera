@@ -17,6 +17,8 @@ const sweep = (m: Map<string, number>, now: number) => m.forEach((exp, k) => exp
 
 export function newChallenge(now = Date.now()) {
   sweep(challenges, now)
+  // The login page is public: a flood of GETs must not grow memory without end. Oldest challenge goes first.
+  if (challenges.size >= 1000) challenges.delete(challenges.keys().next().value!)
   let c = randomBytes(32).toString('base64url')
   challenges.set(c, now + CHALLENGE_MS)
   return c

@@ -44,9 +44,18 @@ const EN: Record<string, string> = {
 const isEn = (body: unknown) => (body as { lang?: unknown } | null)?.lang === 'en'
 const fail = (body: unknown, error: string, status: number) => json({ error: isEn(body) ? EN[error] ?? error : error }, status)
 
+// Public POST bodies are a few hundred bytes; anything over 8 KB is refused before it is read into memory.
+const MAX_BODY = 8192
+async function smallJson(request: Request): Promise<unknown> {
+  if (Number(request.headers.get('Content-Length') ?? 0) > MAX_BODY) return null
+  let text = await request.text().catch(() => '')
+  if (text.length > MAX_BODY) return null
+  try { return JSON.parse(text) } catch { return null }
+}
+
 // Stored only because the visitor pressed send. Spam checks run before anything is written.
 async function receive(context: AppContext, kind: Kind) {
-  let body = await context.request.json().catch(() => null)
+  let body = await smallJson(context.request)
   let parsed = parseEntry(body, kind)
   if ('error' in parsed) return fail(body, parsed.error, 400)
   if (kind === 'ide' ? !isStory(parsed.text) : !isMessage(parsed.text)) return fail(body, kind === 'ide' ? NOT_A_STORY : NOT_A_MESSAGE, 400)
@@ -56,8 +65,11 @@ async function receive(context: AppContext, kind: Kind) {
   if (!canSave()) return fail(body, 'Kirim sedang tidak bisa. Coba lagi sebentar lagi.', 503)
   // A reply in an open conversation gets more room than a first message.
   let thread = kind === 'pesan' ? threadOf(body) : null
+  // Only a conversation core already knows counts as one; a made-up token starts a new conversation instead
+  // (so a forged token gets neither the larger reply limit nor someone else's thread). Core down (null): keep it.
+  if (thread && (await readThread(thread))?.length === 0) thread = null
   if (!allow(`${thread ? 'balas' : 'kirim'}:${clientAddress(context.request)}`, thread ? 30 : 5, 60 * 60_000)) return fail(body, 'Sudah banyak kiriman dari Anda dalam sejam ini. Coba lagi nanti.', 429)
-  if (!allow('kirim:semua', 100, 24 * 60 * 60_000)) return fail(body, 'Kotak masuk sedang penuh hari ini. Coba lagi besok.', 429)
+  if (!allow('kirim:semua', 300, 24 * 60 * 60_000)) return fail(body, 'Kotak masuk sedang penuh hari ini. Coba lagi besok.', 429)
   if (kind === 'pesan') thread ??= newThread()
   if (seenBefore(parsed.text)) return json({ ok: true, thread })
   await save(kind, parsed, thread ?? undefined)
@@ -81,13 +93,13 @@ export default createController(routes, {
     homeEn: async (context) => context.render(<LandingPage {...await prefs(context.request.headers)} lang="en" />),
     // "Ceritakan masalah": the story is matched and returned, never stored.
     async match(context) {
-      let body = await context.request.json().catch(() => null) as { story?: unknown } | null
+      let body = await smallJson(context.request) as { story?: unknown } | null
       let story = typeof body?.story === 'string' ? body.story.trim() : ''
       let lang: 'id' | 'en' = isEn(body) ? 'en' : 'id'
       if (story.length < 6 || story.length > 1000) return fail(body, 'Cerita harus 6 sampai 1000 huruf.', 400)
       if (!isStory(story)) return fail(body, NOT_A_STORY, 400)
       // Per visitor, and a ceiling for everyone together so a spread-out flood cannot run up the AI bill.
-      if (!allow(`cocok:${clientAddress(context.request)}`, 20, 10 * 60_000) || !allow('cocok:semua', 300, 60 * 60_000)) {
+      if (!allow(`cocok:${clientAddress(context.request)}`, 20, 10 * 60_000) || !allow('cocok:semua', 60, 60 * 60_000)) {
         return json({ source: 'kata', matches: keywordMatch(story, lang) })
       }
       let ai = await aiMatch(story, lang)

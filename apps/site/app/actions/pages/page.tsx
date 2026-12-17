@@ -47,9 +47,10 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* Jendela chat mini: kolom "tulis pesan" adalah tautan WhatsApp, jadi ajakan utamanya berbentuk percakapan. */
 .products{display:flex;justify-content:center;flex-wrap:wrap;gap:12px clamp(20px,3vw,36px);margin:0 0 28px}
-.products a{display:block;border-radius:14px}
-.products a:hover{opacity:.85}
-.products a:focus-visible{outline:3px solid var(--fg);outline-offset:6px}
+.products button{display:grid;justify-items:center;gap:6px;padding:0;border:0;border-radius:14px;background:none;color:inherit;font:inherit;cursor:pointer}
+.products button:hover{opacity:.85}
+.products button:focus-visible{outline:3px solid var(--fg);outline-offset:6px}
+.products small{max-width:17ch;font-size:13px;line-height:1.3;text-align:center;color:var(--muted-fg)}
 .products img{height:clamp(32px,4.4vw,44px);width:auto}
 /* Tulisan logo gelap hilang di mode gelap, jadi ada versi krem yang ditukar lewat variabel tema. */
 .on-light{display:var(--on-light)}
@@ -675,8 +676,9 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
         <section class="hero-copy">
           <h1 class="sr-only">{c.h1}</h1>
           <nav class="products" aria-label={c.myApps}>
-            <a href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a>
-            <a href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a>
+            {/* Logo membuka halaman aplikasinya di situs ini (satu payung informasi), dengan satu baris penjelas supaya layar pertama sudah bercerita. */}
+            <button type="button" data-open="d-bunyibos" aria-haspopup="dialog" aria-label={`BunyiBos: ${c.bbTag}`}><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /><small aria-hidden="true">{c.bbTag}</small></button>
+            <button type="button" data-open="d-yangbiasa" aria-haspopup="dialog" aria-label={`YangBiasa: ${c.ybTag}`}><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /><small aria-hidden="true">{c.ybTag}</small></button>
           </nav>
           <div class="chatbox" id="chat">
             <header class={online ? 'chatbox-head chat-top on' : 'chatbox-head chat-top'}>

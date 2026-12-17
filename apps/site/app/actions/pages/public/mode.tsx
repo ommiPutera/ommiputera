@@ -220,8 +220,10 @@ function heroChat(signal: AbortSignal) {
   let fromLink = /^#utas=([A-Za-z0-9_-]{22})$/.exec(location.hash)?.[1]
   if (fromLink) {
     history.replaceState(null, '', location.pathname + location.search)
-    if (saved?.thread !== fromLink) saved = { thread: fromLink, name: '', contact: '' }
-    try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
+    // Never swap an existing conversation silently: a link from someone else could otherwise redirect this visitor's chat.
+    let swap = !saved || saved.thread === fromLink || confirm(t('Tautan ini membuka percakapan lain. Ganti percakapan di HP ini dengan yang dari tautan?', 'This link opens a different conversation. Replace the conversation on this phone with the one from the link?'))
+    if (swap && saved?.thread !== fromLink) saved = { thread: fromLink, name: '', contact: '' }
+    if (swap) try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
     document.getElementById('chat')?.scrollIntoView({ block: 'center' })
   }
   if (saved) { name.value = saved.name; phone.value = saved.contact }
