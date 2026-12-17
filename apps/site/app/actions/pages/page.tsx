@@ -620,10 +620,10 @@ const PROFILES = [['LinkedIn', 'https://www.linkedin.com/in/ommiputera/'], ['Git
 // One set of payment methods for every app (decision 17 Dec 2026): the Midtrans methods from BunyiBos' billing code.
 // Official logos from Midtrans' merchant logo repo (copied from the BunyiBos repo), shown unaltered on one white panel.
 const PAY: [file: string, name: string, w: number][] = [['qris.webp', 'QRIS', 421], ['gopay.webp', 'GoPay', 332], ['shopeepay.svg', 'ShopeePay', 364], ['visa.webp', 'Visa', 230], ['mastercard.webp', 'Mastercard', 95], ['bca.webp', 'BCA', 230], ['mandiri.webp', 'Mandiri', 243], ['bni.webp', 'BNI', 237], ['bri.webp', 'BRI', 190]]
-function Pay(handle: Handle<{ label: string }>) {
+function Pay(handle: Handle<{ label?: string }>) {
   return () => (
     <div class="pay">
-      <small>{handle.props.label}</small>
+      {handle.props.label && <small>{handle.props.label}</small>}
       <ul>{PAY.map(([f, name, w]) => <li><img src={`/img/pay/${f}`} width={w} height="72" alt={name} loading="lazy" /></li>)}</ul>
     </div>
   )
@@ -772,14 +772,18 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
           </article>
-          {/* Satu kali untuk kedua aplikasi: metodenya sama, jadi tidak diulang di tiap kartu. */}
-          <Pay label={c.payAll} />
           <figure class="combo">
             <span class="combo-logos">{BB_LOGO}<b aria-hidden="true">+</b>{YB_LOGO}</span>
             <figcaption>{c.comboH}</figcaption>
             <dl>{c.combo.map(([who, price, what]) => <div><dt>{who}</dt><dd><strong>{ink(price)}</strong><small>{what}</small></dd></div>)}</dl>
             <p><a class="combo-ask" href="#chat" data-chat={c.comboAsk}>{c.comboHow}</a></p>
           </figure>
+        </section>
+        {/* Satu section untuk kedua aplikasi: metodenya sama, jadi tidak diulang di tiap kartu. */}
+        <section class="block" id="bayar" aria-labelledby="bayar-t">
+          <h2 id="bayar-t">{ink(c.payH)}</h2>
+          <p>{c.payP}</p>
+          <Pay />
         </section>
         <section class="block" id="janji" aria-labelledby="janji-t">
           <h2 id="janji-t">{ink(c.janjiH)}</h2>
