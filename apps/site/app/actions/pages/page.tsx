@@ -11,12 +11,12 @@ import { COPY, type Copy, type Lang } from './copy.ts'
 const SHOTS = ['bunyibos-beranda.webp', 'yangbiasa-kartu.webp', 'bunyibos-unit.webp', 'yangbiasa-pemilik.webp', 'bunyibos-catat.webp', 'yangbiasa-kasir.webp', 'bunyibos-notif.webp']
 const HERO_CSS = `
 img{width:auto;height:auto}
-:root{--bg:#fff;--fg:oklch(.18 0 0);--muted-fg:oklch(.48 0 0);--border:oklch(.9 0 0);--card:oklch(.985 0 0);--surface:#fff;--primary:oklch(.855 .146 206.481);--primary-ink:oklch(.52 .12 215);--panel:oklch(.116 0 0);--scheme:light;--on-light:block;--on-dark:none}
+:root{--bg:#fff;--fg:oklch(.18 0 0);--muted-fg:oklch(.48 0 0);--border:oklch(.87 0 0);--card:oklch(.96 0 0);--surface:#fff;--me:oklch(.9 .1 150);--me-fg:oklch(.22 .05 150);--primary:oklch(.855 .146 206.481);--primary-ink:oklch(.52 .12 215);--panel:oklch(.116 0 0);--scheme:light;--on-light:block;--on-dark:none}
 /* Mode gelap: dipilih langsung, atau "Ikuti perangkat" saat perangkatnya gelap. Token dari tema webly-liquid-neon. */
-body:has(#mode-dark:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-fg:oklch(.724 0 0);--border:oklch(.26 0 0);--card:oklch(.15 0 0);--surface:oklch(.2 0 0);--primary-ink:oklch(.855 .146 206.481);--panel:oklch(.17 0 0);--scheme:dark;--on-light:none;--on-dark:block}
+body:has(#mode-dark:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-fg:oklch(.724 0 0);--border:oklch(.31 0 0);--card:oklch(.19 0 0);--surface:oklch(.245 0 0);--me:oklch(.45 .1 150);--me-fg:#fff;--primary-ink:oklch(.855 .146 206.481);--panel:oklch(.17 0 0);--scheme:dark;--on-light:none;--on-dark:block}
 /* Browser lama tanpa oklch (sebelum sekitar 2023): nilai hex yang sama, supaya warna tidak hilang. */
-@supports not (color:oklch(0 0 0)){:root{--fg:#121212;--muted-fg:#5d5d5d;--border:#dedede;--card:#fafafa;--primary:#06eaff;--primary-ink:#007994;--panel:#050505}body:has(#mode-dark:checked){--bg:#050505;--fg:#fafafa;--muted-fg:#a6a6a6;--border:#242424;--card:#0b0b0b;--surface:#161616;--primary-ink:#06eaff;--panel:#0f0f0f}}
-@media (prefers-color-scheme:dark){body:has(#mode-system:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-fg:oklch(.724 0 0);--border:oklch(.26 0 0);--card:oklch(.15 0 0);--surface:oklch(.2 0 0);--primary-ink:oklch(.855 .146 206.481);--panel:oklch(.17 0 0);--scheme:dark;--on-light:none;--on-dark:block}}
+@supports not (color:oklch(0 0 0)){:root{--fg:#121212;--muted-fg:#5d5d5d;--border:#d6d6d6;--card:#f2f2f2;--me:#c9efcf;--me-fg:#123d1b;--primary:#06eaff;--primary-ink:#007994;--panel:#050505}body:has(#mode-dark:checked){--bg:#050505;--fg:#fafafa;--muted-fg:#a6a6a6;--border:#3a3a3a;--card:#202020;--surface:#2c2c2c;--me:#2f6b3d;--me-fg:#fff;--primary-ink:#06eaff;--panel:#0f0f0f}}
+@media (prefers-color-scheme:dark){body:has(#mode-system:checked){--bg:oklch(.116 0 0);--fg:oklch(.985 0 0);--muted-fg:oklch(.724 0 0);--border:oklch(.31 0 0);--card:oklch(.19 0 0);--surface:oklch(.245 0 0);--me:oklch(.45 .1 150);--me-fg:#fff;--primary-ink:oklch(.855 .146 206.481);--panel:oklch(.17 0 0);--scheme:dark;--on-light:none;--on-dark:block}}
 body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','DM Sans',system-ui,sans-serif;color-scheme:var(--scheme);transition:background-color .2s,color .2s}
 .corner{position:absolute;top:20px;left:20px;z-index:2;display:flex;flex-wrap:wrap;gap:8px;max-width:calc(var(--left) - 104px)}
 .lang{display:flex;gap:2px;padding:4px;border:1px solid var(--border);border-radius:3rem;background:var(--card)}
@@ -29,6 +29,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .mode input{position:absolute;inset:0;margin:0;opacity:0;cursor:pointer}
 .mode label:has(input:checked){background:var(--fg);color:var(--bg)}
 .mode label:has(input:focus-visible){outline:2px solid var(--primary-ink);outline-offset:2px}
+.mode-i{display:none}
 .hero{position:relative}
 /* Panel kanan 35%: menjorok 10px dari tepi seperti kartu foto di halaman login, diam saat kolom kiri di-scroll. */
 .wall{position:fixed;top:10px;right:10px;bottom:10px;width:calc(var(--wall) - 20px);border-radius:24px;background:var(--panel);overflow:hidden;perspective:1100px}
@@ -66,7 +67,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .presence-text{margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--border);color:var(--muted-fg);font-size:11px;font-weight:600;vertical-align:2px}
 .chat-top.on .presence{background:#22c55e}
 .chat-top.on .presence-text{background:color-mix(in oklch,#22c55e 22%,transparent);color:var(--fg)}
-.msg{margin:8px 12px 14px;width:fit-content;max-width:88%;background:var(--surface);border:1px solid var(--border);border-radius:22px 22px 22px 6px;padding:12px 16px;font-size:16px;line-height:1.45}
+/* Chat Ommi = warna tema (cyan, teks gelap); chat pengunjung = hijau. */
+.msg{margin:8px 12px 14px;width:fit-content;max-width:88%;background:var(--primary);color:#0b0b0b;border:1px solid var(--primary);border-radius:22px 22px 22px 6px;padding:12px 16px;font-size:16px;line-height:1.45}
 .compose{display:flex;align-items:flex-end;gap:10px;min-height:56px;padding:6px 6px 6px 20px;box-sizing:border-box;border-radius:28px;background:var(--surface);border:1px solid var(--border);transition:border-color .2s}
 .compose:hover,.compose:focus-within{border-color:var(--primary-ink)}
 .compose textarea{flex:1;min-width:0;align-self:center;max-height:160px;padding:8px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;line-height:1.45;resize:none;outline:none;field-sizing:content}
@@ -94,11 +96,12 @@ button.send:focus-visible{outline:3px solid var(--fg);outline-offset:2px}
 .chat-status.ok{color:var(--muted-fg);overflow-wrap:anywhere}
 /* Pesan yang sudah terkirim, balon kanan seperti di aplikasi chat. */
 .chat-log:empty{display:none}
-.chat-scroll{max-height:52vh;overflow-y:auto;overscroll-behavior:contain}
+/* Pola titik milik sendiri di latar chat (CSS saja, tanpa gambar); bukan meniru wallpaper aplikasi lain. */
+.chat-scroll{flex:1;max-height:52vh;overflow-y:auto;overscroll-behavior:contain;background:radial-gradient(color-mix(in oklch,var(--fg) 9%,transparent) 1px,transparent 1.6px) 0 0/18px 18px}
 .chat-log{display:grid;align-content:start;gap:4px;margin:0 12px 12px}
 .msg.ommi{margin:4px 0 2px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
 .ommi-meta{font-size:12px;color:var(--muted-fg);margin-bottom:6px}
-.msg.me{justify-self:end;margin:0;max-width:88%;background:var(--fg);color:var(--bg);border-color:var(--fg);border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
+.msg.me{justify-self:end;margin:0;max-width:88%;background:var(--me);color:var(--me-fg);border-color:var(--me);border-radius:22px 22px 6px 22px;white-space:pre-wrap;overflow-wrap:anywhere;animation:rise .3s both}
 .me-meta{justify-self:end;font-size:12px;color:var(--muted-fg)}
 .compose:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
 .send{margin-left:auto;flex:none;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--primary);color:#000}
@@ -316,37 +319,42 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .sheet-in:has(.app-bar) .sheet-chat:only-child{padding:0;border:0;border-bottom:1px solid var(--border);border-radius:0;background:none;color:var(--fg);font-size:14px;font-weight:500}
 @media (max-width:520px){.app-head{gap:14px!important}.app-icon{width:64px;height:64px;border-radius:15px}.app-head h2{font-size:24px}}
 .sheet-link{display:inline-block;padding:12px 20px;border-radius:3rem;background:var(--fg);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
-.app-card:has(.peek){overflow:hidden;padding-bottom:0}
-/* Layar menempel di tepi bawah kartu, terpotong oleh kartu itu sendiri. */
-.peek{display:grid;grid-template-columns:1fr 1fr;gap:10px;height:190px;margin:20px 0 0;overflow:hidden}
 /* Bingkai HP: semua screenshot aplikasi tampil di dalam ponsel, lengkap dengan pulau kamera. */
 .phone{position:relative;display:block;padding:5px;border-radius:30px;background:#141414;box-shadow:inset 0 0 0 1px rgb(255 255 255/.08),0 12px 28px -14px rgb(0 0 0/.45)}
 .phone::before{content:"";position:absolute;z-index:1;top:10px;left:50%;width:28%;height:8px;border-radius:8px;background:#000;transform:translateX(-50%)}
 .phone img{display:block;border-radius:25px}
-.peek .phone{padding-bottom:0;border-radius:28px 28px 0 0}
-.peek .phone img{width:100%;height:auto;border-radius:23px 23px 0 0}
 .note{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--muted-fg)}
-.combo{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:8px 20px;margin:14px 0 0;padding:16px 20px;border:1.5px dashed var(--border);border-radius:24px}
+.combo{margin:14px 0 0;padding:18px 20px;border:1.5px dashed var(--border);border-radius:24px}
 .combo-logos{display:flex;align-items:center;gap:8px}
 .combo-logos img{height:26px;width:auto}
 .combo-logos b{font-size:20px;font-weight:600;color:var(--muted-fg)}
-.combo-price{display:grid;justify-items:end;line-height:1.2}
-.combo-price s{font-size:13px;color:var(--muted-fg);text-decoration-color:#ec4899;text-decoration-thickness:2px}
-.combo-price strong{font-size:22px;font-weight:600}
-.combo-price small,.combo figcaption{font-size:12px;color:var(--muted-fg)}
-.combo figcaption{grid-column:1/-1}
-@container (max-width:440px){.combo{grid-template-columns:1fr}.combo-price{justify-items:start}}
+.combo figcaption{margin-top:12px;font-size:18px;font-weight:600;letter-spacing:-.01em}
+.combo dl{margin:8px 0 0}
+.combo dl div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:12px 0;border-bottom:1px solid var(--border)}
+.combo dt{font-size:14px;color:var(--muted-fg)}
+.combo dd{display:grid;justify-items:end;margin:0;text-align:right;line-height:1.25}
+.combo dd strong{font-size:18px;font-weight:600}
+.combo dd s{font-size:13px;font-weight:400;color:var(--muted-fg);text-decoration-color:#ec4899;text-decoration-thickness:2px}
+.combo dd small{font-size:12px;color:var(--muted-fg)}
+.combo p{margin:14px 0 0;font-size:14px;line-height:1.5}
+.combo-ask{color:var(--fg);text-decoration:underline;text-decoration-color:var(--primary-ink);text-underline-offset:3px}
+.combo-ask:focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:4px}
+@container (max-width:440px){.combo dl div{display:grid}.combo dd{justify-items:start;text-align:left}}
 .block{container-type:inline-size}
-.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:14px 0 0}
+.split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.4em 0 1.4em}
+.split figcaption{grid-column:1/-1;font-size:13px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted-fg)}
 .split>div{padding:14px 16px;border:1px solid var(--border);border-radius:20px;background:var(--card)}
 .split>div+div{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 22%,transparent)}
 .split-head{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
 .split-head img,.split-ai{width:24px;height:24px;border-radius:50%;object-fit:cover}
 .split-ai{display:grid;place-items:center;background:var(--fg);color:var(--bg);font-size:10px;font-style:normal;font-weight:700}
-.split ul{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 0;padding:0;list-style:none}
-.split li{padding:4px 10px;border:1px solid var(--border);border-radius:99px;font-size:13px;color:var(--muted-fg)}
-.split>div+div li{border-style:dashed;border-color:var(--primary-ink);color:var(--fg);font-weight:600}
+.split ul{display:grid;gap:6px;margin:12px 0 0;padding:0;list-style:none}
+.split li{position:relative;padding-left:18px;font-size:14px;line-height:1.4;color:var(--muted-fg)}
+.split li::before{content:"";position:absolute;left:2px;top:.55em;width:6px;height:6px;border-radius:50%;background:var(--border)}
+.split>div+div li{color:var(--fg)}
+.split>div+div li::before{background:var(--primary)}
 @container (max-width:440px){.split{grid-template-columns:1fr}}
+@media (max-width:480px){.split{grid-template-columns:1fr}}
 .story textarea{box-sizing:border-box;display:block;width:100%;min-height:120px;padding:16px 18px;border:1px solid var(--border);border-radius:22px;background:var(--card);color:var(--fg);font:inherit;font-size:16px;line-height:1.5;resize:vertical}
 .story textarea:focus-visible{outline:3px solid var(--primary-ink);outline-offset:2px}
 .story-actions{display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px;margin-top:12px}
@@ -438,6 +446,9 @@ main mark{background:linear-gradient(100deg,transparent 2%,#fde047 4% 96%,transp
 .journey li{position:relative;display:grid;align-content:start;gap:2px;padding:10px 14px;border:1px solid var(--border);border-radius:18px;background:var(--card);font-size:13px;line-height:1.35;color:var(--muted-fg)}
 .journey li+li::before{content:"";position:absolute;right:100%;top:50%;width:22px;border-top:2px dashed var(--border)}
 .journey b{font-size:15px;font-weight:600;color:var(--fg)}
+/* HP: alur Ceritakan masalah turun ke bawah (kata panjang tidak muat tiga kolom); deret perjalanan ikut turun di layar terkecil. */
+@media (max-width:480px){.flow{grid-template-columns:1fr;gap:12px}.flow li+li::before{right:auto;left:28px;top:auto;bottom:100%;width:0;height:12px;border-top:0;border-left:2px dashed var(--border)}}
+@media (max-width:360px){.journey:not(.flow){grid-template-columns:1fr;gap:12px}.journey:not(.flow) li+li::before{right:auto;left:28px;top:auto;bottom:100%;width:0;height:12px;border-top:0;border-left:2px dashed var(--border)}}
 .journey li:last-child{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 25%,transparent)}
 /* Satu orang, tiga peran: foto di tengah, peran mengelilingi lewat garis putus-putus. */
 .one{display:grid;grid-template-columns:auto 1fr;align-items:center;gap:6px 20px;margin:.4em 0 1.4em;padding:18px 20px;border:1px solid var(--border);border-radius:24px;background:var(--card)}
@@ -458,7 +469,8 @@ span.scribble::after{content:none}
 .scribble:focus-visible,.foot-card :is(a,button):focus-visible,.sheet button:focus-visible{outline:3px solid var(--fg);outline-offset:4px;border-radius:8px}
 /* HP: panel pindah ke bawah, penuh lebar. */
 /* Layar sempit: bahasa dan tampilan cukup di menu burger; radio tetap ada (tersembunyi) karena tema membacanya. */
-@media (max-width:900px){.corner{display:none}.hero-copy{padding-top:96px}}
+/* Layar sempit: bahasa cukup di menu burger; tema tetap di pojok sebagai ikon (teksnya tetap dibaca pembaca layar). */
+@media (max-width:900px){.corner .lang{display:none}.corner .mode label{display:grid;place-items:center;width:40px;height:34px;padding:0}.mode-i{display:block}.mode-t{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}.hero-copy{padding-top:96px}}
 @media (max-width:800px){
 .jump{top:20px;right:20px}
 /* Di HP sheet menutup sebagian halaman, jadi halaman di belakangnya digelapkan; ketuk area gelap untuk menutup. */
@@ -589,7 +601,7 @@ const OPEN_CSS = [...COPY.id.sheets, ...COPY.id.appSheets].map(d => `body:has(#d
   '{border-color:var(--primary);box-shadow:0 0 0 3px color-mix(in oklch,var(--primary) 35%,transparent)}'
 
 // Ukuran asli gambar, supaya browser menyisakan tempat sebelum gambar dimuat (tanpa geseran tata letak).
-const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], 'logo/saweria.png': [32, 32]}
+const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], }
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 // Kuota pelanggan berbayar: bilah dari 0 sampai batas, dengan alasannya.
 
@@ -654,9 +666,9 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
           </nav>
           <fieldset class="mode">
             <legend>{c.mode}</legend>
-            <label><input type="radio" name="mode" id="mode-light" value="light" checked={theme === 'light'} />{c.light}</label>
-            <label><input type="radio" name="mode" id="mode-dark" value="dark" checked={theme === 'dark'} />{c.dark}</label>
-            <label><input type="radio" name="mode" id="mode-system" value="system" checked={theme === 'system'} /><span data-out="device">{follow}</span></label>
+            <label title={c.light}><input type="radio" name="mode" id="mode-light" value="light" checked={theme === 'light'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4" stroke="currentColor" stroke-width="2" stroke-linecap="round" /></svg><span class="mode-t">{c.light}</span></label>
+            <label title={c.dark}><input type="radio" name="mode" id="mode-dark" value="dark" checked={theme === 'dark'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" /></svg><span class="mode-t">{c.dark}</span></label>
+            <label title={follow}><input type="radio" name="mode" id="mode-system" value="system" checked={theme === 'system'} /><svg class="mode-i" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="2" /><path d="M12 4a8 8 0 0 1 0 16z" fill="currentColor" /></svg><span class="mode-t" data-out="device">{follow}</span></label>
           </fieldset>
         </div>
         <HeroBehavior />
@@ -706,10 +718,11 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
           </ol>
           <p>{ink(c.intro2)}</p>
           <p>{ink(c.intro3)}</p>
-          <figure class="one" aria-label={c.oneLabel}>
-            <img src="/img/ommi-putera-192.webp" width="192" height="192" alt="Ommi Putera" />
-            <ul>{c.roles.map((r) => <li>{r}</li>)}</ul>
-            <figcaption>{c.oneCaption}</figcaption>
+          {/* Who does what: AI helps with code, everything a customer feels stays with Ommi. Plain lists, not pills, so nothing looks clickable. */}
+          <figure class="split">
+            <figcaption>{c.splitLabel}</figcaption>
+            <div><span class="split-head"><i class="split-ai" aria-hidden="true">AI</i>{c.aiHead}</span><ul>{c.aiItems.map((x) => <li>{x}</li>)}</ul></div>
+            <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />{c.meHead}</span><ul>{c.meItems.map((x) => <li>{x}</li>)}</ul></div>
           </figure>
           <p><a class="scribble" href="#chat" data-chat="">{c.letsTalk}</a></p>
         </section>
@@ -724,7 +737,6 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <p class="price-note">{c.freeNote}</p>
             <p class="price-note">{c.promoNote}</p>
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
-            <div class="peek"><span class="phone"><img src="/img/bunyibos-beranda.webp" width="780" height="1688" alt={c.bb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/bunyibos-catat.webp" width="780" height="1688" alt={c.bb.shots[1]} loading="lazy" /></span></div>
           </article>
           <article class="app-card">
             {YB_LOGO}
@@ -732,12 +744,12 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <ul aria-label={c.fits}>{c.yb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.yb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
             <div class="card-actions"><button type="button" data-open="d-yangbiasa" aria-haspopup="dialog">{c.readMore}</button><a href="https://yangbiasa.id/?dari=ommiputera">{c.open} yangbiasa.id →</a></div>
-            <div class="peek"><span class="phone"><img src="/img/yangbiasa-kartu.webp" width="390" height="844" alt={c.yb.shots[0]} loading="lazy" /></span><span class="phone"><img src="/img/yangbiasa-kasir.webp" width="390" height="844" alt={c.yb.shots[1]} loading="lazy" /></span></div>
           </article>
           <figure class="combo">
             <span class="combo-logos">{BB_LOGO}<b aria-hidden="true">+</b>{YB_LOGO}</span>
-            <span class="combo-price"><s>{lang === 'en' ? 'Rp299,000' : 'Rp299.000'}</s><strong>{lang === 'en' ? 'Rp199,000' : 'Rp199.000'}</strong><small>{c.comboSmall}</small></span>
-            <figcaption>{c.comboCaption}</figcaption>
+            <figcaption>{c.comboH}</figcaption>
+            <dl>{c.combo.map(([who, price, what]) => <div><dt>{who}</dt><dd><strong>{ink(price)}</strong><small>{what}</small></dd></div>)}</dl>
+            <p><a class="combo-ask" href="#chat" data-chat={c.comboAsk}>{c.comboHow}</a></p>
           </figure>
         </section>
         <section class="block" id="janji" aria-labelledby="janji-t">
@@ -753,10 +765,6 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <li><b>4</b><div><h3>{c.promises[3][0]}</h3><p>{c.promises[3][1]}</p></div>
               <figure class="pv pv-chat" aria-hidden="true"><span class="pv-in"></span><span class="pv-out"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i></i></span><small>{c.pvReply}</small></figure></li>
           </ol>
-          <figure class="split" aria-label={c.splitLabel}>
-            <div><span class="split-head"><i class="split-ai" aria-hidden="true">AI</i>{c.aiHead}</span><ul>{c.aiItems.map((x) => <li>{x}</li>)}</ul></div>
-            <div><span class="split-head"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" />{c.meHead}</span><ul>{c.meItems.map((x) => <li>{x}</li>)}</ul></div>
-          </figure>
         </section>
         <section class="block faq" id="tanya" aria-labelledby="faq-t">
           <h2 id="faq-t">{c.faqH}</h2>
@@ -766,7 +774,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
         <section class="block" id="cerita" aria-labelledby="cerita-t">
           <h2 id="cerita-t">{ink(c.ceritaH)}</h2>
           <p>{ink(c.ceritaP)}</p>
-          <ol class="journey" aria-label={c.flowLabel}>
+          <ol class="journey flow" aria-label={c.flowLabel}>
             {c.flow.map(([b, s]) => <li><b>{b}</b><span>{s}</span></li>)}
           </ol>
           <div class="story">
@@ -818,7 +826,6 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <h2 id="f-kontak">{c.contact}</h2>
             <ul aria-labelledby="f-kontak">
               <li><a href="#chat" data-chat="">{c.send}</a></li>
-              <li><a href="https://saweria.co/ommiputera"><img src="/img/logo/saweria.png" width="32" height="32" alt="" />{c.saweria}</a></li>
             </ul>
             <h2 id="f-peta">{c.siteMap}</h2>
             <ul aria-labelledby="f-peta">
