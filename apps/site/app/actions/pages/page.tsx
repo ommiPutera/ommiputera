@@ -760,7 +760,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
               <figure class="pv pv-type" aria-hidden="true"><span class="pv-aa">Aa</span><span class="pv-btn">{c.pvButton}</span></figure></li>
             <li><b>2</b><div><h3>{c.promises[1][0]}</h3><p>{c.promises[1][1]}</p></div>
               <figure class="pv pv-trial" aria-hidden="true"><strong>Rp0</strong><span class="pv-bar"><i></i></span><small>{c.pvTrial}</small></figure></li>
-            <li><b>3</b><div><h3>{c.promises[2][0]}</h3><p>{c.promises[2][1]}</p></div>
+            <li><b>3</b><div><h3>{c.promises[2][0]}</h3><p>{c.promises[2][1]} <button type="button" class="note-link" data-open="d-keamanan" aria-haspopup="dialog">{c.securityMore}</button></p></div>
               <figure class="pv pv-data" aria-hidden="true"><svg viewBox="0 0 24 24" width="30" height="30"><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6z" fill="currentColor" opacity=".18" /><path d="M12 3 4.5 6v5.5c0 4.6 3.2 8.3 7.5 9.5 4.3-1.2 7.5-4.9 7.5-9.5V6zM8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" /></svg><span><s>{c.pvAds}</s><s>{c.pvTrackers}</s></span></figure></li>
             <li><b>4</b><div><h3>{c.promises[3][0]}</h3><p>{c.promises[3][1]}</p></div>
               <figure class="pv pv-chat" aria-hidden="true"><span class="pv-in"></span><span class="pv-out"><img src="/img/ommi-putera-192.webp" width="192" height="192" alt="" /><i></i></span><small>{c.pvReply}</small></figure></li>
@@ -769,7 +769,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
         <section class="block faq" id="tanya" aria-labelledby="faq-t">
           <h2 id="faq-t">{c.faqH}</h2>
           <p>{c.faqNot} <a class="scribble" href="#chat" data-chat="">{c.faqAsk}</a></p>
-          {c.faq.map(([fq, a]) => <details><summary>{fq}</summary><p>{a}</p></details>)}
+          {c.faq.map(([fq, a, sheet]) => <details><summary>{fq}</summary><p>{a}{sheet && <> <button type="button" class="note-link" data-open={`d-${sheet}`} aria-haspopup="dialog">{c.securityMore}</button></>}</p></details>)}
         </section>
         <section class="block" id="cerita" aria-labelledby="cerita-t">
           <h2 id="cerita-t">{ink(c.ceritaH)}</h2>
