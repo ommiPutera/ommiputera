@@ -198,12 +198,12 @@ function heroChat(signal: AbortSignal) {
   if (!form) return
   let $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T
   let text = $<HTMLTextAreaElement>('chat-isi'), more = $('chat-more'), name = $<HTMLInputElement>('chat-nama')
-  let phone = $<HTMLInputElement>('chat-nomor'), status = $('chat-status'), log = $('chat-log'), send = form.querySelector<HTMLButtonElement>('.send')!
+  let phone = $<HTMLInputElement>('chat-nomor'), email = $<HTMLInputElement>('chat-email'), status = $('chat-status'), log = $('chat-log'), send = form.querySelector<HTMLButtonElement>('.send')!
   let startedAt = 0
   let fail = (el: HTMLElement, message: string) => { status.classList.remove('ok'); status.textContent = message; el.setAttribute('aria-invalid', 'true'); el.focus() }
 
   // The conversation lives in this browser only: the thread token (the key to Ommi's replies) plus name and number to reuse.
-  type Saved = { thread: string; name: string; contact: string }
+  type Saved = { thread: string; name: string; contact: string; email?: string }
   let saved = (() => { try { return JSON.parse(localStorage.getItem('utas') ?? 'null') as Saved | null } catch { return null } })()
   // A private link from another phone (#utas=<token>) opens that conversation here; the fragment is dropped from the address at once.
   let fromLink = /^#utas=([A-Za-z0-9_-]{22})$/.exec(location.hash)?.[1]
@@ -215,7 +215,7 @@ function heroChat(signal: AbortSignal) {
     if (swap) try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
     document.getElementById('chat')?.scrollIntoView({ block: 'center' })
   }
-  if (saved) { name.value = saved.name; phone.value = saved.contact }
+  if (saved) { name.value = saved.name; phone.value = saved.contact; email.value = saved.email ?? '' }
   let link = $<HTMLButtonElement>('chat-link')
   link.hidden = !saved
   link.addEventListener('click', async () => {
@@ -259,7 +259,7 @@ function heroChat(signal: AbortSignal) {
   let grow = CSS.supports('field-sizing', 'content') ? () => {} : () => { text.style.height = 'auto'; text.style.height = `${Math.min(text.scrollHeight, 160)}px` }
   text.addEventListener('input', () => {
     grow()
-    text.removeAttribute('aria-invalid'); phone.removeAttribute('aria-invalid')
+    text.removeAttribute('aria-invalid'); name.removeAttribute('aria-invalid')
     if (!startedAt) startedAt = performance.now()
     if (!saved) more.hidden = false
     status.textContent = ''; status.classList.remove('ok')
@@ -275,18 +275,18 @@ function heroChat(signal: AbortSignal) {
     if (!body) return fail(text, t('Tulis pesannya dulu.', 'Write your message first.'))
     if (!isMessage(body)) return fail(text, t(NOT_A_MESSAGE, NOT_A_MESSAGE_EN))
     more.hidden = false
-    if (!phone.value.trim()) return fail(phone, t('Isi nomor WhatsApp supaya saya bisa membalas.', 'Add your WhatsApp number so I can reply.'))
+    if (!name.value.trim()) return fail(name, t('Isi nama Anda dulu.', 'Please add your name first.'))
     send.disabled = true
     status.textContent = ''; status.classList.remove('ok')
     try {
       let res = await fetch('/pesan', {
         method: 'POST', headers: { 'Content-Type': 'application/json' }, signal,
-        body: JSON.stringify({ text: body, name: name.value, contact: phone.value, thread: saved?.thread, website: $<HTMLInputElement>('chat-web').value, ms: Math.round(performance.now() - startedAt), lang: lang() }),
+        body: JSON.stringify({ text: body, name: name.value, contact: phone.value, email: email.value, thread: saved?.thread, website: $<HTMLInputElement>('chat-web').value, ms: Math.round(performance.now() - startedAt), lang: lang() }),
       })
       let reply = await res.json().catch(() => ({})) as { error?: string; thread?: string }
       if (!res.ok) throw new Error(reply.error ?? t('Belum terkirim. Coba lagi sebentar lagi.', 'Not sent yet. Please try again shortly.'))
       if (reply.thread) {
-        saved = { thread: reply.thread, name: name.value.trim(), contact: phone.value.trim() }
+        saved = { thread: reply.thread, name: name.value.trim(), contact: phone.value.trim(), email: email.value.trim() }
         try { localStorage.setItem('utas', JSON.stringify(saved)) } catch {}
         link.hidden = false
       }

@@ -731,8 +731,9 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
               <div class="chat-more" id="chat-more" hidden>
                 <input class="trap" name="website" id="chat-web" type="text" tabIndex={-1} autoComplete="off" aria-hidden="true" />
                 <div class="idea-fields">
-                  <label>{c.name} <span>{c.optional}</span><input id="chat-nama" type="text" autoComplete="name" maxLength={60} placeholder="Bu Rina" /></label>
-                  <label>{c.wa}<input id="chat-nomor" aria-describedby="chat-status" type="tel" inputMode="tel" autoComplete="tel" required placeholder="0812 3456 7890" /></label>
+                  <label>{c.name}<input id="chat-nama" aria-describedby="chat-status" type="text" autoComplete="name" maxLength={60} required placeholder="Bu Rina" /></label>
+                  <label>{c.wa} <span>{c.optional}</span><input id="chat-nomor" type="tel" inputMode="tel" autoComplete="tel" placeholder="0812 3456 7890" /></label>
+                  <label>{c.email} <span>{c.optional}</span><input id="chat-email" type="email" inputMode="email" autoComplete="email" maxLength={120} placeholder="nama@email.com" /></label>
                 </div>
                 <p class="chat-note">{c.chatNote}</p>
                 <p class="chat-note">{c.numberUse} <button type="button" class="note-link" data-open="d-privasi" aria-haspopup="dialog">{c.privacyMore}</button></p>

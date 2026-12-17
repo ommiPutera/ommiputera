@@ -4,7 +4,7 @@
 import { appendFile, mkdir, readFile } from 'node:fs/promises'
 
 export type Kind = 'pesan' | 'ide'
-export type Entry = { id: string; at: Date; kind: Kind; text: string; name: string | null; contact: string | null; done: boolean; thread: string | null }
+export type Entry = { id: string; at: Date; kind: Kind; text: string; name: string | null; contact: string | null; email?: string | null; done: boolean; thread: string | null }
 export type Reply = { thread: string; at: Date; text: string }
 export type Line = { from: 'tamu' | 'ommi'; at: string; text: string }
 export const THREAD = /^[A-Za-z0-9_-]{22}$/
@@ -22,7 +22,7 @@ export async function inbox(env = process.env): Promise<Entry[]> {
   if (df) for (let line of await lines(df)) try { doneIds.add((JSON.parse(line) as { id: string }).id) } catch {}
   return (await lines(env.CORE_INBOX_FILE)).flatMap((line) => {
     try {
-      let x = JSON.parse(line) as { id?: unknown; at?: string; kind?: unknown; text?: unknown; story?: unknown; name?: unknown; contact?: unknown; thread?: unknown }
+      let x = JSON.parse(line) as { id?: unknown; at?: string; kind?: unknown; text?: unknown; story?: unknown; name?: unknown; contact?: unknown; email?: unknown; thread?: unknown }
       let at = new Date(String(x.at))
       let text = typeof x.text === 'string' ? x.text : x.story // early ideas used "story"
       if (typeof text !== 'string' || isNaN(at.getTime())) return []
@@ -31,6 +31,7 @@ export async function inbox(env = process.env): Promise<Entry[]> {
         id, at, text, kind: x.kind === 'pesan' ? 'pesan' : 'ide',
         name: typeof x.name === 'string' && x.name ? x.name : null,
         contact: typeof x.contact === 'string' ? x.contact : null,
+        email: typeof x.email === 'string' && x.email ? x.email : null,
         done: doneIds.has(id),
         thread: typeof x.thread === 'string' && THREAD.test(x.thread) ? x.thread : null,
       } satisfies Entry]

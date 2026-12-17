@@ -5,30 +5,35 @@ import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 export type Kind = 'pesan' | 'ide'
-export type Entry = { id: string; at: string; kind: Kind; text: string; name: string | null; contact: string | null; thread?: string }
+export type Entry = { id: string; at: string; kind: Kind; text: string; name: string | null; contact: string | null; email?: string | null; thread?: string }
 
 // A conversation's key, kept only in the visitor's browser: whoever holds it can read the replies, so it is random and long.
 export const THREAD = /^[A-Za-z0-9_-]{22}$/
 export const newThread = () => randomBytes(16).toString('base64url')
 export const threadOf = (body: unknown) => { let t = (body as { thread?: unknown } | null)?.thread; return typeof t === 'string' && THREAD.test(t) ? t : null }
-type Fields = Pick<Entry, 'text' | 'name' | 'contact'>
+type Fields = Pick<Entry, 'text' | 'name' | 'contact' | 'email'>
 
 export const canSave = (env = process.env) => Boolean(env.INBOX_FILE)
 
 const clean = (v: unknown) => (typeof v === 'string' ? v.replace(/[\u0000-\u0008\u000b-\u001f\u007f]/g, '').trim() : '')
 
-// Validated at the boundary. A message needs a WhatsApp number (Ommi replies there); an idea may come without one.
+// Validated at the boundary. A chat message needs a name (Ommi replies in the chat box itself); the WhatsApp number and
+// email are optional extras. An idea may come with no name at all.
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/
 export function parseEntry(body: unknown, kind: Kind): Fields | { error: string } {
-  let b = (body ?? {}) as { text?: unknown; name?: unknown; contact?: unknown }
+  let b = (body ?? {}) as { text?: unknown; name?: unknown; contact?: unknown; email?: unknown }
   let text = clean(b.text)
   if (text.length < 6 || text.length > 1000) return { error: kind === 'ide' ? 'Cerita harus 6 sampai 1000 huruf.' : 'Pesan harus 6 sampai 1000 huruf.' }
   let name = clean(b.name).replace(/\s+/g, ' ') || null
   if (name && name.length > 60) return { error: 'Nama paling panjang 60 huruf.' }
+  if (kind === 'pesan' && !name) return { error: 'Isi nama Anda dulu.' }
+  let mail = clean(b.email).toLowerCase() || null
+  if (mail && (mail.length > 120 || !EMAIL.test(mail))) return { error: 'Email tidak valid. Kosongkan saja kalau tidak mau.' }
   let raw = clean(b.contact)
-  if (!raw) return kind === 'pesan' ? { error: 'Isi nomor WhatsApp supaya saya bisa membalas.' } : { text, name, contact: null }
+  if (!raw) return { text, name, contact: null, email: mail }
   let digits = raw.replace(/[\s+\-().]/g, '').replace(/^0/, '62')
-  if (!/^\d{9,15}$/.test(digits)) return { error: kind === 'pesan' ? 'Nomor WhatsApp tidak valid.' : 'Nomor WhatsApp tidak valid. Kosongkan saja kalau tidak mau dihubungi.' }
-  return { text, name, contact: digits }
+  if (!/^\d{9,15}$/.test(digits)) return { error: 'Nomor WhatsApp tidak valid. Kosongkan saja kalau tidak mau dihubungi.' }
+  return { text, name, contact: digits, email: mail }
 }
 
 // Spam checks, cheapest first. 'bot' is answered as if saved, so a bot learns nothing.

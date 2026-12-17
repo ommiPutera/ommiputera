@@ -6,12 +6,12 @@ import { parseEntry, seenBefore, spamCheck } from './inbox.ts'
 const text = 'Stok gudang sering tidak cocok'
 
 describe('parseEntry', () => {
-  it('ide boleh tanpa nomor, pesan wajib bernomor', () => {
-    assert.deepEqual(parseEntry({ text: `  ${text}  ` }, 'ide'), { text, name: null, contact: null })
+  it('ide boleh tanpa nama dan nomor, pesan wajib bernama', () => {
+    assert.deepEqual(parseEntry({ text: `  ${text}  ` }, 'ide'), { text, name: null, contact: null, email: null })
     assert.ok('error' in parseEntry({ text }, 'pesan'))
   })
   it('merapikan nama dan menormalkan nomor 08 ke 62', () => {
-    assert.deepEqual(parseEntry({ text, name: '  Bu   Rina ', contact: '0812-3456 7890' }, 'pesan'), { text, name: 'Bu Rina', contact: '6281234567890' })
+    assert.deepEqual(parseEntry({ text, name: '  Bu   Rina ', contact: '0812-3456 7890' }, 'pesan'), { text, name: 'Bu Rina', contact: '6281234567890', email: null })
   })
   it('menolak teks pendek, nama panjang, dan nomor aneh', () => {
     assert.ok('error' in parseEntry({ text: 'abc' }, 'ide'))

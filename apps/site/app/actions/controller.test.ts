@@ -76,7 +76,7 @@ describe('bahasa', () => {
     assert.equal((await get('/en', { 'CF-IPCountry': 'ID', Cookie: 'bahasa=id' })).status, 200)
   })
   it('kesalahan dijawab dalam bahasa Inggris untuk /en', async () => {
-    let res = await post('/pesan')({ text: 'asdasd qweqwe', contact: '081234567890', lang: 'en' })
+    let res = await post('/pesan')({ text: 'asdasd qweqwe', name: 'Ali', lang: 'en' })
     assert.equal(res.status, 400)
     assert.match((await res.json() as { error: string }).error, /could not make sense/)
   })
@@ -155,7 +155,7 @@ describe('ide', () => {
 })
 
 describe('pesan', () => {
-  it('wajib nomor WA, lalu tersimpan sebagai pesan', async () => {
+  it('wajib nama; nomor WA dan email boleh kosong, lalu tersimpan sebagai pesan', async () => {
     let dir = await mkdtemp(`${tmpdir()}/pesan-`)
     process.env.INBOX_FILE = `${dir}/inbox.jsonl`
     try {
@@ -168,13 +168,20 @@ describe('pesan', () => {
       assert.equal(saved.kind, 'pesan')
       assert.equal(saved.thread, thread)
       // A follow-up in the same conversation keeps the visitor's token.
-      let next = await (await message({ text: 'Satu lagi, apakah bisa bayar tahunan?', contact: '0812 1111 2222', thread, ms: 5000 })).json() as { thread: string }
+      let next = await (await message({ text: 'Satu lagi, apakah bisa bayar tahunan?', name: 'Pak Ali', contact: '0812 1111 2222', thread, ms: 5000 })).json() as { thread: string }
       assert.equal(next.thread, thread)
       // A token the site never issued does not join anything: it gets a fresh conversation.
-      let forged = await (await message({ text: 'Pesan dengan token karangan sendiri', contact: '0812 1111 2222', thread: 'AAAAAAAAAAAAAAAAAAAAAA', ms: 5000 })).json() as { thread: string }
+      let forged = await (await message({ text: 'Pesan dengan token karangan sendiri', name: 'Pak Ali', contact: '0812 1111 2222', thread: 'AAAAAAAAAAAAAAAAAAAAAA', ms: 5000 })).json() as { thread: string }
       assert.notEqual(forged.thread, 'AAAAAAAAAAAAAAAAAAAAAA')
       assert.equal((await router.fetch(new URL('/pesan/bukan-token', B))).status, 404)
       assert.equal(saved.contact, '6281211112222')
+      // Name only (no number, no email) is enough; a bad email is refused, a good one is kept in lower case.
+      assert.equal((await message({ text: 'Halo, saya cuma mau tanya singkat.', name: 'Bu Sari', ms: 5000 })).status, 200)
+      assert.equal((await message({ text: 'Halo, saya mau tanya lagi ya.', name: 'Bu Sari', email: 'bukan-email', ms: 5000 })).status, 400)
+      assert.equal((await message({ text: 'Halo, ini pakai email saya.', name: 'Bu Sari', email: 'Sari@Contoh.co.id', ms: 5000 })).status, 200)
+      let last = JSON.parse((await readFile(process.env.INBOX_FILE, 'utf8')).trim().split('\n').at(-1)!)
+      assert.equal(last.email, 'sari@contoh.co.id')
+      assert.equal(last.contact, null)
       assert.match(saved.id, /^[0-9a-f-]{36}$/)
     } finally {
       delete process.env.INBOX_FILE

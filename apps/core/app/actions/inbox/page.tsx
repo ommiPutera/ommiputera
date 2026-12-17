@@ -25,7 +25,7 @@ function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[]; othe
         <span class="what">
           {lines.map((l) => <small class={l.ommi ? 'said ommi' : 'said'}>{l.ommi ? 'Anda: ' : ''}{l.text} · {when(l.at)}</small>)}
           <span class="inbox-text"><span class={`kind ${e.kind}`}>{e.kind === 'pesan' ? 'Pesan' : 'Ide'}</span>{e.text}</span>
-          <small>{[e.name ?? 'Tanpa nama', e.contact ? `+${e.contact}` : 'tanpa nomor', when(e.at)].join(' · ')}</small>
+          <small>{[e.name ?? 'Tanpa nama', e.contact ? `+${e.contact}` : 'tanpa nomor', e.email, when(e.at)].filter(Boolean).join(' · ')}</small>
           {(who.length > 0 || others > 0) && <small class="who">Nomor ditulis pengirim, belum diverifikasi{others > 0 ? ` · dipakai juga di ${others} percakapan lain` : ''}</small>}
           {who.map((line) => <small class="who">{line}</small>)}
           {e.thread && canMark && (
@@ -38,6 +38,7 @@ function Row(handle: Handle<{ talk: Talk; canMark: boolean; who?: string[]; othe
         </span>
         <span class="inbox-actions">
           {e.contact && <a class="btn" href={waReply(e)}>WhatsApp</a>}
+          {e.email && <a class="btn" href={`mailto:${e.email}`}>Email</a>}
           {!e.done && (
             <form method="post" action={routes.inboxDone.href()}>
               <input type="hidden" name="id" value={e.id} />
