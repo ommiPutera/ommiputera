@@ -1,14 +1,17 @@
 import type { Handle } from 'remix/component'
 
+import { commands } from '../../data/commands.ts'
+import type { DeployLog } from '../../data/deploy-log.ts'
+import type { EnvNames } from '../../data/env-names.ts'
 import { slug } from '../../data/queue.ts'
 import { routes } from '../../routes.ts'
 import { when } from '../../ui/document.tsx'
 import { BADGE_LABEL, Card, uptime, type AppRow } from './page.tsx'
 
 // One app, as stacked cards (Tukang Utama: no tabs while the page is under two screens).
-export function AppPage(handle: Handle<{ row: AppRow; now: Date }>) {
+export function AppPage(handle: Handle<{ row: AppRow; now: Date; env: EnvNames; deploy: DeployLog }>) {
   return () => {
-    let { row, now } = handle.props
+    let { row, now, env, deploy } = handle.props
     let host = row.url.replace(/^https?:\/\//, '')
     return (
       <>
@@ -49,6 +52,49 @@ export function AppPage(handle: Handle<{ row: AppRow; now: Date }>) {
             </ul>
           </section>
         </div>
+        <section class="panel">
+          <h2>Env</h2>
+          {env ? (
+            <>
+              <ul class="domains">
+                {env.names.map((e) => (
+                  <li><span class="mono">{e.name}</span><span class={e.filled ? 'badge-plain' : 'badge-plain empty'}>{e.filled ? 'terisi' : 'kosong'}</span></li>
+                ))}
+              </ul>
+              <p class="note">Hanya nama, nilainya tidak pernah dibaca core. Dicek tiap 10 menit, terakhir {when(env.at)}. Ubah lewat <span class="mono">ssh vps</span>.</p>
+            </>
+          ) : (
+            <p class="note">Daftar env belum ada. Job root <span class="mono">core-env-names</span> di VPS belum menulis file untuk app ini.</p>
+          )}
+        </section>
+        <section class="panel">
+          <h2>Perintah</h2>
+          <ul class="domains cmds">
+            {commands(row.unit).map((c) => (
+              <li>
+                <span><small>{c.label}</small><code class="mono">{c.command}</code></span>
+                <button type="button" class="btn-2 sm" data-copy={c.command}>Salin</button>
+              </li>
+            ))}
+          </ul>
+          <p class="note">Jalankan di terminal laptop. Lewat tunnel, jadi sekali sehari minta login Access di browser.</p>
+        </section>
+        <section class="panel">
+          <h2>
+            Log deploy terakhir
+            {deploy && <span class={`badge ${deploy.ok === false ? 'down' : deploy.ok ? 'ok' : ''}`}>{deploy.ok === false ? 'Gagal' : deploy.ok ? 'Berhasil' : 'Berjalan'}</span>}
+          </h2>
+          {deploy ? (
+            <>
+              <ol class="log plain">
+                {deploy.lines.map((l) => <li class={/tidak sehat|error|ERR!/i.test(l) ? 'bad' : undefined}>{l}</li>)}
+              </ol>
+              <p class="note">Ditulis skrip deploy di VPS, terakhir {when(deploy.at)}. Log runtime ada di tombol Log.</p>
+            </>
+          ) : (
+            <p class="note">Belum ada log deploy. Log tersimpan mulai deploy berikutnya lewat GitHub.</p>
+          )}
+        </section>
         {row.status && (
           <>
             <h2 class="section-title">Angka <span>saat halaman dibuka</span></h2>

@@ -5,8 +5,12 @@
 # Install: sudo install -m 755 -o root -g root deploy/vps-deploy.sh /usr/local/bin/ommiputera-deploy
 set -euo pipefail
 
+# Keep this run's output for core (Apps → detail → Log deploy); GitHub still gets it on stdout.
+exec > >(tee /srv/status/ommiputera-deploy.txt) 2>&1
+echo "mulai $(TZ=Asia/Jakarta date '+%Y-%m-%d %H:%M:%S %Z')"
+
 tmp=$(mktemp -d)
-trap 'rm -rf "$tmp"' EXIT
+trap 'code=$?; rm -rf "$tmp"; echo "selesai $(TZ=Asia/Jakarta date "+%Y-%m-%d %H:%M:%S %Z") kode $code"' EXIT
 head -c 100000000 > "$tmp/repo.tar" # the repo is a few MB; refuse to fill the disk
 tar -tf "$tmp/repo.tar" apps/site/package.json apps/core/package.json > /dev/null
 
