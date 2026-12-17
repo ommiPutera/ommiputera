@@ -2,7 +2,7 @@ import { createController } from 'remix/router'
 
 import { assets } from '../assets.ts'
 import { allow, clientAddress } from '../data/rate-limit.ts'
-import { canSave, newThread, parseEntry, save, seenBefore, spamCheck, THREAD, threadOf, type Kind } from '../data/inbox.ts'
+import { canSave, knownThread, newThread, parseEntry, save, seenBefore, spamCheck, THREAD, threadOf, type Kind } from '../data/inbox.ts'
 import { readThread } from '../data/thread.ts'
 import { readOnline } from '../data/online.ts'
 import { aiMatch } from '../data/match-ai.ts'
@@ -63,9 +63,9 @@ async function receive(context: AppContext, kind: Kind) {
   if (!canSave()) return fail(body, 'Kirim sedang tidak bisa. Coba lagi sebentar lagi.', 503)
   // A reply in an open conversation gets more room than a first message.
   let thread = kind === 'pesan' ? threadOf(body) : null
-  // Only a conversation core already knows counts as one; a made-up token starts a new conversation instead
-  // (so a forged token gets neither the larger reply limit nor someone else's thread). Core down (null): keep it.
-  if (thread && (await readThread(thread))?.length === 0) thread = null
+  // Only a token this site issued counts as a conversation; a made-up one starts a new conversation instead
+  // (so a forged token gets neither the larger reply limit nor someone else's thread).
+  if (thread && !(await knownThread(thread))) thread = null
   if (!allow(`${thread ? 'balas' : 'kirim'}:${clientAddress(context.request)}`, thread ? 30 : 5, 60 * 60_000)) return fail(body, 'Sudah banyak kiriman dari Anda dalam sejam ini. Coba lagi nanti.', 429)
   if (!allow('kirim:semua', 300, 24 * 60 * 60_000)) return fail(body, 'Kotak masuk sedang penuh hari ini. Coba lagi besok.', 429)
   if (kind === 'pesan') thread ??= newThread()

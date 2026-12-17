@@ -1,7 +1,7 @@
 // The inbox: messages from the hero chat box and product ideas from "Ceritakan masalah", one JSON line each,
 // appended to INBOX_FILE. Core reads the same file (CORE_INBOX_FILE) on the same VPS and shows it as a CRM queue.
 import { randomBytes, randomUUID } from 'node:crypto'
-import { appendFile, mkdir } from 'node:fs/promises'
+import { appendFile, mkdir, readFile } from 'node:fs/promises'
 import { dirname } from 'node:path'
 
 export type Kind = 'pesan' | 'ide'
@@ -53,6 +53,13 @@ export function seenBefore(text: string, now = Date.now()): boolean {
   if (recent.has(key)) return true
   recent.set(key, now)
   return false
+}
+
+// Was this token issued here? Checked in the same inbox file the site writes (and core reads), so no network and no core needed.
+// shortcut: reads the whole file per follow-up message; index tokens in memory if the file ever grows past a few MB.
+export async function knownThread(thread: string, env = process.env) {
+  let text = env.INBOX_FILE ? await readFile(env.INBOX_FILE, 'utf8').catch(() => '') : ''
+  return text.includes(`"thread":"${thread}"`)
 }
 
 export async function save(kind: Kind, fields: Fields, thread?: string, now = new Date(), env = process.env) {

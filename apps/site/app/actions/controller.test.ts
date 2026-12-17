@@ -170,6 +170,9 @@ describe('pesan', () => {
       // A follow-up in the same conversation keeps the visitor's token.
       let next = await (await message({ text: 'Satu lagi, apakah bisa bayar tahunan?', contact: '0812 1111 2222', thread, ms: 5000 })).json() as { thread: string }
       assert.equal(next.thread, thread)
+      // A token the site never issued does not join anything: it gets a fresh conversation.
+      let forged = await (await message({ text: 'Pesan dengan token karangan sendiri', contact: '0812 1111 2222', thread: 'AAAAAAAAAAAAAAAAAAAAAA', ms: 5000 })).json() as { thread: string }
+      assert.notEqual(forged.thread, 'AAAAAAAAAAAAAAAAAAAAAA')
       assert.equal((await router.fetch(new URL('/pesan/bukan-token', B))).status, 404)
       assert.equal(saved.contact, '6281211112222')
       assert.match(saved.id, /^[0-9a-f-]{36}$/)
