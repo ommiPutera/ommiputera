@@ -16,6 +16,8 @@ import { LogsPage } from './products/logs.tsx'
 import { backTo, nextPrefs, prefsCookie, prefsOf } from '../data/prefs.ts'
 import { slug } from '../data/queue.ts'
 import { AppPage } from './products/detail.tsx'
+import { readEnvNames } from '../data/env-names.ts'
+import { readDeployLog } from '../data/deploy-log.ts'
 import type { AppRow } from './products/page.tsx'
 import { notFoundPage } from '../middleware/errors.ts'
 import { localBypass } from '../middleware/access.ts'
@@ -110,7 +112,8 @@ export default createController(routes, {
       let name = context.params.app
       let row = (await appRows((await snapshot()).statuses)).find((r) => slug(r.name) === name)
       if (!row) return notFoundPage()
-      return page(context, 'products', row.domain, () => <AppPage row={row} now={new Date()} />, 200, [{ label: 'Apps', href: routes.products.href() }])
+      let [env, deploy] = await Promise.all([readEnvNames(row.unit), readDeployLog(row.repo.split(' ')[0])])
+      return page(context, 'products', row.domain, () => <AppPage row={row} now={new Date()} env={env} deploy={deploy} />, 200, [{ label: 'Apps', href: routes.products.href() }])
     },
     async appLogs(context) {
       let name = context.params.app
