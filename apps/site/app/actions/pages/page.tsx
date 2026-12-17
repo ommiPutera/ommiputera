@@ -333,7 +333,9 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .pay ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:14px 10px;margin:0;padding:16px 14px;border-radius:16px;background:#fff;list-style:none}
 .pay ul li{display:grid;place-items:center;height:26px;margin:0;padding:0;border:0;border-radius:0;background:none}
 .pay img{max-height:22px;max-width:100%;width:auto;height:auto}
-.combo{margin:14px 0 0;padding:18px 20px;border:1.5px dashed var(--border);border-radius:24px}
+/* Kartu tawaran: warna oranye YangBiasa (potongannya untuk YangBiasa), latar tipis dan garis putus-putus berwarna. */
+.combo{margin:14px 0 0;padding:18px 20px;border:1.5px dashed color-mix(in oklch,#e35d19 60%,transparent);border-radius:24px;background:color-mix(in oklch,#e35d19 7%,var(--card))}
+.combo dl div{border-bottom-color:color-mix(in oklch,#e35d19 22%,var(--border))}
 .combo-logos{display:flex;align-items:center;gap:8px}
 .combo-logos img{height:26px;width:auto}
 .combo-logos b{font-size:20px;font-weight:600;color:var(--muted-fg)}
