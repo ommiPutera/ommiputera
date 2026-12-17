@@ -7,10 +7,10 @@ set -euo pipefail
 
 # Keep this run's output for core (Apps → detail → Log deploy); GitHub still gets it on stdout.
 exec > >(tee /srv/status/ommiputera-deploy.txt) 2>&1
-echo "mulai $(date '+%Y-%m-%d %H:%M:%S %Z')"
+echo "mulai $(TZ=Asia/Jakarta date '+%Y-%m-%d %H:%M:%S %Z')"
 
 tmp=$(mktemp -d)
-trap 'code=$?; rm -rf "$tmp"; echo "selesai $(date "+%Y-%m-%d %H:%M:%S %Z") kode $code"' EXIT
+trap 'code=$?; rm -rf "$tmp"; echo "selesai $(TZ=Asia/Jakarta date "+%Y-%m-%d %H:%M:%S %Z") kode $code"' EXIT
 head -c 100000000 > "$tmp/repo.tar" # the repo is a few MB; refuse to fill the disk
 tar -tf "$tmp/repo.tar" apps/site/package.json apps/core/package.json > /dev/null
 
