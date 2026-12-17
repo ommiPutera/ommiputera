@@ -507,7 +507,7 @@ function landingLd(c: Copy, lang: Lang) {
     '@context': 'https://schema.org',
     '@graph': [
       {
-        '@type': 'Person', '@id': `${SITE}/#ommi`, name: 'Ommi Putera', url: SITE, image: `${SITE}/img/ommi-putera.jpg`,
+        '@type': 'Person', '@id': `${SITE}/#ommi`, name: 'Ommi Putera', url: SITE, image: `${SITE}/img/ommi-putera.jpg`, sameAs: PROFILES.map(([, href]) => href),
         jobTitle: 'VP of Engineering', worksFor: { '@type': 'Organization', name: 'Migran Indonesia Asisten' },
         birthPlace: { '@type': 'Place', name: c.ld.birthPlace }, knowsLanguage: ['id', 'en'],
         description: c.ld.person,
@@ -605,6 +605,8 @@ const OPEN_CSS = [...COPY.id.sheets, ...COPY.id.appSheets].map(d => `body:has(#d
 
 // Ukuran asli gambar, supaya browser menyisakan tempat sebelum gambar dimuat (tanpa geseran tata letak).
 const SIZE: Record<string, [number, number]> = {'dinding/bunyibos-beranda.webp': [320, 693], 'dinding/bunyibos-catat.webp': [320, 693], 'dinding/bunyibos-unit.webp': [320, 693], 'dinding/bunyibos-notif.webp': [320, 399], 'dinding/yangbiasa-kartu.webp': [320, 693], 'dinding/yangbiasa-kasir.webp': [320, 693], 'dinding/yangbiasa-pemilik.webp': [320, 693], 'bunyibos-beranda.webp': [780, 1688], 'bunyibos-catat.webp': [780, 1688], 'bunyibos-unit.webp': [780, 1688], 'bunyibos-notif.webp': [790, 984], 'yangbiasa-kartu.webp': [390, 844], 'yangbiasa-kasir.webp': [390, 844], 'yangbiasa-pemilik.webp': [390, 844], 'ommi-putera-192.webp': [192, 192], 'logo/bunyibos-logo.webp': [350, 96], 'logo/bunyibos-logo-gelap.webp': [350, 96], 'logo/yangbiasa-logo.webp': [376, 96], 'logo/yangbiasa-logo-gelap.webp': [376, 96], }
+// Akun milik Ommi sendiri (diberikan langsung oleh Ommi, 17 Des 2026).
+const PROFILES = [['LinkedIn', 'https://www.linkedin.com/in/ommiputera/'], ['GitHub', 'https://github.com/ommiPutera'], ['Instagram', 'https://www.instagram.com/ommiputera'], ['Facebook', 'https://web.facebook.com/omiputrakarunia/']] as const
 const dims = (f: string) => ({ width: SIZE[f]?.[0], height: SIZE[f]?.[1] })
 // Kuota pelanggan berbayar: bilah dari 0 sampai batas, dengan alasannya.
 
@@ -830,6 +832,8 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <h2 id="f-kontak">{c.contact}</h2>
             <ul aria-labelledby="f-kontak">
               <li><a href="#chat" data-chat="">{c.send}</a></li>
+              {/* Profil asli Ommi: pengunjung bisa memastikan pembuatnya orang sungguhan. rel="me" menautkan identitas yang sama. */}
+              {PROFILES.map(([name, href]) => <li><a href={href} rel="me noopener" target="_blank">{name}</a></li>)}
             </ul>
             <h2 id="f-peta">{c.siteMap}</h2>
             <ul aria-labelledby="f-peta">
