@@ -68,6 +68,8 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:'General Sans','D
 .presence-text{margin-left:6px;padding:2px 8px;border-radius:99px;background:var(--border);color:var(--muted-fg);font-size:11px;font-weight:600;vertical-align:2px}
 .chat-top.on .presence{background:#22c55e}
 .chat-top.on .presence-text{background:color-mix(in oklch,#22c55e 22%,transparent);color:var(--fg)}
+/* Hanya kabar baik yang ditampilkan: saat Pak Ommi offline (sering, karena kerja kantoran) label dan titik abu-abu disembunyikan, supaya tidak terbaca "tidak ada orang". */
+.chat-top:not(.on) :is(.presence,.presence-text){display:none}
 /* Chat Ommi = warna tema (cyan, teks gelap); chat pengunjung = hijau. */
 .msg{margin:8px 12px 14px;width:fit-content;max-width:88%;background:var(--primary);color:#0b0b0b;border:1px solid var(--primary);border-radius:22px 22px 22px 6px;padding:12px 16px;font-size:16px;line-height:1.45}
 .compose{display:flex;align-items:flex-end;gap:10px;min-height:56px;padding:6px 6px 6px 20px;box-sizing:border-box;border-radius:28px;background:var(--surface);border:1px solid var(--border);transition:border-color .2s}
