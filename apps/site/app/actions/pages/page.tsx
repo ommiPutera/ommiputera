@@ -347,9 +347,11 @@ body:has(.sheet[open]) .wall{visibility:hidden}
 .combo dd strong{font-size:18px;font-weight:600}
 .combo dd s{font-size:13px;font-weight:400;color:var(--muted-fg);text-decoration-color:#ec4899;text-decoration-thickness:2px}
 .combo dd small{font-size:12px;color:var(--muted-fg)}
-.combo p{margin:14px 0 0;font-size:14px;line-height:1.5}
-.combo-ask{color:var(--fg);text-decoration:underline;text-decoration-color:var(--primary-ink);text-underline-offset:3px}
-.combo-ask:focus-visible{outline:3px solid var(--fg);outline-offset:3px;border-radius:4px}
+.combo-claim{display:flex;align-items:center;gap:12px 18px;margin-top:14px}
+.combo-claim p{flex:1;margin:0;font-size:14px;line-height:1.5;color:var(--muted-fg)}
+.combo-btn{flex:none;padding:11px 20px;border-radius:3rem;background:var(--fg);color:var(--bg);font-size:15px;font-weight:600;text-decoration:none}
+.combo-btn:focus-visible{outline:3px solid var(--fg);outline-offset:3px}
+@container (max-width:440px){.combo-claim{flex-direction:column;align-items:stretch}.combo-btn{text-align:center}}
 @container (max-width:440px){.combo dl div{display:grid}.combo dd{justify-items:start;text-align:left}}
 .block{container-type:inline-size}
 .split{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:.4em 0 1.4em}
@@ -778,7 +780,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <span class="combo-logos">{BB_LOGO}<b aria-hidden="true">+</b>{YB_LOGO}</span>
             <figcaption>{c.comboH}</figcaption>
             <dl>{c.combo.map(([who, price, what]) => <div><dt>{who}</dt><dd><strong>{ink(price)}</strong><small>{what}</small></dd></div>)}</dl>
-            <p><a class="combo-ask" href="#chat" data-chat={c.comboAsk}>{c.comboHow}</a></p>
+            <div class="combo-claim"><p>{c.comboHow}</p><a class="combo-btn" href="#chat" data-chat={c.comboAsk}>{c.comboBtn}</a></div>
           </figure>
         </section>
         {/* Satu section untuk kedua aplikasi: metodenya sama, jadi tidak diulang di tiap kartu. */}
