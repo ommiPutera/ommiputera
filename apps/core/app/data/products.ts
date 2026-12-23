@@ -20,7 +20,7 @@ export type Status = { name: string; health: Health; stats?: Stats; problem?: st
 
 export function products(env = process.env): Product[] {
   return [
-    { name: 'BunyiBos', domain: 'bunyibos.id', base: env.BUNYIBOS_URL, health: '/health', stats: '/internal/stats', token: env.BUNYIBOS_TOKEN, url: 'https://bunyibos.ommiputera.com', unit: 'bunyibos', repo: 'bunyibos · main' },
+    { name: 'BunyiBos', domain: 'bunyibos.id', base: env.BUNYIBOS_URL, health: '/health', stats: '/internal/stats', token: env.BUNYIBOS_TOKEN, url: 'https://app.bunyibos.id', unit: 'bunyibos', repo: 'bunyibos · main' },
     { name: 'YangBiasa', domain: 'yangbiasa.id', base: env.YANGBIASA_URL, health: '/health', stats: '/internal/stats', token: env.YANGBIASA_TOKEN, url: 'https://yangbiasa.ommiputera.com', unit: 'yangbiasa', repo: 'yangbiasa · main' },
     { name: 'ommiputera.com', domain: 'ommiputera.com', base: env.OMMIPUTERA_URL, health: '/sehat', url: 'https://ommiputera.com', unit: 'situs', repo: 'ommiputera · main · apps/site' },
   ]
