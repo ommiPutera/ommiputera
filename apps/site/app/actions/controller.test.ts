@@ -37,6 +37,15 @@ describe('halaman', () => {
     assert.doesNotMatch(html, new RegExp('omies' + 'labs', 'i')) // old brand must never ship
   })
 
+  it('tautan produk memakai penanda asal yang dibaca produknya', async () => {
+    for (let path of ['/', '/en']) {
+      let html = await (await router.fetch(new URL(path, B))).text()
+      let marks = (host: string) => [...new Set([...html.matchAll(new RegExp(`https://${host}/(?:install)?\\?(\\w+=\\w+)`, 'g'))].map(m => m[1]))]
+      assert.deepEqual(marks('bunyibos.id'), ['from=ommiputera'])
+      assert.deepEqual(marks('yangbiasa.id'), ['dari=ommiputera'])
+    }
+  })
+
   it('tidak ada halaman lain selain beranda', async () => {
     assert.equal((await router.fetch(new URL('/tentang', B))).status, 404)
   })

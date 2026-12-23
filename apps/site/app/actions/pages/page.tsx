@@ -655,6 +655,9 @@ const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" widt
 
 // The launch prices end at midnight WIB after 28 February 2027.
 
+// BunyiBos counts visitors by ?from=, YangBiasa by ?dari=.
+const source = (id: string) => `${id === 'bunyibos' ? 'from' : 'dari'}=ommiputera`
+
 export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dark' | 'system'; online?: boolean }>) {
   return () => {
   let lang = handle.props.lang ?? 'id'
@@ -768,7 +771,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
             <p class="price-note">{c.freeNote}</p>
             <p class="price-note">{c.promoNote}</p>
-            <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?dari=ommiputera">{c.open} bunyibos.id →</a></div>
+            <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?from=ommiputera">{c.open} bunyibos.id →</a></div>
           </article>
           <article class="app-card">
             {YB_LOGO}
@@ -873,7 +876,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             </ul>
             <h2 id="f-aplikasi">{c.apps}</h2>
             <ul aria-labelledby="f-aplikasi">
-              <li><a class="foot-logo" href="https://bunyibos.id/?dari=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://bunyibos.id/?from=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a></li>
               <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a></li>
             </ul>
             </div>
@@ -887,7 +890,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                     <h2 id={`d-${d.id}-t`}>{d.title}</h2>
                     <p class="sheet-lead">{ink(d.lead)}</p>
                     <p class="app-offer">{d.offer}</p>
-                    <button type="button" class="app-share" data-share={`${d.href}/?dari=ommiputera`} data-title={d.title} data-done={c.shared}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{c.share}</span></button>
+                    <button type="button" class="app-share" data-share={`${d.href}/?${source(d.id)}`} data-title={d.title} data-done={c.shared}><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M12 3v12M7.5 7.5 12 3l4.5 4.5M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" /></svg><span>{c.share}</span></button>
                   </div>
                   <form method="dialog"><button aria-label={c.close}>×</button></form>
                 </header> : <header>
@@ -914,7 +917,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                 {d.info && d.href && <><h3 class="app-h">{c.infoH}</h3>
                 <dl class="app-info">
                   {d.info.map(([a, b]) => <div><dt>{a}</dt><dd>{b}</dd></div>)}
-                  <div><dt>{c.site}</dt><dd><a href={`${d.href}/?dari=ommiputera`}>{d.href.replace('https://', '')}</a></dd></div>
+                  <div><dt>{c.site}</dt><dd><a href={`${d.href}/?${source(d.id)}`}>{d.href.replace('https://', '')}</a></dd></div>
                   <div><dt>{c.privacy}</dt><dd><a href={`${d.href}/privacy`}>{d.href.replace('https://', '')}/privacy</a></dd></div>
                 </dl></>}
                 <div class="sheet-cta">
@@ -924,7 +927,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                 {d.href && <div class="app-bar">
                   <img src={`/img/logo/${d.id}-ikon.webp`} width="138" height="138" alt="" />
                   <p><b>{d.title}</b><small>{d.offer}</small></p>
-                  <a href={`${d.href}/install?dari=ommiputera`}>{c.install}</a>
+                  <a href={`${d.href}/install?${source(d.id)}`}>{c.install}</a>
                 </div>}
               </div>
             </dialog>
