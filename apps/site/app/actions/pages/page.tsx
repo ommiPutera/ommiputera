@@ -533,7 +533,7 @@ function landingLd(c: Copy, lang: Lang) {
         author: { '@id': `${SITE}/#ommi` },
         offers: [
           { '@type': 'Offer', name: c.ld.bbFree, price: 0, priceCurrency: 'IDR' },
-          { '@type': 'Offer', name: c.ld.bbPaid, price: 149000, priceCurrency: 'IDR', priceValidUntil: '2027-02-28', description: c.ld.perMonth },
+          { '@type': 'Offer', name: c.ld.bbPaid, price: 99000, priceCurrency: 'IDR', description: c.ld.perMonth },
         ],
       },
       {
@@ -601,7 +601,7 @@ function sheetVisual(id: string, c: Copy) {
   )
   if (id === 'bunyibos') return (
     <figure class="sv-ladder" aria-label={v.ladderLabel}>
-      {v.ladder.map(([n, l], i) => <span style={`--h:${['18%', '55%', '100%'][i]}`}><i></i><b>{n}</b><small>{l}</small></span>)}
+      {v.ladder.map(([n, l], i) => <span style={`--h:${['6%', '26%', '100%'][i]}`}><i></i><b>{n}</b><small>{l}</small></span>)}
     </figure>
   )
   if (id === 'yangbiasa') return (
@@ -653,8 +653,6 @@ function Wall() {
 
 const BB_LOGO = <><img class="on-light" src={staticUrl('/img/logo/bunyibos-logo.webp')} width="418" height="96" alt="BunyiBos" /><img class="on-dark" src={staticUrl('/img/logo/bunyibos-logo-gelap.webp')} width="418" height="96" alt="BunyiBos" /></>
 const YB_LOGO = <><img class="on-light" src={staticUrl('/img/logo/yangbiasa-logo.webp')} width="376" height="96" alt="YangBiasa" /><img class="on-dark" src={staticUrl('/img/logo/yangbiasa-logo-gelap.webp')} width="376" height="96" alt="YangBiasa" /></>
-
-// The launch prices end at midnight WIB after 28 February 2027.
 
 // BunyiBos counts visitors by ?from=, YangBiasa by ?dari=.
 const source = (id: string) => `${id === 'bunyibos' ? 'from' : 'dari'}=ommiputera`
@@ -771,7 +769,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <ul aria-label={c.fits}>{c.bb.fits.map((f) => <li>{f}</li>)}</ul>
             <dl>{c.bb.rows.map(([a, b]) => <div><dt>{a}</dt><dd>{ink(b)}</dd></div>)}</dl>
             <p class="price-note">{c.freeNote}</p>
-            <p class="price-note">{c.promoNote}</p>
+            <p class="price-note">{c.capNote}</p>
             <div class="card-actions"><button type="button" data-open="d-bunyibos" aria-haspopup="dialog">{c.readMore}</button><a href="https://bunyibos.id/?from=ommiputera">{c.open} bunyibos.id →</a></div>
           </article>
           <article class="app-card">
