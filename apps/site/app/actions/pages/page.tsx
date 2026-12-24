@@ -650,7 +650,7 @@ function Wall() {
   )
 }
 
-const BB_LOGO = <><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="BunyiBos" /></>
+const BB_LOGO = <><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="418" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="418" height="96" alt="BunyiBos" /></>
 const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></>
 
 // The launch prices end at midnight WIB after 28 February 2027.
@@ -709,7 +709,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
           <h1 class="sr-only">{c.h1}</h1>
           <nav class="products" aria-label={c.myApps}>
             {/* Logo membuka halaman aplikasinya di situs ini (satu payung informasi), dengan satu baris penjelas supaya layar pertama sudah bercerita. */}
-            <button type="button" data-open="d-bunyibos" aria-haspopup="dialog" aria-label={`BunyiBos: ${c.bbTag}`}><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /><small aria-hidden="true">{c.bbTag}</small></button>
+            <button type="button" data-open="d-bunyibos" aria-haspopup="dialog" aria-label={`BunyiBos: ${c.bbTag}`}><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="418" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="418" height="96" alt="" /><small aria-hidden="true">{c.bbTag}</small></button>
             <button type="button" data-open="d-yangbiasa" aria-haspopup="dialog" aria-label={`YangBiasa: ${c.ybTag}`}><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /><small aria-hidden="true">{c.ybTag}</small></button>
           </nav>
           <div class="chatbox" id="chat">
@@ -876,7 +876,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             </ul>
             <h2 id="f-aplikasi">{c.apps}</h2>
             <ul aria-labelledby="f-aplikasi">
-              <li><a class="foot-logo" href="https://bunyibos.id/?from=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="350" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="350" height="96" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://bunyibos.id/?from=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="418" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="418" height="96" alt="" /></a></li>
               <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a></li>
             </ul>
             </div>
