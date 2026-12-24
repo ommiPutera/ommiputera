@@ -180,7 +180,7 @@ function matchItem(m: Match) {
   let li = document.createElement('li')
   let id = m.name.toLowerCase()
   for (let [cls, file] of [['on-light', `${id}-logo.webp`], ['on-dark', `${id}-logo-gelap.webp`]]) {
-    li.append(Object.assign(document.createElement('img'), { className: cls, src: `/img/logo/${file}`, alt: m.name }))
+    li.append(Object.assign(document.createElement('img'), { className: cls, src: document.querySelector(`img[src^="/img/logo/${file}"]`)?.getAttribute('src') ?? `/img/logo/${file}`, alt: m.name }))
   }
   li.append(Object.assign(document.createElement('p'), { textContent: m.why }))
   let row = document.createElement('div')

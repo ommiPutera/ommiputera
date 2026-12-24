@@ -46,6 +46,13 @@ describe('halaman', () => {
     }
   })
 
+  it('logo dan tangkapan layar memakai alamat bersidik, supaya gambar baru tidak tertahan cache', async () => {
+    let html = await (await router.fetch(new URL('/', B))).text()
+    let images = [...html.matchAll(/src="(\/img\/(?:logo|dinding)\/[^"]+)"/g)].map(m => m[1])
+    assert.ok(images.length > 0)
+    assert.deepEqual(images.filter(src => !/\?v=[0-9a-f]{10}$/.test(src)), [])
+  })
+
   it('tidak ada halaman lain selain beranda', async () => {
     assert.equal((await router.fetch(new URL('/tentang', B))).status, 404)
   })

@@ -3,6 +3,7 @@ import { unsafeHTML, type Handle } from 'remix/component'
 import { Document, SITE } from '../document.tsx'
 import { HeroBehavior } from './public/mode.tsx'
 import { COPY, type Copy, type Lang } from './copy.ts'
+import { staticUrl } from '../../static-url.ts'
 
 // Board "Tentang saya · desktop/HP": both copies ship, CSS shows one by width.
 
@@ -643,15 +644,15 @@ function Wall() {
         {[0, 1, 2, 3].map((c) => {
           // Tiap kolom mulai dari gambar berbeda; daftar diulang dua kali supaya translate -50% menyambung tanpa jeda.
           let shots = [...SHOTS.slice(c * 2), ...SHOTS.slice(0, c * 2)]
-          return <div key={c} class="col"><div class="track">{[...shots, ...shots].map((f, i) => <img key={i} src={`/img/dinding/${f}`} {...dims(`dinding/${f}`)} alt="" />)}</div></div>
+          return <div key={c} class="col"><div class="track">{[...shots, ...shots].map((f, i) => <img key={i} src={staticUrl(`/img/dinding/${f}`)} {...dims(`dinding/${f}`)} alt="" />)}</div></div>
         })}
       </div>
     </div>
   )
 }
 
-const BB_LOGO = <><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="418" height="96" alt="BunyiBos" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="418" height="96" alt="BunyiBos" /></>
-const YB_LOGO = <><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="YangBiasa" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="YangBiasa" /></>
+const BB_LOGO = <><img class="on-light" src={staticUrl('/img/logo/bunyibos-logo.webp')} width="418" height="96" alt="BunyiBos" /><img class="on-dark" src={staticUrl('/img/logo/bunyibos-logo-gelap.webp')} width="418" height="96" alt="BunyiBos" /></>
+const YB_LOGO = <><img class="on-light" src={staticUrl('/img/logo/yangbiasa-logo.webp')} width="376" height="96" alt="YangBiasa" /><img class="on-dark" src={staticUrl('/img/logo/yangbiasa-logo-gelap.webp')} width="376" height="96" alt="YangBiasa" /></>
 
 // The launch prices end at midnight WIB after 28 February 2027.
 
@@ -709,8 +710,8 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
           <h1 class="sr-only">{c.h1}</h1>
           <nav class="products" aria-label={c.myApps}>
             {/* Logo membuka halaman aplikasinya di situs ini (satu payung informasi), dengan satu baris penjelas supaya layar pertama sudah bercerita. */}
-            <button type="button" data-open="d-bunyibos" aria-haspopup="dialog" aria-label={`BunyiBos: ${c.bbTag}`}><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="418" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="418" height="96" alt="" /><small aria-hidden="true">{c.bbTag}</small></button>
-            <button type="button" data-open="d-yangbiasa" aria-haspopup="dialog" aria-label={`YangBiasa: ${c.ybTag}`}><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /><small aria-hidden="true">{c.ybTag}</small></button>
+            <button type="button" data-open="d-bunyibos" aria-haspopup="dialog" aria-label={`BunyiBos: ${c.bbTag}`}><img class="on-light" src={staticUrl('/img/logo/bunyibos-logo.webp')} width="418" height="96" alt="" /><img class="on-dark" src={staticUrl('/img/logo/bunyibos-logo-gelap.webp')} width="418" height="96" alt="" /><small aria-hidden="true">{c.bbTag}</small></button>
+            <button type="button" data-open="d-yangbiasa" aria-haspopup="dialog" aria-label={`YangBiasa: ${c.ybTag}`}><img class="on-light" src={staticUrl('/img/logo/yangbiasa-logo.webp')} width="376" height="96" alt="" /><img class="on-dark" src={staticUrl('/img/logo/yangbiasa-logo-gelap.webp')} width="376" height="96" alt="" /><small aria-hidden="true">{c.ybTag}</small></button>
           </nav>
           <div class="chatbox" id="chat">
             <header class={online ? 'chatbox-head chat-top on' : 'chatbox-head chat-top'}>
@@ -876,8 +877,8 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             </ul>
             <h2 id="f-aplikasi">{c.apps}</h2>
             <ul aria-labelledby="f-aplikasi">
-              <li><a class="foot-logo" href="https://bunyibos.id/?from=ommiputera" aria-label="BunyiBos"><img class="on-light" src="/img/logo/bunyibos-logo.webp" width="418" height="96" alt="" /><img class="on-dark" src="/img/logo/bunyibos-logo-gelap.webp" width="418" height="96" alt="" /></a></li>
-              <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src="/img/logo/yangbiasa-logo.webp" width="376" height="96" alt="" /><img class="on-dark" src="/img/logo/yangbiasa-logo-gelap.webp" width="376" height="96" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://bunyibos.id/?from=ommiputera" aria-label="BunyiBos"><img class="on-light" src={staticUrl('/img/logo/bunyibos-logo.webp')} width="418" height="96" alt="" /><img class="on-dark" src={staticUrl('/img/logo/bunyibos-logo-gelap.webp')} width="418" height="96" alt="" /></a></li>
+              <li><a class="foot-logo" href="https://yangbiasa.id/?dari=ommiputera" aria-label="YangBiasa"><img class="on-light" src={staticUrl('/img/logo/yangbiasa-logo.webp')} width="376" height="96" alt="" /><img class="on-dark" src={staticUrl('/img/logo/yangbiasa-logo-gelap.webp')} width="376" height="96" alt="" /></a></li>
             </ul>
             </div>
           </div>
@@ -885,7 +886,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
             <dialog class="sheet" id={`d-${d.id}`} aria-labelledby={`d-${d.id}-t`}>
               <div class="sheet-in">
                 {d.href ? <header class="app-head">
-                  <img class="app-icon" src={`/img/logo/${d.id}-ikon.webp`} width="138" height="138" alt="" />
+                  <img class="app-icon" src={staticUrl(`/img/logo/${d.id}-ikon.webp`)} width="138" height="138" alt="" />
                   <div>
                     <h2 id={`d-${d.id}-t`}>{d.title}</h2>
                     <p class="sheet-lead">{ink(d.lead)}</p>
@@ -901,7 +902,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                   <form method="dialog"><button aria-label={c.close}>×</button></form>
                 </header>}
                 {d.facts && <ul class="app-facts">{d.facts.map(([l, v, sub]) => <li><small>{l}</small><strong>{v}</strong><span>{sub}</span></li>)}</ul>}
-                {d.shots && <div class="sheet-shots">{d.shots.map(([f, alt]) => <figure><span class="phone"><img src={`/img/${f}`} {...dims(f)} alt={alt} loading="lazy" /></span><figcaption>{alt}</figcaption></figure>)}</div>}
+                {d.shots && <div class="sheet-shots">{d.shots.map(([f, alt]) => <figure><span class="phone"><img src={staticUrl(`/img/${f}`)} {...dims(f)} alt={alt} loading="lazy" /></span><figcaption>{alt}</figcaption></figure>)}</div>}
                 {d.stats && <ul class="sheet-stats">{d.stats.map(([n, l]) => <li><strong>{n}</strong><span>{l}</span></li>)}</ul>}
                 {sheetVisual(d.id, c)}
                 {d.quote && <blockquote class="sheet-quote">{ink(d.quote)}</blockquote>}
@@ -925,7 +926,7 @@ export function LandingPage(handle: Handle<{ lang?: Lang; theme?: 'light' | 'dar
                 </div>
                 {/* Bar Install menempel di bawah sheet, seperti tombol pasang di toko aplikasi; menuju panduan pasang produknya. */}
                 {d.href && <div class="app-bar">
-                  <img src={`/img/logo/${d.id}-ikon.webp`} width="138" height="138" alt="" />
+                  <img src={staticUrl(`/img/logo/${d.id}-ikon.webp`)} width="138" height="138" alt="" />
                   <p><b>{d.title}</b><small>{d.offer}</small></p>
                   <a href={`${d.href}/install?${source(d.id)}`}>{c.install}</a>
                 </div>}
