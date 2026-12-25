@@ -225,6 +225,38 @@ describe('core', () => {
     }
   })
 
+  it('modal: dicatat, dijumlah, dan bisa dibatalkan; tanpa masuk tidak terlihat', async () => {
+    let before = process.env.CORE_DATA_DIR
+    let dir = (process.env.CORE_DATA_DIR = await mkdtemp(`${tmpdir()}/core-tes-`))
+    let token = jwt(claims(team))
+    let post = (path: string, fields: Record<string, string>, headers: Record<string, string> = { 'Cf-Access-Jwt-Assertion': token }) =>
+      router.fetch(new Request(`http://localhost${path}`, { method: 'POST', body: new URLSearchParams(fields), headers: { 'Sec-Fetch-Site': 'same-origin', ...headers } }))
+    let html = async () => (await open('/capital', token)).text()
+    try {
+      assert.equal((await open('/capital')).status, 303) // to /login
+      assert.equal((await post('/capital', { on: '2026-12-01', what: 'Curian', amount: '1' }, {})).status, 404)
+      assert.match(await html(), /Belum ada pengeluaran/)
+
+      let bad = await post('/capital', { on: '2026-12-01', what: '<b>Domain</b>', amount: '12,5' })
+      assert.equal(bad.status, 400)
+      assert.match(await bad.text(), /role="alert"[^>]*>Isi jumlah dalam rupiah bulat/)
+
+      assert.equal((await post('/capital', { on: '2026-12-01', what: '<b>Domain</b>', amount: '12.345' })).status, 303)
+      await post('/capital', { on: '2026-12-02', what: 'Server', amount: '1000' })
+      let page = await html()
+      assert.match(page, /Rp13\.345/)
+      assert.doesNotMatch(page, /<b>Domain<\/b>/) // escaped
+
+      let id = /name="id" value="([\w-]+)"/.exec(page)![1] // newest first: Server
+      await post('/capital/cancel', { id })
+      assert.match(await html(), /Sudah keluar <b>Rp12\.345<\/b> dari <b>1<\/b>/)
+    } finally {
+      process.env.CORE_DATA_DIR = before
+      if (before === undefined) delete process.env.CORE_DATA_DIR
+      await rm(dir, { recursive: true, force: true })
+    }
+  })
+
   it('passkey: ditambah lewat Access, lalu masuk dengan passkey tanpa Access', async () => {
     process.env.CORE_DATA_DIR ??= await mkdtemp(`${tmpdir()}/core-tes-`)
     let hp = authenticator()

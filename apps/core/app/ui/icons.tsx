@@ -30,6 +30,13 @@ const PATHS = {
       <circle cx="7.5" cy="16.5" r="1.1" fill="currentColor" stroke="none" />
     </>
   ),
+  wallet: (
+    <>
+      <path d="M4 8h14.5a2 2 0 0 1 2 2v7.5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" {...TONE} />
+      <path d="M17 8V6a1.5 1.5 0 0 0-1.5-1.5H6A2 2 0 0 0 4 6.5v11a2 2 0 0 0 2 2h12.5a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2H6a2 2 0 0 1-2-1.5" />
+      <circle cx="16.5" cy="13.75" r="1.1" fill="currentColor" stroke="none" />
+    </>
+  ),
   inbox: (
     <>
       <path d="M4 13.5h4.5l1.5 2.5h4l1.5-2.5H20V18a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" {...TONE} />

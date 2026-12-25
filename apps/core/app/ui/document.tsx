@@ -14,19 +14,20 @@ import { VERSION } from '../version.ts'
 import { Icon, type IconName } from './icons.tsx'
 
 export type Crumb = { label: string; href: string }
-export type Page = 'home' | 'products' | 'server' | 'passkeys' | 'inbox'
+export type Page = 'home' | 'products' | 'server' | 'passkeys' | 'inbox' | 'capital'
 
 type Link = { page: Page; label: string; icon: IconName; href: string }
 const DASHBOARD: Link = { page: 'home', label: 'Dashboard', icon: 'dashboard', href: routes.home.href() }
 const APPS: Link = { page: 'products', label: 'Apps', icon: 'store', href: routes.products.href() }
+const CAPITAL: Link = { page: 'capital', label: 'Modal', icon: 'wallet', href: routes.capital.href() }
 const SERVER: Link = { page: 'server', label: 'Server', icon: 'server', href: routes.server.href() }
 const INBOX: Link = { page: 'inbox', label: 'Pesan', icon: 'inbox', href: routes.inbox.href() }
 const PASSKEY: Link = { page: 'passkeys', label: 'Passkey', icon: 'key', href: routes.passkeys.href() }
-// Phone tabs keep all four main pages.
-const NAV = [DASHBOARD, APPS, SERVER, INBOX]
+// Phone tabs keep all five main pages.
+const NAV = [DASHBOARD, APPS, CAPITAL, SERVER, INBOX]
 // Left rail = workspaces (as in Core-MIA); each one swaps what the sidebar lists.
 const SPACES = [
-  { key: 'main', label: 'Utama', icon: 'dashboard' as IconName, href: routes.home.href(), links: [DASHBOARD, APPS] },
+  { key: 'main', label: 'Utama', icon: 'dashboard' as IconName, href: routes.home.href(), links: [DASHBOARD, APPS, CAPITAL] },
   { key: 'system', label: 'Sistem', icon: 'gear' as IconName, href: routes.server.href(), links: [SERVER, PASSKEY] },
 ]
 // Right rail = side panels that open beside the page without leaving it (Core-MIA: Giliran, Catatan). Native popover: no JS.

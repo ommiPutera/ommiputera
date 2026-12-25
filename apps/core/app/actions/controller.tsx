@@ -4,6 +4,7 @@ import { createController } from 'remix/router'
 
 import { addPasskey, canRecord as canKeep, newChallenge, newSession, passkeys, SESSION_S, verifyLogin, verifyRegistration } from '../data/passkeys.ts'
 import { addTopup, canRecord, credit, MAX_TOPUP, parseEmails, topups } from '../data/email-credit.ts'
+import { addSpend, cancelSpend, parseSpend, spends, today } from '../data/capital.ts'
 import { addReply, conversation, inbox, inboxConfigured, markDone, replies, THREAD } from '../data/inbox.ts'
 import { check, products, type Status } from '../data/products.ts'
 import { forget, snapshot } from '../data/snapshot.ts'
@@ -24,6 +25,7 @@ import { localBypass } from '../middleware/access.ts'
 import { routes } from '../routes.ts'
 import { Document, type Crumb, type Page } from '../ui/document.tsx'
 import type { AppContext } from '../router.ts'
+import { CapitalPage, type SpendForm } from './capital/page.tsx'
 import { DashboardPage } from './dashboard/page.tsx'
 import { LoginPage } from './login/page.tsx'
 import { quota } from '../data/quota.ts'
@@ -100,6 +102,9 @@ const productsPage = (context: AppContext, form: { error?: string; value?: strin
     form.error ? 400 : 200,
   )
 
+const capitalPage = (context: AppContext, error?: string, form?: SpendForm) =>
+  page(context, 'capital', 'Modal', async () => <CapitalPage list={await spends()} today={today()} canRecord={canRecord()} error={error} form={form} />, error ? 400 : 200)
+
 export default createController(routes, {
   actions: {
     home: (context) =>
@@ -137,6 +142,20 @@ export default createController(routes, {
       await addTopup(emails, email.sent)
       forget()
       return redirect(`${routes.products.href()}#email-credit`, 303)
+    },
+    capital: (context) => capitalPage(context),
+    async capitalAdd(context) {
+      let form = { on: field(context, 'on'), what: field(context, 'what'), amount: field(context, 'amount') }
+      let spend = parseSpend(form)
+      if (typeof spend === 'string') return capitalPage(context, spend, form)
+      if (!canRecord()) return capitalPage(context, 'CORE_DATA_DIR belum diisi.', form)
+      await addSpend(spend)
+      return redirect(routes.capital.href(), 303)
+    },
+    async capitalCancel(context) {
+      let id = field(context, 'id')
+      if (canRecord() && (await spends()).some((s) => s.id === id)) await cancelSpend(id)
+      return redirect(routes.capital.href(), 303)
     },
     server: (context) => page(context, 'server', 'Server', async () => <ServerPage server={await server()} />),
     login: (context) => loginPage(context),
