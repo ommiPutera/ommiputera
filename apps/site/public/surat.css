@@ -129,22 +129,38 @@ p{text-wrap:pretty}
 .units b{font-size:calc(12.5*var(--u));letter-spacing:-.02em}
 
 /* Underlined with the pen, not boxed. */
-.promises{display:grid;gap:26px;margin-top:28px}
-.promises strong{font-size:21px;font-weight:600;line-height:1.55;letter-spacing:-.015em;padding-bottom:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.2C52 2.6 118 5.6 172 3.8S262 2.4 298 4.4' fill='none' stroke='%231b4fd1' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100%/100% 8px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
-.promises li{display:grid;grid-template-columns:34px 1fr;column-gap:18px}
-.promises li>*{grid-column:2;justify-self:start}
-.promises .pen{grid-area:1/1/3/2;width:34px;height:34px;margin-top:1px;stroke-width:1.6}
-.promises p{margin-top:6px;color:var(--soft)}
+/* "Tagih" means to collect a bill, so the promises stand on a till receipt with a torn edge. */
+.owed .lead{margin-top:10px}
+.pena{display:none}
+.pena svg .ink{stroke-width:5}
+.nota{position:relative;margin-top:32px;padding:26px 24px 40px;rotate:-.6deg;filter:drop-shadow(0 1px 1px rgb(20 19 15/.16)) drop-shadow(0 12px 22px rgb(20 19 15/.1))}
+.nota:before{content:'';position:absolute;inset:0;z-index:-1;background:#FFFDF7;mask:linear-gradient(#000 0 0) 0 0/100% calc(100% - 6.5px) no-repeat,conic-gradient(from -45deg at 50% 100%,#000 90deg,#0000 0) 0 100%/14px 7px repeat-x}
+.nota>p{display:flex;justify-content:space-between;gap:16px;font-size:16px;color:var(--soft)}
+.nota>p b{font-weight:600;color:var(--ink)}
+.promises{margin:18px 0;border-block:1.5px dashed var(--rule)}
+.promises li{display:grid;grid-template-columns:32px 1fr 26px;column-gap:16px;padding:20px 0}
+.promises li+li{border-top:1.5px dashed var(--rule)}
+.promises strong{font-size:20px;font-weight:600;line-height:1.3;letter-spacing:-.015em}
+.promises p{grid-column:2;margin-top:4px;color:var(--soft)}
+.promises .pen{grid-area:1/1/3/2;width:32px;height:32px;margin-top:-1px;stroke-width:1.6}
+.promises .pen:last-child{grid-column:3;width:26px;height:26px;margin-top:1px;stroke-width:2.6}
 #belajar+p{margin-top:18px}
 /* After "the values I live by" on kentcdodds.com. */
 /* A page of squared school paper, the one tinted surface in the letter. */
-.leaf{margin-inline:calc(-1*var(--edge));padding:52px var(--edge) 56px;border-block:1px solid rgb(27 79 209/.18);background:linear-gradient(rgb(27 79 209/.1) 1px,transparent 1px) 0 -1px/28px 28px,linear-gradient(90deg,rgb(27 79 209/.1) 1px,transparent 1px) -1px 0/28px 28px,#F7F9FF}
-.values{display:grid;gap:38px;margin-top:34px}
-.values li{position:relative;padding-left:46px}
-.digit{position:absolute;left:0;top:-3px;width:26px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
-.values h3{font-size:21px}
-.values p{margin-top:8px;color:var(--soft)}
-.values a{white-space:nowrap;color:var(--ink);font-weight:500;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:4px}
+.leaf{margin-inline:calc(-1*var(--edge));padding:52px var(--edge) 56px;border-block:1px solid rgb(27 79 209/.18);background:linear-gradient(rgb(27 79 209/.045) 1px,transparent 1px) 0 -1px/28px 28px,linear-gradient(90deg,rgb(27 79 209/.045) 1px,transparent 1px) -1px 0/28px 28px,#F7F9FF}
+.leaf h2+p{margin-top:10px;color:var(--soft)}
+.values{margin-top:30px}
+.values li{display:grid;grid-template-columns:1fr auto;column-gap:14px;padding:24px 0 26px;border-top:1px solid rgb(27 79 209/.18)}
+.values li:last-child{padding-bottom:4px}
+.struck s{position:relative;display:inline-block;font-size:19px;color:var(--soft);text-decoration:none;white-space:nowrap}
+.struck s:after{content:'';position:absolute;inset:55% -8px auto;height:14px;translate:0 -50%;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 14' preserveAspectRatio='none'%3E%3Cpath d='M2 7.5C60 4 120 8.5 176 6.2S262 4 298 5.5' fill='none' stroke='%231b4fd1' stroke-width='2' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 0/100% 100% no-repeat}
+.heard{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+.values h3,.values li>p:last-child{grid-column:1/3}
+.struck{align-self:end}
+.values h3{margin-top:6px;font-size:clamp(26px,7.2vw,30px);line-height:1.15;letter-spacing:-.025em}
+.values li>p:last-child{margin-top:8px;color:var(--soft)}
+.leaf .fine{margin-top:26px;padding-top:22px;border-top:1px solid rgb(27 79 209/.18)}
+.leaf .fine a{white-space:nowrap;color:var(--ink);font-weight:500;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:4px}
 /* Prints slipped into the letter: two by two on a phone, one row on a laptop. */
 .photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0;max-width:480px;margin-top:34px}
 .photos li{padding:clamp(6px,1vw,9px);padding-bottom:clamp(18px,2.4vw,26px);background:#fff;box-shadow:0 1px 2px rgb(20 19 15/.18),0 10px 26px rgb(20 19 15/.13);rotate:-2.5deg;transition:rotate .25s var(--ease),scale .25s var(--ease)}
@@ -179,8 +195,22 @@ p{text-wrap:pretty}
 .ps .mark{font-size:22px;font-weight:600;line-height:1.3;color:var(--pen);margin-bottom:8px}
 .ps h2+p{margin-top:10px}
 .ps h2{font-size:clamp(24px,2.6vw,28px)}
-.ps .art{max-width:400px;margin:44px 0 24px}
+.ps .ideas+h2{margin-top:44px}
+.ps .art{max-width:400px;margin:44px 0 14px}
 .ps div>p+p{margin-top:10px}
+/* One highlighter stroke per part of the letter, no more. */
+mark{color:var(--ink);background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 20' preserveAspectRatio='none'%3E%3Cpath d='M1 4C70 1 150 3 230 1.5S350 2.5 399 1L397 9 400 17C330 19.5 260 17 180 18.8S60 17.5 2 19.5L3.5 12Z' fill='%23FFE866'/%3E%3C/svg%3E") 0 72%/100% 80% no-repeat}
+.ideas{max-width:470px;margin:34px auto 0}
+.ideas svg{display:block;width:100%;overflow:visible;fill:none;stroke:var(--pen);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ideas .no{opacity:.6}
+.ideas .thread{opacity:.45;stroke-dasharray:5 7}
+.ideas .ink{stroke-width:2.6;stroke-dasharray:1}
+.value{grid-area:1/2;width:clamp(58px,22vw,92px);margin:0}
+.value svg{stroke-width:2}
+.value .coin{fill:#E1B344}
+.principle{max-width:420px;margin-inline:0;margin-top:26px}
+.principle text{font-style:normal;fill:var(--ink);stroke:none;font-size:17px;font-weight:600;text-anchor:middle}
+.share{margin-top:18px;cursor:pointer}
 .rules{display:grid;gap:12px;margin-top:18px}
 .rules li{display:flex;gap:14px}
 .rules .pen{margin-top:2px}
@@ -262,29 +292,36 @@ body:has(.sheet:popover-open){overflow:hidden}
   .report{grid-template-rows:1fr auto auto 1fr;font-size:20px}
   .report .art{grid-area:1/2/5/3;margin:0;align-self:center}
   .report>p{grid-column:1}.report>p:first-child{grid-row:2}.report>p:last-child{grid-row:3;margin-top:20px}
-  .promises{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr);gap:40px;margin-top:36px}
-  .promises li{grid-template-columns:1fr;align-content:start}
-  .promises li>*{grid-column:1}
-  .promises .pen{grid-area:auto;width:44px;height:44px;margin:0 0 18px;stroke-width:1.4}
+  .owed{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:64px;grid-template-rows:auto auto 1fr}
+  .owed>*{grid-column:1}
+  .pena{display:block;width:260px;margin:36px 0 0}
+  .owed .nota{grid-area:1/2/4/3;margin:0;padding:32px 34px 46px}
   .photos{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;margin-top:44px}
   .leaf{margin-inline:calc(4px - var(--edge));padding:64px calc(var(--edge) - 4px) 68px;border:1px solid rgb(27 79 209/.18);border-radius:6px}
-  .values{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 56px;margin-top:44px}
-  .values h3{font-size:24px}
-  .values li{padding-left:56px}
-  .digit{width:32px}
-  .learn{grid-template-rows:auto auto 1fr}
+  .values{margin-top:40px}
+  .values li{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:48px;align-items:baseline;padding:28px 0 30px}
+  .values h3{grid-column:2;margin:0;font-size:32px}
+  .values li>p:last-child{grid-column:2;align-self:start}
+  .value{grid-area:2/1;width:132px;margin:28px 0 0}
+  .struck{grid-area:1/1;align-self:baseline}
+  .struck s{font-size:26px;letter-spacing:-.015em}
+  .learn{grid-template-rows:auto auto auto 1fr}
   .learn>*{grid-column:1}
-  .learn .path{grid-area:1/2/4/3;margin:0}
-  .learn>p:last-child{margin-top:20px}
+  .learn .path{grid-area:1/2/5/3;margin:0}
+  .learn>p:last-child{margin-top:28px}
   .end{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:72px;grid-template-rows:auto minmax(124px,auto);font-size:20px}
   .end>p:not(.cta){grid-column:1}
   .end .signature{grid-area:1/2/3/3;align-self:start;width:100%;margin:-18px 0 0}
   .end .cta{grid-area:1/2/3/3;align-self:end;margin:0!important}
   .end .social{grid-area:3/1/4/3;margin-top:44px}
-  .ps>div{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:64px}
+  .end .share{grid-area:3/2/4/3;justify-self:end;align-self:end;margin:0;translate:0 -2px}
+  .ps>div{display:grid;grid-template-rows:auto 1fr;grid-template-columns:minmax(0,1fr) 400px;column-gap:64px}
   .ps>div>*{grid-column:1}
-  .ps .rules{margin-bottom:44px}
-  .ps .art{grid-area:1/2/6/3;margin:0;align-self:center}
+  .ps .rules{align-content:start;margin-bottom:44px}
+  .ps .ideas{grid-area:1/2/3/3;width:100%;margin:0}
+  .ps .ideas+h2{margin-top:0}
+  .ps .art+p{margin-top:16px}
+  .ps .art{grid-area:3/2/6/3;margin:0;align-self:center}
   .ps>div>:is(.vote,.fine){grid-column:1/3;max-width:640px}
 }
 @media(max-width:599px){
@@ -300,7 +337,6 @@ body:has(.sheet:popover-open){overflow:hidden}
   .social a{width:52px;height:52px;padding:0;gap:0;justify-content:center;font-size:0}
   .mark-icon{width:22px;height:22px}
   .path summary>svg{grid-area:1/3/4/4;width:20px}
-  .promises li{column-gap:14px}
   .path .draw{width:52px}
   .path details p{padding:2px 0 22px}
   .sheet{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;padding-inline:22px}
@@ -320,6 +356,13 @@ h1 path,.point path,.face .rays path{stroke-dasharray:1;animation:write .8s .5s 
 .draw[data-in] .page.two{animation:page-two 1.7s 2.4s steps(8) both}
 .draw[data-in] .stamp{animation:stamp .38s .5s cubic-bezier(.5,0,.8,.5) both}
 .draw[data-in] .stamp.two{animation-delay:1.3s}.draw[data-in] .stamp.three{animation-delay:2.1s}
+[data-motion=on] .ideas:not([data-in]) .ink{opacity:0}
+.ideas[data-in] .ink{animation:write .4s calc(.5s + var(--n,0)*.42s) ease-in-out both}
+.ideas g:nth-of-type(2){--n:1}.ideas g:nth-of-type(3){--n:2}.ideas g:nth-of-type(4){--n:3}.ideas g:nth-of-type(5){--n:4}
+.ideas .ring{--n:5.6;animation-duration:.9s!important}.ideas .arrow{--n:8}
+.ideas .two{--n:2}.ideas .three{--n:4}
+[data-motion=on] .principle:not([data-in]) .step{opacity:0}
+.principle[data-in] .step{animation:pop .45s calc(.8s + var(--n,0)*.42s) var(--ease) both;transform-box:fill-box;transform-origin:center}
 .draw[data-in] .steam{opacity:1}
 .draw[data-in] .steam path{opacity:0;animation:steam 2s ease-in-out 2}
 .draw[data-in] .steam path:nth-child(2){animation-delay:.5s}.draw[data-in] .steam path:nth-child(3){animation-delay:1s}
@@ -340,15 +383,23 @@ h1 path,.point path,.face .rays path{stroke-dasharray:1;animation:write .8s .5s 
 /* With the scroll. Browsers without scroll timelines show it already written. */
 @supports(animation-timeline:view()){
   .point path{animation:write linear both;animation-timeline:view();animation-range:entry 60% cover 25%}
+  /* A line of ink along the top: how far into the letter you are. */
+  body:before{content:'';position:fixed;inset:0 0 auto;z-index:5;height:3px;background:var(--pen);transform-origin:0 0;animation:read linear both;animation-timeline:scroll(root)}
+  p:has(mark){view-timeline:--marked}
+  mark{animation:mark linear both;animation-timeline:--marked;animation-range:cover 22% cover 42%}
+  .idea mark{animation-timeline:--idea;animation-range:cover 36% cover 48%}
   .idea{view-timeline:--idea}
   .idea span{color:transparent;background:linear-gradient(90deg,var(--ink) 50%,#77736A 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:ink linear both;animation-timeline:--idea;animation-range:cover 18% cover 46%}
-  .promises strong{animation:underline linear both;animation-timeline:view();animation-range:cover 12% cover 34%}
+  .struck s:after{animation:strike linear both;animation-timeline:view();animation-range:cover 14% cover 34%}
   .signature{animation:sign linear both;animation-timeline:view();animation-range:cover 10% cover 42%}
-  :is(.promises,.rules) .pen path,.digit path{stroke-dasharray:1;animation:write linear both;animation-timeline:view();animation-range:cover 5% cover 26%}
+  :is(.promises,.rules) .pen path{stroke-dasharray:1;animation:write linear both;animation-timeline:view();animation-range:cover 5% cover 26%}
   .idea .quote{animation:pop linear both;animation-timeline:--idea;animation-range:cover 0% cover 12%}
   .idea i .quote{animation-range:cover 42% cover 50%}
 }
+@keyframes read{from{scale:0 1}}
 @keyframes ink{to{background-position-x:0}}
+@keyframes mark{from{background-size:0 80%}}
+@keyframes strike{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0)}}
 @keyframes underline{from{background-size:0 8px}to{background-size:100% 8px}}
 
 /* Large motion, only without Reduce Motion: text and the phone glide in. Headline and face never start invisible. */
@@ -378,11 +429,10 @@ h1 path,.point path,.face .rays path{stroke-dasharray:1;animation:write .8s .5s 
 }
 @media(prefers-reduced-motion:reduce){.phone{animation:none!important}.sound.on path{animation-name:glow}}
 @keyframes glow{from{opacity:0}}
-@media(forced-colors:active){.idea span{color:CanvasText!important;background:none!important}}
+@media(forced-colors:active){mark{color:CanvasText;background:none;font-weight:600}.idea span{color:CanvasText!important;background:none!important}}
 .lost h1{text-wrap:balance}
 .lost .lostway{width:190px;margin-bottom:8px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .lostway .trail{stroke-dasharray:7 9}
-@media(max-width:389px){.promises li{grid-template-columns:28px 1fr;column-gap:12px}.promises .pen{width:28px;height:28px}.promises strong{font-size:18.5px}}
-@media(max-width:350px){.promises strong{font-size:16.5px}}
+@media(max-width:389px){.nota>p{font-size:15px;gap:8px;white-space:nowrap}.struck s{font-size:17px}.value{width:58px}.nota{padding-inline:18px}.promises li{grid-template-columns:28px 1fr 22px;column-gap:11px}.promises .pen{width:28px;height:28px}.promises .pen:last-child{width:22px;height:22px}.promises strong{font-size:18.5px}}
 @media(max-width:899px){.foot{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;column-gap:clamp(20px,11vw,80px)}.foot>p,.foot:before{grid-column:1/-1}}
 @media(max-width:350px){.foot{column-gap:18px;font-size:15px}.foot .pen{width:20px;height:20px}.foot li button{gap:6px}}

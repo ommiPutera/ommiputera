@@ -8,6 +8,7 @@ const PEN = {
   again: 'M19.6 12.5A7.6 7.6 0 1 1 17 6.3M17.7 2.8l-.2 4-4-.1',
   money: 'M3 6.6c6-.4 12-.4 18 0 .3 3.6.3 7.2 0 10.8-6 .4-12 .4-18 0-.3-3.6-.3-7.2 0-10.8zM12 9.2a2.8 2.8 0 1 0 .1 0zM6 10v4M18 10v4',
   heart: 'M12 20.2C6 15.8 3.4 12.6 3.9 9c.6-3.7 5.6-4.7 8.1-.8 2.5-3.9 7.5-2.9 8.1.8.5 3.6-2.1 6.8-8.1 11.2z',
+  check: 'M4.2 13.4c2 1.7 3.5 3.7 4.6 6C11.7 13 15.3 8 20.2 4.2',
   arrow: 'M4.5 12c5-.4 10-.4 15 0M13.3 5.8c1.9 2.7 3.8 4.6 6.2 6.2-2.5 1.6-4.4 3.5-6.2 6.2',
   play: 'M8 5.3c3.9 1.9 7.5 4.1 10.8 6.7-3.3 2.6-6.9 4.8-10.8 6.7-.4-4.5-.4-8.9 0-13.4z',
   shield: 'M12 3.4c2.5 1.7 5 2.4 7.6 2.6.4 6.6-2 11.7-7.6 14.8C6.4 17.7 4 12.6 4.4 6c2.6-.2 5.1-.9 7.6-2.6zM8.8 12l2.3 2.3 4.3-4.7',
@@ -25,13 +26,6 @@ export function PenIcon(handle: Handle<{ name: Pen }>) {
 // The big “ in ink; the closing one is the same drawing turned around.
 export function QuoteMark() {
   return () => <svg class="quote" viewBox="0 0 34 26" aria-hidden="true"><path d="M12.4 1.2C5.8 4.2 1.3 10 1.2 17c-.1 4.6 2.7 7.9 6.7 8 3.9.1 6.8-2.7 6.8-6.4 0-3.5-2.6-6.2-6-6.3.5-3.3 2.5-6 5.7-8zM31 1.5c-6.6 3-11 8.6-11.2 15.6-.1 4.6 2.6 7.8 6.6 7.9 3.9.1 6.8-2.6 6.9-6.3 0-3.6-2.5-6.3-6-6.4.5-3.3 2.6-5.9 5.7-7.9z" /></svg>
-}
-
-const DIGITS = ['M5 10c4-1.5 7-4 9-7-.6 8-.8 17-.5 26', 'M4 10C5 1.5 19 1 18.5 9.5 18 16 9 21 4 28.5c5-1 11-1 16.5-.3', 'M5 5.5C10 1.5 18.5 2.5 17.5 9c-.6 4-5 5.5-8.5 5.7 5-.4 10.5 1.8 9.8 7.3C18 29.5 7.5 30 3.5 25', 'M13 2.5C10 9.5 6.5 15 2.5 20.5c6.5-.8 12.5-.8 18.5-.3M15.5 12c-.5 6-.6 11-.3 17']
-
-// 1 to 4, written by hand.
-export function PenDigit(handle: Handle<{ n: number }>) {
-  return () => <svg class="digit" viewBox="0 0 24 32" aria-hidden="true"><path pathLength="1" d={DIGITS[handle.props.n - 1]} /></svg>
 }
 
 // Official marks, unchanged in shape, in the text colour. Threads, Instagram and Facebook are the same files as on bunyibos.id.

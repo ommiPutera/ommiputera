@@ -1,4 +1,4 @@
-// Every visible word of the homepage, in Indonesian (/) and English (/en). Markup lives in page.tsx.
+// Every visible word of the homepage, in Indonesian (/) and English (/en). Markup lives in page.tsx; *stars* mean: marked with a highlighter.
 // The Indonesian text was approved by Ommi on 27 Dec 2026 (design/konsep-baru/copy-surat.md, with the source of each fact).
 export type Lang = 'id' | 'en'
 
@@ -12,19 +12,22 @@ const id = {
   hello: ['Saya Ommi,', 'pembuat ', 'BunyiBos.'],
   lead: 'Aplikasi yang membuat HP Anda berbunyi setiap omzet masuk. Saya buat dari nol, saya rawat sendiri.',
   open: 'Buka BunyiBos', demo: 'Lihat demo',
-  idea: 'Idenya sederhana: kalau saya jadi orang kaya, saya mau ada sistem seperti ini di HP saya. Setiap uang masuk, HP saya berbunyi.',
+  idea: 'Idenya sederhana: kalau saya jadi orang kaya, saya mau ada sistem seperti ini di HP saya. *Setiap uang masuk, HP saya berbunyi.*',
   ringTitle: 'Omzet masuk, HP berbunyi.',
   ringText: 'Anda tidak perlu menunggu tutup toko untuk tahu hasil hari ini.',
-  why: 'Lalu saya pelajari bagaimana pemilik usaha menerima laporannya. Kebun sawit, kos, resto, angkutan: laporannya terpisah, terlambat, dan sulit ditelusuri. Datangnya lewat chat, foto buku catatan, atau telepon.',
+  why: 'Lalu saya pelajari bagaimana pemilik usaha menerima laporannya. Kebun sawit, kos, resto, angkutan: laporannya *terpisah, terlambat, dan sulit ditelusuri*. Datangnya lewat chat, foto buku catatan, atau telepon.',
   whyArt: 'Gambar pulpen: telepon berdering, chat di HP, buku catatan, dan struk kusut yang berserakan',
   so: 'Jadi sistem yang saya inginkan itu saya buat. Untuk Anda yang usahanya sudah jalan hari ini.',
   promisesTitle: 'Yang bisa Anda tagih dari saya',
+  nota: ['Tiga janji, atas nama saya.', 'Nota janji', 'Untuk: Anda', 'Penanggung jawab', 'Ommi Putera'],
   promises: [
     ['Jujur soal angka.', 'Kalau belum ada buktinya, saya tulis belum ada.'],
     ['Data Anda tidak dijual.', 'Tidak ke siapa pun.'],
-    ['Kalau suatu hari berhenti, saya pamit 90 hari sebelumnya.', 'Anda sempat mengambil data Anda.'],
+    ['Pamit 90 hari sebelum berhenti.', 'Kalau suatu hari itu terjadi, Anda sempat mengambil data Anda.'],
   ],
   pathTitle: 'Dari mana saya belajar',
+  principle: ['Belum ada', 'Saya buat', 'Saya rawat'],
+  share: 'Bagikan surat ini', shared: 'Tautan disalin',
   pathLead: 'Prinsip kerja saya: yang belum ada sistemnya, saya buat. Yang sudah jalan, saya rawat.',
   path: [
     ['ekonomi', 'Universitas Bengkulu', '2016–2020', 'Sarjana Ekonomi', 'Sarjana Ekonomi. Di sini saya belajar cara usaha berjalan.'],
@@ -33,13 +36,15 @@ const id = {
     ['mia', 'MIA', 'Sekarang', 'VP of Engineering', 'VP of Engineering di platform untuk pekerja migran Indonesia, dari persiapan berangkat sampai pulang.'],
   ],
   pathEnd: 'BunyiBos saya buat dan rawat sendiri di luar jam kerja itu, dibantu AI.',
-  valuesTitle: 'Nilai yang saya pegang',
+  valuesTitle: 'Nilai yang saya pegang', valuesLead: 'Yang dicoret bukan cara saya.', not: 'Bukan:',
+  // What I will not do (crossed out), what I do instead, why.
   values: [
-    ['Merawat, bukan cuma meluncurkan', 'Meluncurkan aplikasi itu satu hari. Merawatnya setiap hari sesudahnya. Orang yang sudah mengandalkannya saya dahulukan.'],
-    ['Berani mulai dari nol', 'Saya sarjana ekonomi yang menulis kode pertamanya di masa pandemi. Belum bisa hari ini bukan berarti tidak bisa besok.'],
-    ['Pakai sendiri dulu', 'Saya membangun yang saya sendiri mau memakainya. Kalau saya saja enggan membukanya, Anda tidak perlu membayarnya.'],
+    ['Semua karena usaha saya', 'Teguh beriman kepada Allah', 'Saya berusaha sebaik mungkin. *Hasilnya saya serahkan kepada-Nya.*'],
+    ['Asal terdengar bagus', 'Jujur', 'Kalau belum bisa, saya bilang belum bisa. Kalau salah, saya akui, lalu saya perbaiki.'],
+    ['Ikut cara yang sudah ada', 'First principles', 'Masalahnya saya urai sampai ke dasarnya. Pemilik usaha bukan butuh laporan yang lebih rapi, tapi tahu uangnya sudah masuk.'],
+    ['Yakin pasti berhasil', 'Reverse thinking', 'Sebelum membangun, saya tanya dulu: apa yang bisa membuatnya gagal? Itu yang saya cegah lebih dulu.'],
   ],
-  teacher: ['Sebut nama gurunya', 'Cara saya bekerja banyak terinspirasi dari ', '. Bagian ini pun mencontoh halamannya. Yang baik saya teruskan, dan asalnya saya sebut.'],
+  teacher: ['Bagian ini terinspirasi dari ', ', yang juga menuliskan nilai hidupnya.'],
   photosTitle: 'Di luar layar',
   family: (months: number) => `Di rumah ada istri saya dan anak perempuan kami, yang sekarang berumur ${months < 24 ? `${months} bulan` : `${Math.floor(months / 12)} tahun`}.`,
   photos: [
@@ -49,7 +54,7 @@ const id = {
     ['foto-keluarga', 'Foto cermin kami bertiga: istri saya menggendong anak kami, dan saya di sampingnya memegang HP.'],
   ],
   close: [
-    'Langganan Anda menghidupi aplikasi ini, dan ikut menghidupi saya. Karena itu saya merawatnya baik-baik.',
+    'Langganan Anda menghidupi aplikasi ini, dan ikut menghidupi saya. *Karena itu saya merawatnya baik-baik.*',
     'Hari ini saya mengerjakannya sendiri, dibantu AI. Tujuan saya berikutnya: punya tim yang ikut merawatnya, dan membangun sistem lain yang berguna untuk Anda.',
   ],
   ps: 'NB.',
@@ -107,19 +112,22 @@ const en: Copy = {
   hello: ['I’m Ommi.', 'I made ', 'BunyiBos.'],
   lead: 'The app that rings your phone every time a sale comes in. I built it from scratch, and I look after it myself.',
   open: 'Open BunyiBos', demo: 'See the demo',
-  idea: 'The idea is simple: if I were rich, I would want a system like this on my phone. Every time money comes in, my phone rings.',
+  idea: 'The idea is simple: if I were rich, I would want a system like this on my phone. *Every time money comes in, my phone rings.*',
   ringTitle: 'A sale comes in, your phone rings.',
   ringText: 'You do not have to wait until closing time to know how today went.',
-  why: 'Then I looked at how business owners get their reports. Palm oil farms, boarding houses, restaurants, trucking: the reports are scattered, late and hard to trace. They arrive as chats, photos of a notebook, or phone calls.',
+  why: 'Then I looked at how business owners get their reports. Palm oil farms, boarding houses, restaurants, trucking: the reports are *scattered, late and hard to trace*. They arrive as chats, photos of a notebook, or phone calls.',
   whyArt: 'Pen drawing: a ringing telephone, chats on a phone, a notebook and crumpled receipts lying around',
   so: 'So I built the system I wanted. For you, whose business is already running today.',
   promisesTitle: 'What you can hold me to',
+  nota: ['Three promises, in my name.', 'Promise slip', 'To: you', 'Answerable for this', 'Ommi Putera'],
   promises: [
     ['Honest numbers.', 'If there is no proof yet, I say there is none.'],
     ['Your data is not sold.', 'Not to anyone.'],
     ['If it ever ends, I tell you 90 days ahead.', 'You will have time to take your data with you.'],
   ],
   pathTitle: 'Where I learned this',
+  principle: ['Nothing yet', 'I build it', 'I look after it'],
+  share: 'Share this letter', shared: 'Link copied',
   pathLead: 'How I work: where there is no system yet, I build one. Where one is running, I look after it.',
   path: [
     ['ekonomi', 'University of Bengkulu', '2016–2020', 'Bachelor of Economics', 'Bachelor of Economics. This is where I learned how a business runs.'],
@@ -128,13 +136,14 @@ const en: Copy = {
     ['mia', 'MIA', 'Now', 'VP of Engineering', 'VP of Engineering at a platform for Indonesian migrant workers, from preparing to leave until coming home.'],
   ],
   pathEnd: 'I build and look after BunyiBos on my own, outside those working hours, with help from AI.',
-  valuesTitle: 'The values I live by',
+  valuesTitle: 'The values I live by', valuesLead: 'The crossed-out part is not how I work.', not: 'Not:',
   values: [
-    ['Look after it, not just launch it', 'Launching an app takes a day. Looking after it takes every day that follows. The people who already rely on it come first.'],
-    ['Dare to start from zero', 'I am an economics graduate who wrote a first line of code during the pandemic. Not able today does not mean not able tomorrow.'],
-    ['Use it myself first', 'I build what I would use myself. If even I do not feel like opening it, you should not have to pay for it.'],
+    ['It is all my own doing', 'Steadfast faith in Allah', 'I do my best. *The outcome I leave to Him.*'],
+    ['As long as it sounds good', 'Honesty', 'If I cannot do it yet, I say so. If I am wrong, I admit it, then I fix it.'],
+    ['Do it the usual way', 'First principles', 'I take the problem apart down to its base. Business owners do not need a tidier report. They need to know the money is in.'],
+    ['Sure it will work', 'Reverse thinking', 'Before I build, I ask: what could make this fail? That is what I prevent first.'],
   ],
-  teacher: ['Name the teacher', 'The way I work is inspired a lot by ', '. Even this section follows the one on that site. I pass on what is good, and I say where it came from.'],
+  teacher: ['This section is inspired by ', ', who also wrote down the values to live by.'],
   photosTitle: 'Away from the screen',
   family: (months: number) => `At home are my wife and our daughter, who is now ${months < 24 ? `${months} months` : `${Math.floor(months / 12)} years`} old.`,
   photos: [
@@ -144,7 +153,7 @@ const en: Copy = {
     ['foto-keluarga', 'A mirror photo of the three of us: my wife carrying our daughter, and me beside them holding the phone.'],
   ],
   close: [
-    'Your subscription keeps this app alive, and it helps support me too. That is why I look after it well.',
+    'Your subscription keeps this app alive, and it helps support me too. *That is why I look after it well.*',
     'Today I do this alone, with help from AI. My next goal: a team to look after it with me, and more systems that are useful to you.',
   ],
   ps: 'P.S.',

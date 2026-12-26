@@ -3,10 +3,12 @@ import type { Handle } from 'remix/component'
 import { staticUrl } from '../../static-url.ts'
 import { Document, SITE } from '../document.tsx'
 import { COPY, daughterMonths, type Copy, type Lang } from './copy.ts'
-import { MarkIcon, PenDigit, PenIcon, QuoteMark, type Pen } from './icons.tsx'
+import { Ideas, Pen as PenSketch, Principle, ValueSketch } from './sketch.tsx'
+import { MarkIcon, PenIcon, QuoteMark, type Pen } from './icons.tsx'
 import { Alive } from './public/alive.tsx'
 import { Languages } from './public/languages.tsx'
 import { Phone } from './public/phone.tsx'
+import { Share } from './public/share.tsx'
 import { Vote } from './public/vote.tsx'
 
 // Akun milik Ommi sendiri (diberikan langsung oleh Ommi, 17 Des 2026; Threads: bio-nya menaut ke situs ini, diperiksa 27 Des 2026).
@@ -20,6 +22,13 @@ const ENOUGH_VOTES = 20
 
 // The parts of each drawing that move. They share one transparent image on top of the still one; surat.css cuts out and moves each part.
 const PARTS: Record<string, string[]> = { laporan: ['rays', 'bubble', 'bubble two', 'page', 'page two'], yangbiasa: ['stamp', 'stamp two', 'stamp three'], dipay: ['post'], mia: ['plane'], laptop: ['code'] }
+
+const marked = (text: string) => text.split('*').map((part, i) => i % 2 ? <mark>{part}</mark> : part)
+
+// A phrase crossed out in pen. "Not:" is only heard, by screen readers, which do not announce a strikethrough.
+function Struck(handle: Handle<{ not: string; children?: string }>) {
+  return () => <p class="struck"><s><span class="heard">{handle.props.not} </span>{handle.props.children}</s></p>
+}
 
 function Drawing(handle: Handle<{ name: string; width: number; height: number; alt?: string; class?: string }>) {
   return () => {
@@ -75,7 +84,7 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
             <p class="cta"><a class="btn" href={app}>{c.open}<PenIcon name="arrow" /></a><a class="link" href="https://demo.bunyibos.id"><PenIcon name="play" />{c.demo}</a></p>
           </section>
 
-          <p class="idea"><QuoteMark /><span>{c.idea}</span><i><QuoteMark /></i></p>
+          <p class="idea"><QuoteMark /><span>{marked(c.idea)}</span><i><QuoteMark /></i></p>
           <section class="loud" aria-labelledby="bunyi">
             <h2 id="bunyi">{c.ringTitle}</h2>
             <p class="lead">{c.ringText}</p>
@@ -83,19 +92,26 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
           </section>
 
           <section class="report">
-            <p>{c.why}</p>
+            <p>{marked(c.why)}</p>
             <Drawing name="laporan" class="art" width={1000} height={677} alt={c.whyArt} />
             <p>{c.so}</p>
           </section>
 
-          <section aria-labelledby="janji">
+          <section class="owed" aria-labelledby="janji">
             <h2 id="janji">{c.promisesTitle}</h2>
-            <ul class="promises">{c.promises.map(([what, how], i) => <li><PenIcon name={PROMISE_ICONS[i]} /><strong>{what}</strong><p>{how}</p></li>)}</ul>
+            <p class="lead">{c.nota[0]}</p>
+            <PenSketch />
+            <div class="nota">
+              <p><b>{c.nota[1]}</b>{c.nota[2]}</p>
+              <ul class="promises">{c.promises.map(([what, how], i) => <li><PenIcon name={PROMISE_ICONS[i]} /><strong>{what}</strong><p>{how}</p><PenIcon name="check" /></li>)}</ul>
+              <p>{c.nota[3]}<b>{c.nota[4]}</b></p>
+            </div>
           </section>
 
           <section class="learn" aria-labelledby="belajar">
             <h2 id="belajar">{c.pathTitle}</h2>
             <p>{c.pathLead}</p>
+            <Principle labels={c.principle} />
             <ol class="path">
               {c.path.map(([art, place, when, role, story]) => (
                 <li><details>
@@ -113,10 +129,11 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
 
           <section class="leaf" aria-labelledby="nilai">
             <h2 id="nilai">{c.valuesTitle}</h2>
+            <p>{c.valuesLead}</p>
             <ol class="values">
-              {c.values.map(([what, text], i) => <li><PenDigit n={i + 1} /><h3>{what}</h3><p>{text}</p></li>)}
-              <li><PenDigit n={c.values.length + 1} /><h3>{c.teacher[0]}</h3><p>{c.teacher[1]}<a href="https://kentcdodds.com">Kent C. Dodds</a>{c.teacher[2]}</p></li>
+              {c.values.map(([no, yes, why], n) => <li><ValueSketch n={n} /><Struck not={c.not}>{no}</Struck><h3>{yes}</h3><p>{marked(why)}</p></li>)}
             </ol>
+            <p class="fine">{c.teacher[0]}<a href="https://kentcdodds.com">Kent C. Dodds</a>{c.teacher[1]}</p>
           </section>
 
           <section aria-labelledby="foto">
@@ -126,10 +143,11 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
           </section>
 
           <section class="end">
-            {c.close.map((p) => <p>{p}</p>)}
+            {c.close.map((p) => <p>{marked(p)}</p>)}
             <img class="signature" src={staticUrl('/img/surat/ttd.svg')} width="609" height="208" alt="Ommi Putera" />
             <p class="cta"><a class="btn" href={app}>{c.open}<PenIcon name="arrow" /></a></p>
             <ul class="social" aria-label={c.profiles}>{PROFILES.map(([name, href]) => <li><a href={href} rel="me noopener"><MarkIcon name={name} />{name}</a></li>)}</ul>
+            <Share label={c.share} copied={c.shared} url={lang === 'en' ? `${SITE}/en` : `${SITE}/`} />
           </section>
 
           <section class="ps" aria-labelledby="nb">
@@ -137,9 +155,10 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
             <div>
               <p>{c.psLead}</p>
               <ol class="rules">{c.psRules.map((r, i) => <li><PenIcon name={RULE_ICONS[i]} />{r}</li>)}</ol>
-              <Drawing name="yangbiasa" class="art" width={800} height={447} alt={c.psArt} />
+              <Ideas />
               <h2 id="nb">{c.psIdea}</h2>
               <p>{c.psText}</p>
+              <Drawing name="yangbiasa" class="art" width={800} height={447} alt={c.psArt} />
               <p><a class="link" href={YANGBIASA}>{c.psOpen}<PenIcon name="arrow" /></a></p>
               {canVote && <Vote lang={lang} />}
               {votes >= ENOUGH_VOTES && <p class="fine">{c.votes(votes)}</p>}
