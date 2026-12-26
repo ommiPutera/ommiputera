@@ -20,6 +20,13 @@
 - Data tidak dijual ke siapa pun.
 - Kalau suatu hari berhenti, diberitahukan 90 hari sebelumnya.
 
+## Tanya jawab
+
+- Dikerjakan sendirian, kalau Ommi sakit? Aplikasinya tetap berjalan; yang bisa tertunda adalah perbaikan dan bantuan. Tujuan berikutnya punya tim.
+- Kapan BunyiBos diurus? Di luar jam kantor, jadi bantuan tidak selalu seketika.
+- Peran AI? Membantu menulis dan memeriksa kode. Keputusan dan tanggung jawab tetap pada Ommi.
+- Bisa dicoba dulu? Bisa, [demonya](https://demo.bunyibos.id) terbuka tanpa mendaftar.
+
 ## Halaman
 
 - [Halaman utama](https://ommiputera.com/)

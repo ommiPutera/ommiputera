@@ -27,7 +27,7 @@ const BASE: Record<string, string> = {
 
 function cacheFor(url: URL, res: Response): string | null {
   let path = url.pathname
-  if (path.endsWith('.css') && url.searchParams.has('v')) return 'public, max-age=31536000, immutable'
+  if ((path.endsWith('.css') || path.startsWith('/img/')) && url.searchParams.has('v')) return 'public, max-age=31536000, immutable'
   if (path.startsWith('/fonts/') || path.startsWith('/img/')) return 'public, max-age=604800'
   if (res.headers.get('Content-Type')?.startsWith('text/html') && !res.headers.has('Cache-Control')) return 'no-cache'
   return null

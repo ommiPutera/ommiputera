@@ -95,6 +95,7 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
             <p>{marked(c.why)}</p>
             <Drawing name="laporan" class="art" width={1000} height={677} alt={c.whyArt} />
             <p>{c.so}</p>
+            <p><a class="link" href={app}>{c.open}<PenIcon name="arrow" /></a></p>
           </section>
 
           <section class="owed" aria-labelledby="janji">
@@ -117,7 +118,7 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
                 <li><details>
                   <summary>
                     <Drawing name={art} width={192} height={192} />
-                    <h3>{place}</h3><small>{when}</small><span>{role}</span>
+                    <h3>{place}</h3><small>{marked(when)}</small><span>{role}</span>
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9q4 5 7 7 3-2 7-7" /></svg>
                   </summary>
                   <p>{story}</p>
@@ -134,6 +135,12 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
               {c.values.map(([no, yes, why], n) => <li><ValueSketch n={n} /><Struck not={c.not}>{no}</Struck><h3>{yes}</h3><p>{marked(why)}</p></li>)}
             </ol>
             <p class="fine">{c.teacher[0]}<a href="https://kentcdodds.com">Kent C. Dodds</a>{c.teacher[1]}</p>
+          </section>
+
+          <section aria-labelledby="ragu">
+            <h2 id="ragu">{c.doubtsTitle}</h2>
+            <p class="lead">{c.doubtsLead}</p>
+            <ul class="doubts">{c.doubts.map(([ask, answer], i) => <li><h3>{ask}<svg viewBox="0 0 34 22" aria-hidden="true"><path d="M3 0C5 8 5 14 1 20 12 18 20 10 24 0" /></svg></h3><p>{answer}{i === 3 && <> <a href="https://demo.bunyibos.id">{c.demo}</a></>}</p></li>)}</ul>
           </section>
 
           <section aria-labelledby="foto">
@@ -178,7 +185,7 @@ export function LandingPage(handle: Handle<{ lang: Lang; source: string; votes: 
         {/* Sheets are native popovers: Escape, a tap outside and × close them without a script. */}
         {c.sheets.map((s) => (
           <div id={s.id} class="sheet" popover="auto" role="dialog" aria-labelledby={`${s.id}-judul`}>
-            <header><h2 id={`${s.id}-judul`}>{s.title}</h2><button type="button" popovertarget={s.id} popovertargetaction="hide" aria-label={c.closeSheet}>×</button></header>
+            <header><h2 id={`${s.id}-judul`}><PenIcon name={SHEET_ICONS[s.id]} />{s.title}</h2><button type="button" popovertarget={s.id} popovertargetaction="hide" aria-label={c.closeSheet}>×</button></header>
             <p>{s.lead}</p>
             <dl>{s.items.map(([what, text]) => <div><dt>{what}</dt><dd>{text}</dd></div>)}</dl>
           </div>

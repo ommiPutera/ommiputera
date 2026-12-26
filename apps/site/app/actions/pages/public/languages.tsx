@@ -9,7 +9,7 @@ export const Languages = clientEntry(import.meta.url, function Languages(handle:
   return () => (
     <nav class="langs" aria-label={handle.props.label}>
       {(['id', 'en'] as const).map((l) => (
-        <a key={l} href={(l === 'en' ? '/en' : '/') + handle.props.query} hrefLang={l} lang={l} aria-label={l === 'en' ? 'English' : 'Bahasa Indonesia'} aria-current={l === handle.props.lang ? 'true' : undefined}
+        <a key={l} href={(l === 'en' ? '/en' : '/') + handle.props.query} hrefLang={l} lang={l} aria-label={l === 'en' ? 'EN, English' : 'ID, Bahasa Indonesia'} aria-current={l === handle.props.lang ? 'true' : undefined}
           mix={on('click', () => { document.cookie = `bahasa=${l}; Max-Age=31536000; Path=/; SameSite=Lax` })}>{l.toUpperCase()}</a>
       ))}
     </nav>

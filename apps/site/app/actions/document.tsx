@@ -49,7 +49,7 @@ export function Document(handle: Handle<DocumentProps>) {
           <meta property="og:url" content={url} />
           <meta property="og:title" content={title} />
           <meta property="og:description" content={description} />
-          <meta property="og:image" content={SITE + staticUrl('/img/og.jpg')} />
+          <meta property="og:image" content={SITE + staticUrl(lang === 'en' ? '/img/og-en.jpg' : '/img/og.jpg')} />
           <meta property="og:image:width" content="1200" />
           <meta property="og:image:height" content="630" />
           <meta property="og:image:alt" content={imageAlt} />

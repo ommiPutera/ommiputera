@@ -73,6 +73,12 @@ describe('halaman', () => {
     assert.equal((await get('/', { 'CF-IPCountry': 'US', Cookie: 'bahasa=id' })).status, 200)
   })
 
+  it('gambar bersidik disimpan setahun, yang tidak bersidik seminggu', async () => {
+    let cache = async (path: string) => (await get(path)).headers.get('Cache-Control')
+    let hashed = (await html('/')).match(/\/img\/surat\/ommi\.webp\?v=\w+/)![0]
+    assert.equal(await cache(hashed), 'public, max-age=31536000, immutable')
+    assert.equal(await cache('/img/surat/ommi.webp'), 'public, max-age=604800')
+  })
   it('halaman tidak dikenal memberi 404 yang ramah', async () => {
     let res = await get('/tidak-ada')
     assert.equal(res.status, 404)

@@ -128,8 +128,9 @@ export const Vote = clientEntry(import.meta.url, function Vote(handle: Handle<{ 
           <input id="suara-nama" type="text" maxLength={MAX_NAME} autoComplete="name" defaultValue={name} mix={on('input', (event) => { name = event.currentTarget.value })} />
           <button type="submit" class="btn">{w.send}</button>
         </form>}
-        {step === 'done' && pick && <div key="done">
-          <h3 id="suara-judul" tabIndex={-1}><span aria-hidden="true">{PICKS[pick].emoji}</span> {w.thanks}</h3>
+        {step === 'done' && pick && <div key="done" class="thanks">
+          <span class="voted" aria-hidden="true">{PICKS[pick].emoji}</span>
+          <h3 id="suara-judul" tabIndex={-1}>{w.thanks}</h3>
           <p>{w.done}</p>
           <p class="after">
             <button type="button" class="link" mix={on('click', () => void go('ask'))}>{w.edit}</button>
