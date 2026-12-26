@@ -1,0 +1,388 @@
+/* The homepage is a letter: white paper, black ink, one blue ballpoint. Gold only ever means money coming in. Also used by the error pages. */
+:root{color-scheme:only light;--ink:#14130F;--soft:#4F4C44;--rule:#D9D3C3;--pen:#1b4fd1;--gold:#E1B344;--col:640px;--edge:clamp(22px,5vw,48px);--gap:clamp(72px,9vw,120px);--ease:cubic-bezier(.2,.8,.2,1)}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#fff;color:var(--ink);font:400 18px/1.55 -apple-system,system-ui,'Segoe UI',Roboto,Helvetica,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3,p,dl,dd,ol,ul{margin:0;padding:0}
+ol,ul{list-style:none}
+img{display:block;max-width:100%;height:auto}
+a{color:inherit}
+button,input,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+h1,h2,h3{font-weight:600;text-wrap:balance}
+h1{font-size:clamp(30px,10.4vw,68px);line-height:1.04;letter-spacing:-.035em}
+h1{text-wrap:wrap}
+h1 span{display:block}
+h1 em{position:relative;font-style:normal;white-space:nowrap}
+h1 svg{position:absolute;left:-1%;bottom:-.17em;width:100%;height:.2em;overflow:visible;fill:none;stroke:var(--pen);stroke-width:5;stroke-linecap:round}
+h1 path{vector-effect:non-scaling-stroke}
+h2{font-size:clamp(27px,3vw,34px);line-height:1.12;letter-spacing:-.025em}
+h3{font-size:20px;line-height:1.25;letter-spacing:-.015em}
+p{text-wrap:pretty}
+:focus-visible{outline:3px solid var(--pen);outline-offset:3px}
+[tabindex="-1"]:focus{outline:0}
+.lead{font-size:clamp(19px,1.7vw,21px);line-height:1.45;color:var(--soft)}
+.fine{font-size:15px;color:var(--soft)}
+.skip{position:absolute;left:12px;top:-80px;z-index:9;padding:12px 18px;border-radius:999px;background:var(--ink);color:#fff}
+.skip:focus{top:12px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:9px;min-height:56px;padding:0 28px;border:0;border-radius:999px;background:var(--ink);color:#fff;font-size:18px;font-weight:600;line-height:1.15;text-decoration:none;transition:transform .08s ease-out}
+.btn:active{transform:scale(.97)}
+.link{display:inline-flex;align-items:center;gap:8px;padding:10px 0;border:0;background:none;font-weight:600;text-decoration:underline;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:6px}
+.link.quiet{font-weight:400;color:var(--soft);text-decoration-color:var(--rule)}
+
+.top{display:flex;align-items:center;justify-content:space-between;max-width:1040px;margin-inline:auto;padding:26px var(--edge) 0}
+.top img{width:132px}
+.langs{display:flex;gap:4px;margin-right:-12px}
+.langs a{display:grid;place-items:center;min-width:44px;min-height:44px;font-size:16px;color:var(--soft);text-decoration:none}
+.langs [aria-current]{color:var(--ink);font-weight:600}
+.langs a:hover{color:var(--pen)}
+
+/* One column, like a sheet of writing paper. */
+.letter{display:grid;grid-template-columns:minmax(0,1fr);gap:var(--gap);max-width:calc(var(--col) + 2*var(--edge));margin-inline:auto;padding:clamp(40px,6vw,72px) var(--edge) var(--gap)}
+.letter>*{min-width:0}
+.letter section>p+p,.end p+p{margin-top:20px}
+.face{position:relative;display:block}
+.face img{width:100%;border-radius:50%}
+.hello .face{width:clamp(92px,14vw,120px)}
+/* Pen icons: blue line drawings; inside a button they take the button's colour. */
+.pen{flex:none;width:24px;height:24px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.btn .pen{width:21px;stroke:currentColor;stroke-width:2.3}
+.arrow{transition:translate .2s var(--ease)}
+:is(.btn,.link):hover .arrow{translate:4px 0}
+.face .rays{position:absolute;right:-9%;top:-7%;width:24%;height:24%;rotate:62deg;stroke-width:1.5;clip-path:none}
+.hello h1{margin-top:30px}
+.hello .lead{margin-top:20px;max-width:31em}
+.cta{display:flex;flex-wrap:wrap;align-items:center;gap:12px 28px;margin-top:30px}
+.idea{font-size:clamp(23px,2.6vw,28px);line-height:1.35;letter-spacing:-.015em}
+.idea{position:relative;padding-right:14px}
+.quote{display:block;width:46px;margin-bottom:16px;fill:var(--pen)}
+.idea i{position:relative}
+.idea i .quote{position:absolute;left:7px;top:-.1em;width:24px;margin:0;rotate:180deg}
+.hello+.idea{margin-bottom:calc(var(--gap)*-.25)}
+.art{width:100%;margin-block:30px}
+/* A drawing: the still part, and its moving parts cut from one image laid over it. */
+.draw{position:relative;display:block;overflow-x:clip}
+.part{position:absolute;inset:0;width:100%;height:100%}
+.rays{clip-path:inset(0 36% 81% 48%);transform-origin:63% 17%}
+.bubble{clip-path:inset(20% 62% 69.5% 20%);transform-origin:23% 29%}
+.bubble.two{clip-path:inset(30.6% 66% 56% 17%);transform-origin:29% 41%}
+.page{clip-path:polygon(0 47%,28% 47%,41% 90%,0 90%)}
+.page.two{clip-path:polygon(28% 47%,70% 47%,70% 90%,41% 90%)}
+.stamp{transform-origin:59.5% 59.5%}
+.stamp:is(.two,.three),.steam{opacity:0}
+.stamp.two{translate:7.75% 2.2%}.stamp.three{translate:15.2% 4.3%}
+.steam{position:absolute;left:18%;bottom:calc(100% - 6px);width:20%;fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round}
+
+/* The one loud moment of the page. */
+.loud{text-align:center}
+.loud h2{font-size:clamp(33px,4.4vw,46px)}
+.loud .lead{max-width:25em;margin:14px auto 0;text-wrap:balance}
+.ring .btn{position:relative}
+.point{position:absolute;left:calc(100% + 16px);bottom:14px;width:104px;fill:none;stroke:var(--pen);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;overflow:visible}
+.ring{display:grid;justify-items:center;gap:20px;margin-top:26px}
+.stage{position:relative;width:min(330px,64vw);margin-bottom:20px}
+.sound{position:absolute;top:26%;width:20%;fill:none;stroke:var(--gold);stroke-width:4;stroke-linecap:round}
+.sound.left{right:calc(100% + clamp(8px,2vw,16px))}
+.sound.right{left:calc(100% + clamp(8px,2vw,16px));transform:scaleX(-1)}
+.sound.on path{animation:wave 1.1s ease-out both}
+.sound.on path:nth-child(2){animation-delay:.1s}.sound.on path:nth-child(3){animation-delay:.2s}
+@keyframes wave{0%{opacity:0;transform:translateX(14px)}35%{opacity:1}100%{opacity:1;transform:none}}
+.buzz0{animation:buzz0 .5s linear}.buzz1{animation:buzz1 .5s linear}
+@keyframes buzz0{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+@keyframes buzz1{20%,60%{transform:translateX(-3px)}40%,80%{transform:translateX(3px)}}
+
+/* The phone, after bunyibos.id: one drawing, 230 units wide; every size inside counts in --u. Never a px or a clamp() in here. */
+.phone{position:relative;container-type:inline-size;text-align:left;font-variant-numeric:tabular-nums}
+.phone>*{--u:calc(100cqi/230);--r:calc(42*var(--u))}
+.phone p,.phone ul{margin:0;text-wrap:nowrap}
+.frame{position:absolute;inset:0;border-radius:var(--r);background:#0B0B0A;box-shadow:inset 0 0 0 calc(.5*var(--u)) #2C2C2E,0 0 0 calc(.7*var(--u)) #000,0 0 0 calc(1.7*var(--u)) #2A2A2C,0 0 0 calc(3*var(--u)) #48484B,0 0 0 calc(3.9*var(--u)) #8E8E93,0 0 0 calc(4.5*var(--u)) #1C1C1E,0 calc(30*var(--u)) calc(56*var(--u)) calc(-22*var(--u)) rgb(20 19 15/.5)}
+.frame i{position:absolute;inset:calc(-4.5*var(--u));padding:calc(4.5*var(--u));border-radius:calc(var(--r) + 4.5*var(--u));background:linear-gradient(105deg,rgb(255 255 255/.34),transparent 16%,rgb(0 0 0/.32) 34%,rgb(255 255 255/.28) 52%,transparent 68%,rgb(0 0 0/.34) 88%,rgb(255 255 255/.2));-webkit-mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}
+.frame:before,.frame:after{content:'';position:absolute;width:calc(2.6*var(--u));--metal:linear-gradient(90deg,#1C1C1E,#85858A 35%,#48484B 75%,#1C1C1E)}
+.frame:before{left:calc(-6.8*var(--u));top:calc(76*var(--u));height:calc(124*var(--u));border-radius:calc(2*var(--u)) 0 0 calc(2*var(--u));background:var(--metal) 0 0/100% calc(18*var(--u)) no-repeat,var(--metal) 0 calc(34*var(--u))/100% calc(38*var(--u)) no-repeat,var(--metal) 0 calc(82*var(--u))/100% calc(38*var(--u)) no-repeat}
+.frame:after{right:calc(-6.8*var(--u));top:calc(112*var(--u));height:calc(60*var(--u));border-radius:0 calc(2*var(--u)) calc(2*var(--u)) 0;background:var(--metal);scale:-1 1}
+.glass{position:relative;padding:calc(15*var(--u)) calc(22*var(--u)) calc(30*var(--u));border:calc(7*var(--u)) solid transparent;border-radius:var(--r);overflow:hidden;background:linear-gradient(#fff,rgb(255 255 255/0) 45%) padding-box,#FBF7EC padding-box;line-height:1.3}
+.glass:after{content:'';position:absolute;left:50%;bottom:calc(7*var(--u));width:calc(76*var(--u));height:calc(3.4*var(--u));border-radius:9em;background:var(--ink);translate:-50% 0}
+.sbar{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;justify-items:center;margin:0 calc(-12*var(--u)) calc(13*var(--u));font-size:calc(12*var(--u));line-height:1}
+.sbar b{font-weight:600}.sbar svg{width:4.7em}
+.sbar i{width:5.6em;height:1.66em;border-radius:1em;background:#000}
+.phone .who{display:flex;align-items:center;gap:calc(7*var(--u));font-size:calc(13*var(--u))}
+.who img{width:calc(26*var(--u));border-radius:50%}
+.phone b{font-weight:600}
+.lbl{font-size:calc(12.5*var(--u));color:var(--soft)}
+.phone .who+.lbl{margin-top:calc(12*var(--u))}
+.big{font-size:calc(29*var(--u));font-weight:700;letter-spacing:-.045em;line-height:1.2}
+.wave{display:block;width:100%;margin:calc(6*var(--u)) 0 calc(12*var(--u));overflow:visible;fill:none;stroke:var(--ink);stroke-width:4.5;stroke-linecap:round;stroke-linejoin:round}
+.wave .rim{stroke-width:21}.wave .pip{stroke:var(--gold);stroke-width:13}
+.kabar{margin:0 calc(-10*var(--u));border-radius:calc(18*var(--u));overflow:hidden;background:var(--gold)}
+.kabar p{display:flex;align-items:center;gap:calc(10*var(--u));padding:calc(11*var(--u)) calc(13*var(--u))}
+.kabar .new{animation:kabar .5s var(--ease)}
+@keyframes kabar{from{transform:translateY(100%)}}
+.kabar img{width:calc(36*var(--u));border-radius:50%;box-shadow:0 0 0 calc(2.5*var(--u)) rgb(255 255 255/.6)}
+.kabar span,.units li{display:grid}
+.kabar small{font-size:calc(11.5*var(--u))}
+.kabar b{font-size:calc(17*var(--u));letter-spacing:-.02em;line-height:1.2}
+.units{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:calc(7*var(--u));margin:calc(8*var(--u)) calc(-10*var(--u)) 0!important}
+.units li{gap:calc(1*var(--u));padding:calc(9*var(--u)) calc(10*var(--u));border-radius:calc(13*var(--u));background:#fff;box-shadow:inset 0 0 0 calc(1*var(--u)) #E3DED0}
+.units .hot{box-shadow:inset 0 0 0 calc(2*var(--u)) var(--gold)}
+.units img{width:calc(22*var(--u));border-radius:50%;margin-bottom:calc(3*var(--u))}
+.units small{font-size:calc(11*var(--u));color:var(--soft)}
+.units b{font-size:calc(12.5*var(--u));letter-spacing:-.02em}
+
+/* Underlined with the pen, not boxed. */
+.promises{display:grid;gap:26px;margin-top:28px}
+.promises strong{font-size:21px;font-weight:600;line-height:1.55;letter-spacing:-.015em;padding-bottom:5px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 8' preserveAspectRatio='none'%3E%3Cpath d='M2 5.2C52 2.6 118 5.6 172 3.8S262 2.4 298 4.4' fill='none' stroke='%231b4fd1' stroke-width='2.4' stroke-linecap='round' vector-effect='non-scaling-stroke'/%3E%3C/svg%3E") 0 100%/100% 8px no-repeat;-webkit-box-decoration-break:clone;box-decoration-break:clone}
+.promises li{display:grid;grid-template-columns:34px 1fr;column-gap:18px}
+.promises li>*{grid-column:2;justify-self:start}
+.promises .pen{grid-area:1/1/3/2;width:34px;height:34px;margin-top:1px;stroke-width:1.6}
+.promises p{margin-top:6px;color:var(--soft)}
+#belajar+p{margin-top:18px}
+/* After "the values I live by" on kentcdodds.com. */
+/* A page of squared school paper, the one tinted surface in the letter. */
+.leaf{margin-inline:calc(-1*var(--edge));padding:52px var(--edge) 56px;border-block:1px solid rgb(27 79 209/.18);background:linear-gradient(rgb(27 79 209/.1) 1px,transparent 1px) 0 -1px/28px 28px,linear-gradient(90deg,rgb(27 79 209/.1) 1px,transparent 1px) -1px 0/28px 28px,#F7F9FF}
+.values{display:grid;gap:38px;margin-top:34px}
+.values li{position:relative;padding-left:46px}
+.digit{position:absolute;left:0;top:-3px;width:26px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:2.8;stroke-linecap:round;stroke-linejoin:round}
+.values h3{font-size:21px}
+.values p{margin-top:8px;color:var(--soft)}
+.values a{white-space:nowrap;color:var(--ink);font-weight:500;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:4px}
+/* Prints slipped into the letter: two by two on a phone, one row on a laptop. */
+.photos{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 0;max-width:480px;margin-top:34px}
+.photos li{padding:clamp(6px,1vw,9px);padding-bottom:clamp(18px,2.4vw,26px);background:#fff;box-shadow:0 1px 2px rgb(20 19 15/.18),0 10px 26px rgb(20 19 15/.13);rotate:-2.5deg;transition:rotate .25s var(--ease),scale .25s var(--ease)}
+.photos li:nth-child(2){translate:0 12px;rotate:2deg}
+.photos li:nth-child(3){rotate:1.5deg}
+.photos li:nth-child(4){translate:0 12px;rotate:-2deg}
+.photos li:hover{z-index:2;rotate:0deg;scale:1.04}
+#foto+.lead{margin-top:14px}
+/* Four short lines; each story opens on a tap. */
+.path{margin-block:26px}
+.path li{border-top:1px solid var(--rule)}
+.path li:last-child{border-bottom:1px solid var(--rule)}
+.path summary{display:grid;grid-template-columns:64px 1fr auto 22px;column-gap:18px;align-items:center;padding:14px 0;list-style:none;cursor:pointer}
+.path summary::-webkit-details-marker{display:none}
+.path .draw{grid-row:1/3;width:64px}
+.path h3{align-self:end}
+.path span{grid-column:2/4;align-self:start;color:var(--soft)}
+.path small{align-self:start;font-size:16px;line-height:25px;color:var(--soft);font-variant-numeric:tabular-nums}
+.path svg{grid-area:1/4/3/5;width:22px;fill:none;stroke:var(--pen);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:rotate .2s var(--ease)}
+.path [open] svg{rotate:180deg}
+.path summary:hover h3{text-decoration:underline;text-decoration-color:var(--pen);text-decoration-thickness:2px;text-underline-offset:5px}
+.path details p{padding:2px 40px 22px 82px;color:var(--soft)}
+.end .signature{width:clamp(250px,34vw,330px);margin:34px 0 0 -6px}
+.end .cta{margin-top:30px!important}
+.social{display:flex;flex-wrap:wrap;gap:8px;margin-top:34px}
+.social a{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 14px 0 12px;border:1.5px solid var(--rule);border-radius:999px;font-size:16px;font-weight:500;text-decoration:none;transition:border-color .15s,translate .2s var(--ease)}
+.social a:hover{border-color:var(--ink);translate:0 -2px}
+.mark-icon{flex:none;width:19px;height:19px}
+
+/* The P.S. under the signature: its mark hangs in the margin when there is room. */
+.ps{position:relative}
+.ps .mark{font-size:22px;font-weight:600;line-height:1.3;color:var(--pen);margin-bottom:8px}
+.ps h2+p{margin-top:10px}
+.ps h2{font-size:clamp(24px,2.6vw,28px)}
+.ps .art{max-width:400px;margin:44px 0 24px}
+.ps div>p+p{margin-top:10px}
+.rules{display:grid;gap:12px;margin-top:18px}
+.rules li{display:flex;gap:14px}
+.rules .pen{margin-top:2px}
+@media(min-width:1180px){.idea>.quote{position:absolute;right:calc(100% + 20px);top:3px;width:56px;margin:0}.idea i .quote{width:30px}}
+@media(min-width:1180px){.ps .mark{position:absolute;right:calc(100% + 22px);top:0;margin:0}}
+
+.vote{margin-top:36px;padding-top:32px;border-top:1px solid var(--rule)}
+.vote+.fine{margin-top:12px}
+.picks{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:18px}
+.vote button[aria-pressed]{min-height:56px;padding:8px 14px;border:1.5px solid #8C877A;border-radius:16px;background:#fff;font-weight:600;line-height:1.25;transition:transform .08s ease-out}
+.vote button[aria-pressed]:hover{border-color:var(--ink)}
+.vote button[aria-pressed]:active{transform:scale(.97)}
+.vote button[aria-pressed=true]{border-color:var(--pen);background:#EAF0FD;box-shadow:inset 0 0 0 1px var(--pen)}
+.reasons{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px}
+.vote .reasons button{min-height:48px;border-radius:999px;font-weight:400;padding-inline:18px}
+.ask{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-top:28px}
+.ask b{font-weight:600}.ask small,.field small{font-size:15px;color:var(--soft)}
+.vote .btn{margin-top:24px}
+.info{margin-top:8px;color:var(--soft)}
+.field{position:relative;margin-top:16px}
+.vote textarea,.vote input{display:block;width:100%;padding:14px 16px;border:1.5px solid #8C877A;border-radius:16px;background:#fff;font-size:18px;line-height:1.45}
+.vote textarea{padding-bottom:34px;resize:vertical}
+.vote input{min-height:56px;margin-top:10px}
+.field small{position:absolute;right:16px;bottom:9px}
+.vote div>h3+p{margin-top:8px}
+.after{display:flex;flex-wrap:wrap;gap:4px 28px}
+.vote .note:not(:empty){margin-top:16px;font-weight:600}
+
+.foot{max-width:calc(var(--col) + 2*var(--edge));margin-inline:auto;padding:0 var(--edge) 56px;font-size:16px;color:var(--soft)}
+.foot:before{content:'';display:block;height:1px;margin-bottom:28px;background:var(--rule)}
+.foot li button{text-align:left;white-space:nowrap}
+.foot h2{font-size:17px;letter-spacing:-.01em;color:var(--ink)}
+.foot ul{display:grid;justify-items:start;margin-top:10px}
+.foot section{margin-top:36px}
+.foot li a,.foot li button{gap:8px;display:inline-flex;align-items:center;min-height:44px;padding:0;border:0;background:none;text-decoration:underline;text-decoration-color:var(--rule);text-underline-offset:5px}
+.foot li :hover{text-decoration-color:var(--pen)}
+
+.sheet{width:min(560px,100%);max-width:none;max-height:min(84dvh,760px);margin:auto;padding:0 28px 32px;border:0;border-radius:24px;background:#fff;color:var(--ink);overflow:auto;overscroll-behavior:contain;box-shadow:0 30px 80px -20px rgb(20 19 15/.5)}
+.sheet::backdrop{background:rgb(20 19 15/.4)}
+.sheet header{position:sticky;top:0;display:flex;align-items:center;justify-content:space-between;margin-right:-12px;padding:20px 0 8px;background:#fff}
+.sheet header button{width:44px;height:44px;border:0;background:none;font-size:30px;line-height:1}
+.sheet>p{color:var(--soft)}
+.sheet dl{display:grid;gap:20px;margin-top:24px}
+.sheet dt{font-weight:600}.sheet dd{color:var(--soft)}
+body:has(.sheet:popover-open){overflow:hidden}
+
+.lost{gap:18px;justify-items:start}
+.lost .btn{margin-top:12px}
+
+/* On a computer the opening and the phone are as wide as the letterhead; the letter itself stays one column. */
+@media(min-width:900px){
+  .hello,.loud{display:grid;grid-template-columns:1fr 320px;column-gap:56px;width:calc(min(1040px,100vw) - 2*var(--edge));justify-self:center}
+  .loud{grid-template-rows:1fr auto auto auto 1fr;text-align:left;margin-block:20px}
+  .loud .ring{display:contents}
+  .loud>*,.loud .btn,.loud .fine{grid-column:1;justify-self:start}
+  .loud .stage{grid-area:1/2/6/3;width:min(300px,27vw);margin:0 0 0 10px}
+  .loud h2{align-self:end;font-size:52px;letter-spacing:-.035em}
+  .loud .lead{margin:18px 0 0}
+  .loud .btn{margin-top:30px}
+  .loud .fine{margin-top:16px}
+  .hello>*{grid-column:1}
+  .hello h1{font-size:min(76px,6.6vw)}
+  .hello{grid-template-columns:1fr 200px}
+  .hello .face{grid-area:1/2/4/3;width:200px}
+  .hello h1{margin-top:0;align-self:end}
+  .hello .cta{align-self:start}
+}
+/* On small screens the button comes before the phone, so a tap shows what it does right under the thumb. */
+@media(max-width:899px){.point{display:none}.ring .btn{order:-1;margin-bottom:14px}.stage{margin-bottom:12px}}
+/* The rest of the letter on a computer: same left edge as the letterhead, and each part in its own shape. */
+@media(min-width:900px){
+  .letter,.foot{max-width:1040px}
+  .foot{display:grid;grid-template-columns:1fr auto auto;column-gap:88px}
+  .foot:before{grid-column:1/-1;width:100%;margin-bottom:44px}
+  .foot>p{max-width:20em}
+  .foot section{margin-top:0}
+  .idea{font-size:36px;line-height:1.3;letter-spacing:-.022em;max-width:23em}
+  .report,.learn{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);column-gap:64px}
+  .report{grid-template-rows:1fr auto auto 1fr;font-size:20px}
+  .report .art{grid-area:1/2/5/3;margin:0;align-self:center}
+  .report>p{grid-column:1}.report>p:first-child{grid-row:2}.report>p:last-child{grid-row:3;margin-top:20px}
+  .promises{grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.7fr);gap:40px;margin-top:36px}
+  .promises li{grid-template-columns:1fr;align-content:start}
+  .promises li>*{grid-column:1}
+  .promises .pen{grid-area:auto;width:44px;height:44px;margin:0 0 18px;stroke-width:1.4}
+  .photos{grid-template-columns:repeat(4,minmax(0,1fr));max-width:none;margin-top:44px}
+  .leaf{margin-inline:calc(4px - var(--edge));padding:64px calc(var(--edge) - 4px) 68px;border:1px solid rgb(27 79 209/.18);border-radius:6px}
+  .values{grid-template-columns:repeat(2,minmax(0,1fr));gap:48px 56px;margin-top:44px}
+  .values h3{font-size:24px}
+  .values li{padding-left:56px}
+  .digit{width:32px}
+  .learn{grid-template-rows:auto auto 1fr}
+  .learn>*{grid-column:1}
+  .learn .path{grid-area:1/2/4/3;margin:0}
+  .learn>p:last-child{margin-top:20px}
+  .end{display:grid;grid-template-columns:minmax(0,1fr) 330px;column-gap:72px;grid-template-rows:auto minmax(124px,auto);font-size:20px}
+  .end>p:not(.cta){grid-column:1}
+  .end .signature{grid-area:1/2/3/3;align-self:start;width:100%;margin:-18px 0 0}
+  .end .cta{grid-area:1/2/3/3;align-self:end;margin:0!important}
+  .end .social{grid-area:3/1/4/3;margin-top:44px}
+  .ps>div{display:grid;grid-template-columns:minmax(0,1fr) 400px;column-gap:64px}
+  .ps>div>*{grid-column:1}
+  .ps .rules{margin-bottom:44px}
+  .ps .art{grid-area:1/2/6/3;margin:0;align-self:center}
+  .ps>div>:is(.vote,.fine){grid-column:1/3;max-width:640px}
+}
+@media(max-width:599px){
+  .cta .btn,.vote .btn,.lost .btn{width:100%}
+  .cta{flex-direction:column}
+  .picks{grid-template-columns:1fr}
+  .path summary{grid-template-columns:52px 1fr 20px;column-gap:14px}
+  .path .draw{grid-row:1/4!important}
+  .path :is(h3,span,small){grid-column:2}
+  .path span{grid-row:2}.path small{grid-row:3}
+  /* Marks only, on one row; the name stays for screen readers. */
+  .social{justify-content:space-between}
+  .social a{width:52px;height:52px;padding:0;gap:0;justify-content:center;font-size:0}
+  .mark-icon{width:22px;height:22px}
+  .path summary>svg{grid-area:1/3/4/4;width:20px}
+  .promises li{column-gap:14px}
+  .path .draw{width:52px}
+  .path details p{padding:2px 0 22px}
+  .sheet{width:100%;margin:auto 0 0;border-radius:24px 24px 0 0;padding-inline:22px}
+}
+/* Small motion, for everyone: the pen writes, stamps land, numbers climb. Nothing here moves the page or text people are reading,
+   so it stays on with Reduce Motion (Ommi's own Mac has it on; bunyibos.id moves there too). Each one rests within five seconds. */
+.top img{animation:sign 1.1s .15s cubic-bezier(.5,.1,.4,1) both}
+@keyframes sign{from{clip-path:inset(-10% 100% -10% 0)}to{clip-path:inset(-10% 0 -10% 0)}}
+h1 path,.point path,.face .rays path{stroke-dasharray:1;animation:write .8s .5s var(--ease) both}
+.point path+path{animation-delay:1.1s;animation-duration:.3s}
+@keyframes write{from{stroke-dashoffset:1;opacity:0}2%{opacity:1}to{stroke-dashoffset:0;opacity:1}}
+[data-motion=on] .draw:not([data-in]) .part{opacity:0}
+.draw[data-in] .rays{animation:rays .55s ease-out 6 both}
+.draw[data-in] .bubble{animation:pop .45s .5s var(--ease) both}
+.draw[data-in] .bubble.two{animation-delay:1.2s}
+.draw[data-in] .page{animation:page 1.7s .9s steps(9) both}
+.draw[data-in] .page.two{animation:page-two 1.7s 2.4s steps(8) both}
+.draw[data-in] .stamp{animation:stamp .38s .5s cubic-bezier(.5,0,.8,.5) both}
+.draw[data-in] .stamp.two{animation-delay:1.3s}.draw[data-in] .stamp.three{animation-delay:2.1s}
+.draw[data-in] .steam{opacity:1}
+.draw[data-in] .steam path{opacity:0;animation:steam 2s ease-in-out 2}
+.draw[data-in] .steam path:nth-child(2){animation-delay:.5s}.draw[data-in] .steam path:nth-child(3){animation-delay:1s}
+.draw[data-in] .post{animation:post .9s .25s var(--ease) both}
+.draw[data-in] .plane{animation:plane 1.2s .25s var(--ease) both}
+.draw[data-in] .code{animation:code 1.5s .25s steps(14) both}
+@keyframes rays{0%{opacity:0;scale:.6}40%{opacity:1;scale:1.08}100%{opacity:1;scale:1}}
+@keyframes pop{from{opacity:0;scale:.3}60%{scale:1.08}}
+@keyframes page{from{clip-path:polygon(0 47%,28% 47%,28% 47%,0 53%)}}
+@keyframes page-two{from{clip-path:polygon(28% 47%,70% 47%,70% 47%,30% 51%)}}
+@keyframes stamp{from{opacity:0;scale:3.2}to{opacity:1;scale:1}}
+@keyframes steam{0%{opacity:0;translate:0 14px}45%{opacity:.75}100%{opacity:0;translate:0 -12px}}
+@keyframes post{from{opacity:0;scale:.3}}
+@keyframes plane{from{opacity:0;translate:-45% 34%;rotate:14deg}}
+@keyframes code{from{clip-path:inset(0 82% 0 0)}to{clip-path:inset(0)}}
+.vote [aria-pressed=true] span{display:inline-block;animation:cheer .5s var(--ease)}
+@keyframes cheer{40%{scale:1.7;rotate:-14deg}}
+/* With the scroll. Browsers without scroll timelines show it already written. */
+@supports(animation-timeline:view()){
+  .point path{animation:write linear both;animation-timeline:view();animation-range:entry 60% cover 25%}
+  .idea{view-timeline:--idea}
+  .idea span{color:transparent;background:linear-gradient(90deg,var(--ink) 50%,#77736A 50%) 100% 0/200% 100%;-webkit-background-clip:text;background-clip:text;animation:ink linear both;animation-timeline:--idea;animation-range:cover 18% cover 46%}
+  .promises strong{animation:underline linear both;animation-timeline:view();animation-range:cover 12% cover 34%}
+  .signature{animation:sign linear both;animation-timeline:view();animation-range:cover 10% cover 42%}
+  :is(.promises,.rules) .pen path,.digit path{stroke-dasharray:1;animation:write linear both;animation-timeline:view();animation-range:cover 5% cover 26%}
+  .idea .quote{animation:pop linear both;animation-timeline:--idea;animation-range:cover 0% cover 12%}
+  .idea i .quote{animation-range:cover 42% cover 50%}
+}
+@keyframes ink{to{background-position-x:0}}
+@keyframes underline{from{background-size:0 8px}to{background-size:100% 8px}}
+
+/* Large motion, only without Reduce Motion: text and the phone glide in. Headline and face never start invisible. */
+@media(prefers-reduced-motion:no-preference){
+  .hello h1{animation:settle .8s var(--ease) both}
+  .hello .face{animation:face .9s var(--ease) both}
+  .hello .lead,.hello .cta{animation:rise .7s .15s var(--ease) both}.hello .cta{animation-delay:.25s}
+  @keyframes settle{from{translate:0 26px}}
+  @keyframes face{from{scale:.82;rotate:-6deg}}
+  @keyframes rise{from{translate:0 30px;opacity:0}}
+  .path .draw[data-in]>img:only-child{animation:toss .7s .2s var(--ease) both}
+  @keyframes toss{from{translate:0 -16px;rotate:-10deg}55%{translate:0 2px}}
+  .bell{animation:bell .7s 1s ease-in-out 3;transform-origin:30% 50%}
+  .btn:hover .bell{animation:bell .6s ease-in-out infinite}
+  @keyframes bell{20%,60%{rotate:-12deg}40%,80%{rotate:12deg}}
+  .vote .why,.vote>form,.after{animation:rise .45s var(--ease)}
+  .path{interpolate-size:allow-keywords}
+  .path details::details-content{height:0;overflow:clip;transition:height .35s var(--ease),content-visibility .35s allow-discrete}
+  .path details[open]::details-content{height:auto}
+  @supports(animation-timeline:view()){
+    .stage{animation:lift linear both;animation-timeline:view();animation-range:entry 0% cover 32%}
+    .letter>section:not(.hello,.loud,.ps)>:is(p,h2),.ps>div>:is(p,h2),.promises li,.rules li,.path li,.values li{animation:rise linear both;animation-timeline:view();animation-range:entry 0% cover 9%}
+  }
+  @keyframes lift{from{translate:0 90px;rotate:4deg}}
+  .sheet:popover-open{animation:sheet .35s var(--ease)}
+  @keyframes sheet{from{transform:translateY(40px);opacity:0}}
+}
+@media(prefers-reduced-motion:reduce){.phone{animation:none!important}.sound.on path{animation-name:glow}}
+@keyframes glow{from{opacity:0}}
+@media(forced-colors:active){.idea span{color:CanvasText!important;background:none!important}}
+.lost h1{text-wrap:balance}
+.lost .lostway{width:190px;margin-bottom:8px;overflow:visible;fill:none;stroke:var(--pen);stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.lostway .trail{stroke-dasharray:7 9}
+@media(max-width:389px){.promises li{grid-template-columns:28px 1fr;column-gap:12px}.promises .pen{width:28px;height:28px}.promises strong{font-size:18.5px}}
+@media(max-width:350px){.promises strong{font-size:16.5px}}
+@media(max-width:899px){.foot{display:grid;grid-template-columns:repeat(2,auto);justify-content:start;column-gap:clamp(20px,11vw,80px)}.foot>p,.foot:before{grid-column:1/-1}}
+@media(max-width:350px){.foot{column-gap:18px;font-size:15px}.foot .pen{width:20px;height:20px}.foot li button{gap:6px}}

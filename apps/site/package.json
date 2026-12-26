@@ -14,11 +14,9 @@
     "node": ">=24.3.0"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.20.0",
     "remix": "^3.4.0"
   },
   "devDependencies": {
-    "@fontsource-variable/dm-sans": "^5.2.0",
     "@types/node": "latest",
     "typescript": "latest"
   }
